@@ -1,0 +1,1 @@
+import"./shell-wrapper-resolution-BouOCttb.mjs";export{};

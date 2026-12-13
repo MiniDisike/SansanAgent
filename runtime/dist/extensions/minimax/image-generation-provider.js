@@ -1,0 +1,1 @@
+import{t as buildMinimaxImageGenerationProvider}from"../../image-generation-provider-B_zrDofA.mjs";export{buildMinimaxImageGenerationProvider};

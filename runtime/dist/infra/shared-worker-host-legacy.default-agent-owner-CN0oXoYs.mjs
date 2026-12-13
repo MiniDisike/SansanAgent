@@ -1,0 +1,1 @@
+import{S as e}from"./shared-worker-host-boundary-path-CtiHPSiO.mjs";import{u as t}from"./shared-worker-host-agent-scope-config-BsGThkkZ.mjs";function resolveSessionStoreCompatibilityAgentId(n){let r=n.agents?.defaults?.sessionStore?.agentId?.trim();return r?e(r):t(n)??`main`}export{resolveSessionStoreCompatibilityAgentId as t};

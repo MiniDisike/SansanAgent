@@ -1,0 +1,18 @@
+{
+  "id": "sansan-roles",
+  "name": "SansanCodeAgent roles",
+  "description": "Window serials, role checkboxes, project-scoped standing forms, mechanical report-to. Does not replace occupancy or task-warden.",
+  "categories": ["developer-tools"],
+  "contracts": {
+    "tools": ["window_roster", "standing_forms", "append_form_row", "form_row", "open_role_picker", "assign_task", "window_report"],
+    "conversationAccess": ["read"]
+  },
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

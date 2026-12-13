@@ -1,0 +1,1 @@
+import{a as stopProxy,i as startProxy,n as registerManagedProxyBrowserCdpBypass,r as registerManagedProxyGatewayLoopbackBypass,t as ensureInheritedManagedProxyRoutingActive}from"./proxy-lifecycle-BPpA3H4I.mjs";export{startProxy,stopProxy};

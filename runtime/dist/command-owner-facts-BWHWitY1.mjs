@@ -1,0 +1,1 @@
+import{a as resolveOwnerAllowFromList,i as resolveConfiguredCommandOwners,n as isConfiguredCommandOwner,r as prepareCommandOwnerAuthority,t as captureCommandOwnerIdentity}from"./command-owner-facts-DLtr8JDr.mjs";export{captureCommandOwnerIdentity,isConfiguredCommandOwner,prepareCommandOwnerAuthority,resolveConfiguredCommandOwners,resolveOwnerAllowFromList};

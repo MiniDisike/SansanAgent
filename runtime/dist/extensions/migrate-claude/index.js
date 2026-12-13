@@ -1,0 +1,3 @@
+import{t as definePluginEntry}from"../../plugin-entry-C3uDJ5bN.mjs";import{t as buildClaudeMigrationProvider}from"../../provider-BuDs5gfS.mjs";
+//!extensions/migrate-claude/index.ts
+var migrate_claude_default=definePluginEntry({id:`migrate-claude`,name:`Claude Migration`,description:`Imports Claude state into OpenClaw.`,register(e){e.registerMigrationProvider(buildClaudeMigrationProvider({runtime:e.runtime}))}});export{migrate_claude_default as default};

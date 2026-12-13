@@ -1,0 +1,1 @@
+import{n as listActiveChannelSetupPlugins,r as listChannelSetupPlugins,t as getChannelSetupPlugin}from"./setup-registry-Bo4uHCxx.mjs";export{getChannelSetupPlugin,listActiveChannelSetupPlugins,listChannelSetupPlugins};

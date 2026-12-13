@@ -1,0 +1,1 @@
+import{t as resolveClaudeCatalogHomeDir}from"../../session-catalog-home-C5_xd81Y.mjs";export{resolveClaudeCatalogHomeDir};

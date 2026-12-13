@@ -1,0 +1,1 @@
+import{n as buildBifrostConnectionConfig,t as applyBifrostModelConfig}from"../../onboard-CeAgjynk.mjs";export{applyBifrostModelConfig,buildBifrostConnectionConfig};

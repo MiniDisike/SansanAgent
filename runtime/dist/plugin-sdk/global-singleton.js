@@ -1,0 +1,1 @@
+import{i as resolveGlobalMap,o as resolveGlobalSingleton}from"../global-singleton-DolL9xGt.mjs";                                         export{resolveGlobalMap,resolveGlobalSingleton};

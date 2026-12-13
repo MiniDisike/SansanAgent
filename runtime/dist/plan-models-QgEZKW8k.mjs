@@ -1,0 +1,2 @@
+//!extensions/google/plan-models.ts
+const GOOGLE_PLAN_MODEL_IDS=/* @__PURE__ */ new Set([`gemini-4-hydrogen`,`gemini-4-neon`,`gemini-4-carbon`,`gemini-3.5-flash-lite`,`gemini-flash-lite-latest`]);export{GOOGLE_PLAN_MODEL_IDS as t};

@@ -1,0 +1,1 @@
+import{t as registerMemoryCli}from"../../cli-DmLSH_cz.mjs";export{registerMemoryCli};

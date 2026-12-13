@@ -1,0 +1,1 @@
+import{n as e}from"./fs-safe-copy.worker-root-DO2wtZI8.mjs";import"node:fs/promises";import"node:path";async function root(t,n){return await e(t,{...n,allowDrvfsRenameRecovery:n?.allowDrvfsRenameRecovery??!0})}export{root as t};

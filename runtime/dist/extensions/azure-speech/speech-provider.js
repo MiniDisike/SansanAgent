@@ -1,0 +1,1 @@
+import{t as buildAzureSpeechProvider}from"../../speech-provider-DRRhv_2A.mjs";export{buildAzureSpeechProvider};

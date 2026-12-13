@@ -1,0 +1,1 @@
+import{n as adoptedSessionKey,r as adoptedSourceKey,t as CLAUDE_LOCAL_SESSION_HOST_ID}from"../../session-catalog-adoption-BMZa8JV6.mjs";export{CLAUDE_LOCAL_SESSION_HOST_ID,adoptedSessionKey,adoptedSourceKey};

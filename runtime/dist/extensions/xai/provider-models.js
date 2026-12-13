@@ -1,0 +1,1 @@
+import{n as resolveXaiForwardCompatModel,t as isModernXaiModel}from"../../provider-models-Ce3tBnpu.mjs";export{isModernXaiModel,resolveXaiForwardCompatModel};

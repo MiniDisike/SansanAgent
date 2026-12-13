@@ -1,0 +1,1 @@
+import{t as e}from"./identity-file.worker-subsystem-Blpm5W6t.mjs";const t=e(`worker/delivery`);function reportSlowWorkerDelivery(e){t.warn(`slow SQLite worker delivery`,e)}export{reportSlowWorkerDelivery};

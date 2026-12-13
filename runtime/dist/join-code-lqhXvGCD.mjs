@@ -1,0 +1,2 @@
+//!src/pairing/join-code.ts
+const DEVICE_PAIRING_JOIN_CODE_RE=/^[A-Za-z0-9_-]{22}$/u;function isDevicePairingJoinCode(e){return DEVICE_PAIRING_JOIN_CODE_RE.test(e)}async function parseDevicePairingJoinRequestPath(e,t){const n=e.endsWith(`/j`);const r=n?e.length-2:e.lastIndexOf(`/j/`);if(r<0)return null;const i=n?``:e.slice(r+3);if(i&&!isDevicePairingJoinCode(i))return null;return await t(e.slice(0,r))?i:null}export{parseDevicePairingJoinRequestPath as n,isDevicePairingJoinCode as t};

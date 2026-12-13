@@ -1,0 +1,25 @@
+{
+  "id": "task-warden",
+  "name": "Task warden",
+  "description": "Verbatim requirement lock, delivery/pre-exec gates, patch pipeline, handover keep-going. Does not replace occupancy writes.",
+  "categories": ["developer-tools"],
+  "contracts": {
+    "tools": [
+      "warden_check",
+      "warden_record",
+      "warden_present",
+      "warden_results",
+      "warden_voice",
+      "warden_handover",
+      "patch_pipeline"
+    ]
+  },
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

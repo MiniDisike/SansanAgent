@@ -1,0 +1,3 @@
+import{c as runSqliteReadOnlyWorkerSync,h as isArtifactPreservingStateRead}from"./sqlite-readonly-worker-DEKyzH3d.mjs";import{t as resolvePathViaExistingAncestorSync}from"./boundary-path-Bq0aAmmp.mjs";
+//!src/infra/database-engine/physical-store.ts
+function readBackupEngine(e){return runSqliteReadOnlyWorkerSync(e,void 0,isArtifactPreservingStateRead(`shared`,e)?`backup-engine-preserving`:`backup-engine`)}function readBackupEngines(e){return Object.fromEntries(e.map(e=>[resolvePathViaExistingAncestorSync(e),readBackupEngine(e)]))}export{readBackupEngines as n,readBackupEngine as t};

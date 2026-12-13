@@ -1,0 +1,1 @@
+import"./model-catalog-pricing-DnVFoo3P.mjs";export{};

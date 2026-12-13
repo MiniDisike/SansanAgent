@@ -1,0 +1,5 @@
+import{coerceSecretRef,normalizeSecretInputString,readProviderEnvValue,resolveNonEnvSecretRefApiKeyMarker}from"../../plugin-sdk/secret-input.js";import{resolveProviderWebSearchPluginConfig}from"../../plugin-sdk/provider-web-search-config-contract.js";import"../../plugin-sdk/secret-ref-readonly.js";
+//!extensions/xai/src/tool-auth-shared.ts
+function readConfiguredOrManagedApiKey(e){const t=normalizeSecretInputString(e);if(t)return t;const n=coerceSecretRef(e);return n?resolveNonEnvSecretRefApiKeyMarker(n.source):void 0}function resolveFallbackXaiAuth(e){const t=readConfiguredOrManagedApiKey(resolveProviderWebSearchPluginConfig(e,`xai`)?.apiKey);if(t)return{apiKey:t,source:`plugins.entries.xai.config.webSearch.apiKey`}}
+//!extensions/xai/provider-discovery.ts
+const PROVIDER_ID=`xai`;function resolveXaiSyntheticAuth(e){const t=resolveFallbackXaiAuth(e)?.apiKey||readProviderEnvValue([`XAI_API_KEY`]);return t?{apiKey:t,source:`xAI plugin config`,mode:`api-key`}:void 0}const xaiProviderDiscovery={id:PROVIDER_ID,label:`xAI`,docsPath:`/providers/xai`,auth:[],resolveSyntheticAuth:({config:e})=>resolveXaiSyntheticAuth(e)};export{xaiProviderDiscovery as default};

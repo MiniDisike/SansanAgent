@@ -1,0 +1,5 @@
+import{y as resolveTimerTimeoutMs}from"./number-coercion-BQ5m_omi.mjs";import{n as createAbortError$1,s as sleepWithAbort}from"./src-CY_qXgOR.mjs";
+//!src/infra/abort-signal.ts
+function createAbortError(e,t){const n=Error.stackTraceLimit;Error.stackTraceLimit=0;try{return createAbortError$1(e,t)}finally{Error.stackTraceLimit=n}}function isAbortError(e){if(!e||typeof e!==`object`)return false;try{if((`name`in e?String(e.name):``)===`AbortError`)return true;return(`message`in e&&typeof e.message===`string`?e.message:``)===`This operation was aborted`}catch{return false}}
+//!src/utils/sleep.ts
+function sleep(e,t){const n=resolveTimerTimeoutMs(e,0,0);if(t){if(t.aborted)return Promise.reject(createAbortError(`aborted`,{cause:t.reason??/* @__PURE__ */ new Error(`aborted`)}));return sleepWithAbort(n,t)}return new Promise(e=>{setTimeout(e,n)})}export{createAbortError as n,isAbortError as r,sleep as t};

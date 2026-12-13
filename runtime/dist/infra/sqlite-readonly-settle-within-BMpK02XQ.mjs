@@ -1,0 +1,1 @@
+import{c as e}from"./sqlite-readonly-runtime-process-manifest-CSJfA80w.mjs";async function settlesWithin(t,n){return await e(t.then(()=>!0),n,()=>!1,{ref:!1})}export{settlesWithin as t};

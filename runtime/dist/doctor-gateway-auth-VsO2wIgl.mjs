@@ -1,0 +1,1 @@
+import{t as detectGatewayAuthHealth}from"./doctor-gateway-auth-B_ng67eA.mjs";export{detectGatewayAuthHealth};

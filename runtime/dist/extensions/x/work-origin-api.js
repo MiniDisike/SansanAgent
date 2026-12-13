@@ -1,0 +1,1 @@
+import{r as registerXWorkOriginGuidance}from"../../work-origin-BJ6-msT7.mjs";export{registerXWorkOriginGuidance};

@@ -1,0 +1,3 @@
+import{r as defaultRuntime}from"../runtime-ClZb1-e2.mjs";import{n as enableConsoleCapture}from"../console-AdyAXrY1.mjs";import{a as runCliWithExitFinalization,t as exitCliAfterOutput}from"../one-shot-exit-YtCo4NUC.mjs";import{t as scrubDoctorErrorMessage}from"../doctor-error-message-Crthe8x4.mjs";
+//!src/commands/doctor.worker.ts
+async function runDoctorWorker(){enableConsoleCapture();const{runHostedDoctorLint:e}=await import(`../doctor-hosted-Ck0Kkwx-.mjs`);exitCliAfterOutput(defaultRuntime,await e(defaultRuntime))}runCliWithExitFinalization({run:runDoctorWorker,onError(e){defaultRuntime.error(`Doctor failed: ${scrubDoctorErrorMessage(e)}`);process.exitCode=1}});export{};

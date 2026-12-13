@@ -1,0 +1,2 @@
+//!src/config/json5-comments.ts
+function hasJSON5Comments(e){let t;for(let n=0;n<e.length;n+=1){const r=e[n];if(t){if(r===`\\`)n+=1;else if(r===t)t=void 0;continue}if(r===`"`||r===`'`){t=r;continue}if(r===`/`&&(e[n+1]===`/`||e[n+1]===`*`))return true}return false}function warnIfJSON5CommentsWillBeStripped(e){if(e.skipOutputLogs||typeof e.raw!==`string`||!hasJSON5Comments(e.raw))return;(e.warn??console.warn)(`Config write will strip JSON5 comments from ${e.filePath}.`)}export{warnIfJSON5CommentsWillBeStripped as t};

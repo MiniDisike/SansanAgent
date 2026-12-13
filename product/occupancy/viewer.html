@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <title>SansanCodeAgent · 占位图</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f6f4;
+        --ink: #1b1b18;
+        --muted: #5c5c56;
+        --line: #d9d9d2;
+        --pane: #fff;
+        --researcher: #0b6e4f;
+        --writer: #8a4b08;
+        --acc: #2c4a3e;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 13px/1.45 ui-sans-serif, "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      header {
+        padding: 16px 20px 8px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-end;
+      }
+      h1 { font-size: 16px; margin: 0 0 4px; font-weight: 600; }
+      p { margin: 0; color: var(--muted); }
+      .lang { display:inline-flex; border:1px solid var(--line); overflow:hidden; }
+      .lang button { font:inherit; background:#fff; color:var(--ink); border:0; padding:5px 10px; cursor:pointer; }
+      .lang button.on { background:var(--acc); color:#fff; }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding: 16px 20px;
+      }
+      .file {
+        padding: 0 20px 20px;
+      }
+      .pane, .file pre {
+        background: var(--pane);
+        border: 1px solid var(--line);
+        min-height: 280px;
+      }
+      .pane h2, .file h2 {
+        margin: 0;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        border-bottom: 1px solid var(--line);
+        letter-spacing: 0.02em;
+      }
+      .researcher h2 { color: var(--researcher); }
+      .writer h2 { color: var(--writer); }
+      pre {
+        margin: 0;
+        padding: 10px 12px 14px;
+        overflow: auto;
+        font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: pre;
+      }
+      .ln { color: var(--muted); display: inline-block; width: 2.5em; }
+      .meta { padding: 8px 12px; color: var(--muted); font-size: 12px; }
+      table { width: 100%; border-collapse: collapse; font-size: 12px; }
+      th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1 id="h1">占位图</h1>
+        <p id="sub"></p>
+      </div>
+      <div class="lang" role="group">
+        <button type="button" id="langZh">中文</button>
+        <button type="button" id="langEn">English</button>
+      </div>
+    </header>
+    <div class="grid" id="panes"></div>
+    <div class="file">
+      <h2 id="diskH"></h2>
+      <pre id="file"></pre>
+    </div>
+    <div class="file">
+      <h2 id="leaseH"></h2>
+      <table>
+        <thead>
+          <tr>
+            <th id="thFile"></th><th id="thAgent"></th><th id="thUnit"></th><th id="thStatus"></th><th id="thLease"></th>
+          </tr>
+        </thead>
+        <tbody id="leases"></tbody>
+      </table>
+    </div>
+    <script>
+      const I18N = {
+        zh: {
+          title: "SansanCodeAgent · 占位图",
+          h1: "占位图",
+          sub: "身份是「文件 + 内容稳定的起始锚点」→ {代理, unit_id, 租约}。每个单元在提交前都是该占用的第 1 行。排他租约，禁止后写覆盖。",
+          disk: "磁盘上已提交的文件",
+          leases: "当前租约",
+          thFile: "文件 + 起始锚点",
+          thAgent: "代理",
+          thUnit: "单元",
+          thStatus: "状态",
+          thLease: "租约",
+          none: "无占用",
+          lines: "单元内行号",
+          remaining: "剩余",
+          occupied: "占用中",
+          committed: "已提交",
+        },
+        en: {
+          title: "SansanCodeAgent · occupancy",
+          h1: "Occupancy map",
+          sub: "Identity is file + content-stable start anchor → {agent, unit_id, lease}. Each unit stays line 1 of that occupancy until commit. Exclusive leases, not last-write-wins.",
+          disk: "Committed file on disk",
+          leases: "Live leases",
+          thFile: "file + start_anchor",
+          thAgent: "agent",
+          thUnit: "unit_id",
+          thStatus: "status",
+          thLease: "lease",
+          none: "no occupancy",
+          lines: "unit-local lines",
+          remaining: "remaining",
+          occupied: "occupied",
+          committed: "committed",
+        },
+      };
+      const LANG_KEY = "sansan.lang";
+      function lang() { return localStorage.getItem(LANG_KEY) === "en" ? "en" : "zh"; }
+      function setLang(next) {
+        localStorage.setItem(LANG_KEY, next === "en" ? "en" : "zh");
+        document.documentElement.lang = lang() === "zh" ? "zh-Hans" : "en";
+        chrome();
+        tick();
+      }
+      const t = () => I18N[lang()];
+      function chrome() {
+        const i = t();
+        document.title = i.title;
+        document.getElementById("h1").textContent = i.h1;
+        document.getElementById("sub").textContent = i.sub;
+        document.getElementById("diskH").textContent = i.disk;
+        document.getElementById("leaseH").textContent = i.leases;
+        document.getElementById("thFile").textContent = i.thFile;
+        document.getElementById("thAgent").textContent = i.thAgent;
+        document.getElementById("thUnit").textContent = i.thUnit;
+        document.getElementById("thStatus").textContent = i.thStatus;
+        document.getElementById("thLease").textContent = i.thLease;
+        document.getElementById("langZh").className = lang() === "zh" ? "on" : "";
+        document.getElementById("langEn").className = lang() === "en" ? "on" : "";
+      }
+      const agents = ["researcher", "writer"];
+      function renderLines(text) {
+        const lines = (text || "").split("\n");
+        return lines
+          .map((line, i) => `<span class="ln">${i + 1}</span>${escapeHtml(line)}\n`)
+          .join("");
+      }
+      function escapeHtml(s) {
+        return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+      }
+      async function tick() {
+        const i = t();
+        const map = await (await fetch("/occupancy/map")).json();
+        const file = await (await fetch("/occupancy/file")).text();
+        const live = Object.values(map.units || {});
+        const panes = document.getElementById("panes");
+        panes.innerHTML = agents
+          .map((agent) => {
+            const unit = live.find((u) => u.agent === agent && u.status === "occupied")
+              || live.filter((u) => u.agent === agent).at(-1);
+            const cls = agent === "writer" ? "pane writer" : "pane researcher";
+            if (!unit) {
+              return `<section class="${cls}"><h2>${agent}</h2><div class="meta">${i.none}</div></section>`;
+            }
+            return `<section class="${cls}"><h2>${agent} · ${unit.unit_id} · ${i.lines}</h2><pre>${renderLines(unit.draft)}</pre></section>`;
+          })
+          .join("");
+        document.getElementById("file").textContent = file;
+        document.getElementById("leases").innerHTML = live
+          .map((u) => {
+            const left = u.lease?.expires_at ? Math.max(0, u.lease.expires_at - Date.now()) : 0;
+            const file = (u.file || "").split("/").pop();
+            const st = u.status === "occupied" ? i.occupied : (u.status === "committed" ? i.committed : u.status);
+            const lease = u.status === "occupied" ? Math.round(left / 1000) + "s " + i.remaining : "—";
+            return `<tr><td><code>${escapeHtml(file)} + ${escapeHtml(u.anchor)}</code></td><td>${u.agent}</td><td>${u.unit_id}</td><td>${st}</td><td>${lease}</td></tr>`;
+          })
+          .join("");
+      }
+      document.getElementById("langZh").onclick = () => setLang("zh");
+      document.getElementById("langEn").onclick = () => setLang("en");
+      chrome();
+      tick();
+      setInterval(tick, 250);
+    </script>
+  </body>
+</html>

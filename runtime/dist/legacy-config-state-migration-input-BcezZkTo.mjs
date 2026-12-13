@@ -1,0 +1,1 @@
+import{t as resolveStateMigrationConfigInput}from"./legacy-config-state-migration-input-DOk3Njq_.mjs";export{resolveStateMigrationConfigInput};

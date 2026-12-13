@@ -1,0 +1,3 @@
+import{t as warnPluginSdkDeprecation}from"./sdk-deprecation-Df0CYFlT.mjs";import{l as resolveSessionEntryReadOnly}from"./session-accessor.sqlite-exact-read-nb-wmhl1.mjs";import{c as withLegacySandboxRuntimeStatusReader,i as resolveSandboxRuntimeStatus}from"./runtime-status-V6fz_LKf.mjs";
+//!src/agents/sandbox/runtime-status.legacy.ts
+function resolveSandboxRuntimeStatusLegacy(e){warnPluginSdkDeprecation({family:`sandbox-runtime-status`,method:`resolveSandboxRuntimeStatus`,replacement:`resolveSandboxRuntimeStatusAsync`});return withLegacySandboxRuntimeStatusReader(e=>resolveSessionEntryReadOnly({...e,clone:false}).existing,()=>resolveSandboxRuntimeStatus(e))}export{resolveSandboxRuntimeStatusLegacy as t};

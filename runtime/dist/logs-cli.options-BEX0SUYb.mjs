@@ -1,0 +1,3 @@
+import{t as parseOptionalPositiveInteger}from"./parse-positive-integer-D-doE7rP.mjs";
+//!src/cli/logs-cli.options.ts
+const LOGS_MAX_LIMIT=5e3;const LOGS_MAX_BYTES=1e6;function parseLogsPositiveInt(e,t,n){return parseOptionalPositiveInteger(e,n,`.`)??t}function resolveLogsRequestLimits(e){const t=Math.min(parseLogsPositiveInt(e.limit,200,`--limit`),LOGS_MAX_LIMIT);const n=Math.min(parseLogsPositiveInt(e.maxBytes,25e4,`--max-bytes`),LOGS_MAX_BYTES);const r=[t<5e3&&`--limit`,n<1e6&&`--max-bytes`].filter(Boolean).join(` or `);return{limit:t,maxBytes:n,truncationNotice:r?`Log tail truncated (increase ${r}).`:`Log tail truncated at the maximum line and byte limits.`}}export{resolveLogsRequestLimits as i,LOGS_MAX_LIMIT as n,parseLogsPositiveInt as r,LOGS_MAX_BYTES as t};

@@ -1,0 +1,3 @@
+import{n as runtimeProcessEntrypoints}from"./runtime-process-entrypoints-b6H_Pj7X.mjs";import{a as resolveRuntimeWorkerUrl}from"./runtime-worker-url-Dj5JzIwJ.mjs";import{t as executeOpenClawAgentWorkerPublication}from"./openclaw-agent-worker-store-yzjonEQV.mjs";import{randomUUID}from"node:crypto";
+//!src/config/sessions/session-message-rewrite-domain.ts
+function executeSessionMessageRewriteOperation(e,t,n){return executeOpenClawAgentWorkerPublication(e,{id:randomUUID(),moduleUrl:resolveRuntimeWorkerUrl(runtimeProcessEntrypoints.sessionMessageRewriteDomain).href,input:{agentId:t},command:n})}export{executeSessionMessageRewriteOperation as t};

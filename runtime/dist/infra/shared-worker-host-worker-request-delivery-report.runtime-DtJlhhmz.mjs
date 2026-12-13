@@ -1,0 +1,1 @@
+import{at as e}from"./shared-worker-host-sqlite-worker-request-class-BCiuSK5e.mjs";import{n as t,t as n}from"./shared-worker-host-subsystem-C4p0-CfK.mjs";function reportSlowWorkerDelivery(e){r.warn(`slow SQLite worker delivery`,e)}var r;e((()=>{t(),r=n(`worker/delivery`)}))();export{reportSlowWorkerDelivery};

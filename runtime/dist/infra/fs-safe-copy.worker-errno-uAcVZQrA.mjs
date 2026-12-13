@@ -1,0 +1,1 @@
+import{n as e}from"./fs-safe-copy.worker-path-lgpbMLWP.mjs";function isMissingPathError(t){return e(t,`ENOENT`)||e(t,`ENOTDIR`)||e(t,`not-found`)}function ignoreMissingPath(t){if(!e(t,`ENOENT`))throw t}export{isMissingPathError as n,ignoreMissingPath as t};

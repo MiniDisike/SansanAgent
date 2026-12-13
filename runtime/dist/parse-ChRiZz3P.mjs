@@ -1,0 +1,3 @@
+import{n as splitMediaOutput}from"./parse-output-D9nwm3gD.mjs";import{t as findMarkdownImageSpans}from"./image-spans-BvByeIVR.mjs";import{t as findMarkdownFileLinkSpans}from"./link-spans-Bfk5rgCS.mjs";
+//!src/media/parse.ts
+function splitMediaFromOutput(e,t={}){const n=t.markdownImageAllowlist!==void 0||t.extractMarkdownImages===true;const r=t.extractMediaDirectives!==false;return splitMediaOutput(e,t,n||r?{scan:e=>{const t=[...n?findMarkdownImageSpans(e):[],...r?findMarkdownFileLinkSpans(e).map(e=>({start:e.start,end:e.end,destination:e.destination,fileLink:true})):[]].toSorted((e,t)=>e.start-t.start);let i=0;return t.filter(e=>{if(e.start<i)return false;i=e.end;return true})},allowlist:t.markdownImageAllowlist}:void 0)}export{splitMediaFromOutput as t};

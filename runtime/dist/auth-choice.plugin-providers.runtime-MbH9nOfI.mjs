@@ -1,0 +1,3 @@
+import{f as resolveOwningPluginIdsForProviderRef}from"./providers-BZag8w1n.mjs";import{r as resolvePluginProvidersCore}from"./providers.runtime-DLd7tcLx.mjs";import{n as resolveProviderPluginChoiceCore}from"./provider-wizard-BMxoVwaC.mjs";
+//!src/commands/onboard-non-interactive/local/auth-choice.plugin-providers.runtime.ts
+const authChoicePluginProvidersRuntime={resolveOwningPluginIdsForProviderRef,resolveProviderPluginChoice:resolveProviderPluginChoiceCore,resolvePluginProviders:resolvePluginProvidersCore};export{authChoicePluginProvidersRuntime};

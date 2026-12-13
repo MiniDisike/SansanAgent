@@ -1,0 +1,1 @@
+import{n as openLocalFile,r as openUrl,t as detectBrowserOpenSupport}from"./browser-open-MkNjZqMY.mjs";export{detectBrowserOpenSupport,openUrl};

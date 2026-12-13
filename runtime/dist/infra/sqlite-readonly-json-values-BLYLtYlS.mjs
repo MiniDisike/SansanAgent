@@ -1,0 +1,6 @@
+import{H as e}from"./sqlite-readonly-sqlite-reader-metrics-BTu9c-hK.mjs";import{c as t}from"./sqlite-readonly-kysely-sync-DPYBm8zm.mjs";function objectPath(e){return t`string_to_array(substr(${e}, 3), '.')`}function jsonPathValue(n,r,i,a=`text`){if(!e(n))return t`json_extract(${r}, ${i})`;let o=t`(${r}::jsonb ${t.raw(a===`json`?`#>`:`#>>`)} ${objectPath(i)})`;return t`${o}${t.raw(a===`number`?`::double precision`:a===`json`?`::text`:``)}`}function jsonValid(n,r){return e(n)?t`pg_input_is_valid(${r}, 'json')`:t`json_valid(${r})`}function jsonPickObject(n,r,i){return e(n)?t`(SELECT coalesce(jsonb_object_agg(key, value), '{}'::jsonb)::text
+        FROM jsonb_each(CASE WHEN jsonb_typeof(${r}::jsonb) = 'object' THEN ${r}::jsonb ELSE '{}'::jsonb END)
+        WHERE key IN (${t.join(i)}))`:t`(SELECT json_group_object(key, CASE type
+    WHEN 'object' THEN json(value) WHEN 'array' THEN json(value)
+    WHEN 'true' THEN json('true') WHEN 'false' THEN json('false')
+    ELSE value END) FROM json_each(${r}) WHERE key IN (${t.join(i)}))`}export{jsonPickObject as n,jsonValid as r,jsonPathValue as t};

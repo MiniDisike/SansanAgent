@@ -1,0 +1,1 @@
+import{n as managedHandoffPostgresBridgeEntrypoint,r as managedHandoffRuntimeEntrypoint,t as MANAGED_HANDOFF_RUNTIME_ENTRY}from"../update-managed-service-handoff-runtime-assets-CHjAn1G6.mjs";export{MANAGED_HANDOFF_RUNTIME_ENTRY,managedHandoffPostgresBridgeEntrypoint,managedHandoffRuntimeEntrypoint};

@@ -1,0 +1,1 @@
+import{i as resolveProviderIdForAuth}from"../provider-auth-aliases-CupH1Na7.mjs";export{resolveProviderIdForAuth};

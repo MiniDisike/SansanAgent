@@ -1,0 +1,1 @@
+import{n as e,t}from"./shared-worker-host-subsystem-C4p0-CfK.mjs";e();const n=t(`worker/idle-gc`);function reportSlowIdleWorkerGc(e){n.warn(`slow idle worker garbage collection`,e)}export{reportSlowIdleWorkerGc};

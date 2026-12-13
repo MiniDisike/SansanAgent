@@ -1,0 +1,3 @@
+import{i as MINIMAX_TEXT_MODEL_ORDER}from"./provider-models-C5a6BMaH.mjs";import{l as buildMinimaxApiModelDefinition,n as MINIMAX_API_BASE_URL}from"./model-definitions-CnZ86En0.mjs";
+//!extensions/minimax/provider-catalog.ts
+function resolveMinimaxCatalogBaseUrl(e=process.env){const t=URL.parse(e.MINIMAX_API_HOST?.trim()??``);if(!t)return MINIMAX_API_BASE_URL;const n=t.pathname.replace(/\/+$/,``);if(n.endsWith(`/anthropic`))return`${t.origin}${n}`;return`${t.origin}/anthropic`}function buildMinimaxProvider(e){return{baseUrl:resolveMinimaxCatalogBaseUrl(e),api:`anthropic-messages`,authHeader:true,models:MINIMAX_TEXT_MODEL_ORDER.map(buildMinimaxApiModelDefinition)}}export{resolveMinimaxCatalogBaseUrl as n,buildMinimaxProvider as t};

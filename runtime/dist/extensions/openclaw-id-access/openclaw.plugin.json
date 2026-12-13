@@ -1,0 +1,26 @@
+{
+  "id": "openclaw-id-access",
+  "name": "OpenClaw ID remote access",
+  "description": "Choose who can reach this claw remotely: invite people, approve their requests, and see and remove members.",
+  "categories": [
+    "security"
+  ],
+  "enabledByDefault": true,
+  "activation": {
+    "onStartup": false,
+    "onConfigPaths": [
+      "gateway.openclawId.enabled"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "controlUi": {
+    "entry": "dist/control-ui/82f5a0b691e2010260ed09491667794664d960de7aa0de2956ff2ad57fc28d32/index.js",
+    "styles": [
+      "dist/control-ui/82f5a0b691e2010260ed09491667794664d960de7aa0de2956ff2ad57fc28d32/index.css"
+    ]
+  }
+}

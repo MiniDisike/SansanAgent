@@ -1,0 +1,1 @@
+import{a as projectImmutableInstall,i as prepareImmutableUpdate,n as inspectImmutableInstall,r as installationRoot,t as adoptImmutableInstall}from"./update-immutable-install-DSJmDjBV.mjs";export{inspectImmutableInstall};

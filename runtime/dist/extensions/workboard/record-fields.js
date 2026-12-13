@@ -1,0 +1,1 @@
+import{t as definedFields}from"../../record-fields-yHLDRmkd.mjs";export{definedFields};

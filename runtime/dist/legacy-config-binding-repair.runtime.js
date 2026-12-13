@@ -1,0 +1,1 @@
+import{n as repairUnownedChannelAccountBindings}from"./legacy-config-binding-repair-DbIapCY1.mjs";export{repairUnownedChannelAccountBindings};

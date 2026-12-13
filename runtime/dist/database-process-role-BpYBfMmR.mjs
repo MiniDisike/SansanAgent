@@ -1,0 +1,3 @@
+import{d as rewriteUpdateFlagArgv}from"./cli-root-options-Bcc6vpaj.mjs";import"./argv-Dzqy3k6v.mjs";import{r as isGatewayRunInvocationArgv}from"./gateway-run-argv-Ctk1Oj8I.mjs";import{n as resolveCliArgvInvocation}from"./argv-invocation-2DG_nlOy.mjs";
+//!src/cli/database-process-role.ts
+function resolveCliDatabaseProcessRole(e){const t=rewriteUpdateFlagArgv(e);const{primary:n,hasHelpOrVersion:r}=resolveCliArgvInvocation(t);return!r&&(n===null||isGatewayRunInvocationArgv(t))?`gateway`:`cli-oneshot`}export{resolveCliDatabaseProcessRole as t};

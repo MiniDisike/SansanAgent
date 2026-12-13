@@ -1,0 +1,3 @@
+import{r as routeLogsToStderr}from"../state-DhQaGdhb.mjs";import"../console-AdyAXrY1.mjs";import{t as encodeOpenClawStateWorkerError}from"../openclaw-state-worker-error-D01iclad.mjs";import{o as inspectOpenClawStateOwnershipInProcess}from"../openclaw-state-ownership-BHDKygW9.mjs";
+//!src/state/openclaw-state-ownership.worker.ts
+function inspect(e){try{if(!e)throw new Error(`Shared-state ownership worker requires a database path`);const t=inspectOpenClawStateOwnershipInProcess(e);return{ok:true,ownershipJson:JSON.stringify(t)}}catch(e){const t=encodeOpenClawStateWorkerError(e,{includeOrdinary:true});if(!t)throw e;return{ok:false,workerError:t}}}routeLogsToStderr();process.stdout.write(JSON.stringify(inspect(process.argv[2])));export{};

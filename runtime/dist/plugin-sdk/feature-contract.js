@@ -1,0 +1,1 @@
+import{n as defineFeatureContract,t as createFeatureClient}from"../feature-contract-Dk8Q0G9K.mjs";export{createFeatureClient,defineFeatureContract};

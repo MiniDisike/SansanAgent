@@ -1,0 +1,3 @@
+import{i as getPluginRegistryForContext}from"./gateway-request-scope-Dkpfxqp2.mjs";import{x as isPluginRegistryRetired}from"./registry-lifecycle-Cvybm9Zr.mjs";
+//!src/plugins/cli-backends.runtime.ts
+function resolveRuntimeCliBackends(e){const t=getPluginRegistryForContext();return(t&&!isPluginRegistryRetired(t)?t.cliBackends:[]).map(t=>e===`metadata`?{id:t.backend.id,modelProvider:t.backend.modelProvider,subscriptionAuthDispatch:t.backend.subscriptionAuthDispatch,pluginId:t.pluginId}:Object.assign({},t.backend,{pluginId:t.pluginId,builtWithOpenClawVersion:t.builtWithOpenClawVersion}))}export{resolveRuntimeCliBackends as t};

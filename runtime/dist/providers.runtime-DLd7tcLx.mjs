@@ -1,0 +1,3 @@
+import{c as nativePluginBindings}from"./loader-runtime-load-VZd41Ar1.mjs";
+//!src/plugins/providers.runtime.ts
+const{isPluginProvidersLoadInFlight,resolvePluginProviderRegistryCore,resolvePluginProvidersCore,withPluginProviders}=nativePluginBindings.providerRegistry;export{withPluginProviders as i,resolvePluginProviderRegistryCore as n,resolvePluginProvidersCore as r,isPluginProvidersLoadInFlight as t};

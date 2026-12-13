@@ -1,0 +1,1 @@
+import{i as e}from"./shared-worker-host-src-Cr3zp3Jn.mjs";e();export{};

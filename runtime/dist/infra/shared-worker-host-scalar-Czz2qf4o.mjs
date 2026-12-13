@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./shared-worker-host-sql-connection-D35-ufx5.mjs";import{b as n,h as r}from"./shared-worker-host-kysely-sync-DVS7JgV5.mjs";r(),e();function engineLeast(e,r){return n().fn(t(e)?`least`:`min`,r)}function engineStringPosition(e,r,i){return n().fn(t(e)?`strpos`:`instr`,[r,i])}export{engineStringPosition as n,engineLeast as t};

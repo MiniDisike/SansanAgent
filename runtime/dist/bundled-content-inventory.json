@@ -1,0 +1,2630 @@
+[
+  {
+    "path": "node_modules/@homebridge/ciao/lib/bonjour-conformance-testing.d.ts",
+    "sha256": "d68838ab8cfc96d5d0683f8ce89e2f6739e345452dc59afdd976e1770824cf13"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/bonjour-conformance-testing.d.ts.map",
+    "sha256": "d2eba082a5cb48b6ac5d3c25243bfc1977a90154c0d23af26c7be13937226b53"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/bonjour-conformance-testing.js",
+    "sha256": "d3353efa2bbb3f84b17fd682212fe01d82d5e80d2c537c6087f477f131353e40"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/bonjour-conformance-testing.js.map",
+    "sha256": "9bdcc68b7e18a91cff9398a22c5b4e8f7515b28a9e1f61f7482830daa466ffd1"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/CiaoService.d.ts",
+    "sha256": "7839a2bf938bde98813af4f1764fd7c33c6d1d378aaca43ec5ee2355d81a796a"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/CiaoService.d.ts.map",
+    "sha256": "034c436ff6f76404c7cb26a647c5bd8fd28770fbf178fe346619bdc1b98b055c"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/CiaoService.js",
+    "sha256": "7c83ff43377b6ef22c9c1804336554a520c7db3bd35a68a6f0f521e05d029214"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/CiaoService.js.map",
+    "sha256": "41a320169f6c787aeca1a5a01f11edf1330332ab42e46011f94bb6a7c1044f9e"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/dns-string-utils.d.ts",
+    "sha256": "f5b8409aefaed09172aef170b4b5db0bfbcef2b922450290ecf572369877f521"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/dns-string-utils.d.ts.map",
+    "sha256": "0a4eb64211fdb75501cda80196fdefa2a67916e360e6ccaae0cdc6b440ef384f"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/dns-string-utils.js",
+    "sha256": "c48ea8589a4c38c00234d68ea2bd15138e785661cbb02c2777586d49e4737d95"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/dns-string-utils.js.map",
+    "sha256": "b239ddb8f47f56388adef069d2602c0711a3f1a405728476100ba8de91fff073"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/DNSLabelCoder.d.ts",
+    "sha256": "2e547c23014b5e14836ae83a6bb37fc0a3ae27c3cba2f3f35b5157d76d15f455"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/DNSLabelCoder.d.ts.map",
+    "sha256": "cef7156b9dfc4c43dbe19a87d8fca3a5c71a335e69ced9da4fe95e9aa3cdbafd"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/DNSLabelCoder.js",
+    "sha256": "0a09696831c7c84df38d4d7399beac5c9f01582899af47988a490d8e3c625b51"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/DNSLabelCoder.js.map",
+    "sha256": "fe3ff152a1ff89b1eb6621975cc3e9fb071b8232926b5b45197fd6b8ea7d8d38"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/DNSPacket.d.ts",
+    "sha256": "f5ff55840426f60255cda03003a6504ba64088d8a92b01e765444eca1e4ce7ab"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/DNSPacket.d.ts.map",
+    "sha256": "15dcca63c01d43757cb430fafadb9b2a7779872dd70fdd45ee901706994ab694"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/DNSPacket.js",
+    "sha256": "9685a320e635550913b76b052df678024af93be6da899fdc47d19e140e871026"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/DNSPacket.js.map",
+    "sha256": "5a1f755d3eb37f7a0d4876262ad0e4eb1236a3290e591e347d95f4a1ed5c25b8"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/Question.d.ts",
+    "sha256": "440d7cb00c9ac5a11110e0d3d32c449828554f5d4f713e7f490f97ce5030a3ca"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/Question.d.ts.map",
+    "sha256": "809b9ff4681d52da3aa9c9e00dc967ab3cb0f855d1c73640b0e1aef04320ffe2"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/Question.js",
+    "sha256": "61e7b5c7f99572e78ff8ab81179496e2fbdb04ea32881f449254b450d60f0408"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/Question.js.map",
+    "sha256": "34c4c8399dd745b7b609fcdd4ca59b57f8338214774126e7ef6e871671d7186e"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/AAAARecord.d.ts",
+    "sha256": "9f8d41bf649f202e2094dbad02bfad71c8a3d6d3eeac7b9c12ec4b55c8e8669d"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/AAAARecord.d.ts.map",
+    "sha256": "9d2360a2e939d80fc1963660e48b0121dc989974d8419947f86648c1632c3d58"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/AAAARecord.js",
+    "sha256": "77fb5380fe506b3edf5626e0b87024ec9582fff341f5e51da183db34fdd003de"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/AAAARecord.js.map",
+    "sha256": "531cb24a477e14469e2a5cc1e297dea3f273dc90510723d71de690c67e0d42e7"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/ARecord.d.ts",
+    "sha256": "1cbbc609d53a2f4617123aa4675be0df9c8711a5e13cadbb28aa3cad6b46c757"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/ARecord.d.ts.map",
+    "sha256": "d9cf84aadb0b7fdf80039a90efcac7d0ae0c42fb17a45156d0bb4403a61f9e6d"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/ARecord.js",
+    "sha256": "f51e6d0fcc09619a188a9c3c077cb153f8672f43be3fd83ad4b760002f246923"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/ARecord.js.map",
+    "sha256": "914c3b6c55be7845209da9412cfa1e35ce81508048fd15fc866714ceb02e4398"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/CNAMERecord.d.ts",
+    "sha256": "46013ff83fd914e6b195ef1efd91edbc900c4860714c39052e145cd62d0a9589"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/CNAMERecord.d.ts.map",
+    "sha256": "05e2cc2f5495a23d3f53c30f6cab3a4db01d0db4b24bcbf41cb7d72113b8c438"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/CNAMERecord.js",
+    "sha256": "5832dacf2a100d008684d427895e53a2b806248aceeab23098ce943456bb24e9"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/CNAMERecord.js.map",
+    "sha256": "6c66013b9fe7aebda22de552e6904f6e8f0425b0d98d07de0775fceb33ae0ea3"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/index.d.ts",
+    "sha256": "f667f6b1d66ba55f0dcd27f5ff050063fecfe289bad00e8c5d48344a775c1439"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/index.d.ts.map",
+    "sha256": "b882b1998f25319830e706f0ae98e1dfd960ce8890b350a27f1fc3c28f379001"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/index.js",
+    "sha256": "86e4283eb3ac283b0db1fb943dc32bca27cf1cfbf944f4b808d8deee73dbee98"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/index.js.map",
+    "sha256": "58343e16ab58e974dafc7332021bb116d1db86f6aa7906389ba4d39de92e3d1e"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/NSECRecord.d.ts",
+    "sha256": "ebf52af1945e74a80ccd71d39b3f8db69a808acf12971a997116809f002a46a1"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/NSECRecord.d.ts.map",
+    "sha256": "2cdd2bc110488f203e78db98836b3656391b71d289b7cfb5401d6f17601db5f9"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/NSECRecord.js",
+    "sha256": "942fc7c456c71addb0939216290ffac17430952f6be1be63e55d6a465385f0f2"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/NSECRecord.js.map",
+    "sha256": "6fd472a4588bb596ab0e0f6e106731c485d7f32647b2eca9eb227f442d416bec"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/OPTRecord.d.ts",
+    "sha256": "62a9289c82dbf619ea779255cdd51ca33b5bec7d3025e04467fd5c056f895f8b"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/OPTRecord.d.ts.map",
+    "sha256": "9898cc0071c17d170681002a03d367a2481aa976c1cdb72e3d9e545dabda3d20"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/OPTRecord.js",
+    "sha256": "e776a8ba24ac9d855bacdd86b9bc0c10f2f3bb20de87da3127eecb42e3250424"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/OPTRecord.js.map",
+    "sha256": "9bfc7003af2df898c16f87384b1dc9df2e088d669c45abd37603bc08accd5cf9"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/PTRRecord.d.ts",
+    "sha256": "5ecdd7338f683b293244947be6b251f4006d89100b020b4d07c885a458d279a0"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/PTRRecord.d.ts.map",
+    "sha256": "4b1036aceb02d7bf7a0d471f763df95585cf3ee98652b89c2c45364aa758dc80"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/PTRRecord.js",
+    "sha256": "814f8ab091519759dff33de755ae157c50387a4d0999a9fe28ad170fb6390fbe"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/PTRRecord.js.map",
+    "sha256": "71ed9c2c97e617bd7d52313c9fddfdac31f0cd9535814600f1ede63ac2fe93ea"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/SRVRecord.d.ts",
+    "sha256": "b88f0fa5551f6e06699b080959dbb567350b8c6d49ca478d5603828f9d4bb80a"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/SRVRecord.d.ts.map",
+    "sha256": "e1f61cccc51b1ade45efece438bc6df2dac48d2d62d48bd8dd47d3900fa8b92d"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/SRVRecord.js",
+    "sha256": "a090ae68edaa9b5dc697f8ce32fbeb04d774e96c237cf01485cff794e1e8b8a3"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/SRVRecord.js.map",
+    "sha256": "72db6f97b5c7f8363f1dfcbb5e2855d005982eb0bf40701aae3dc45152bc34e8"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/TXTRecord.d.ts",
+    "sha256": "db7d684263cd0066a97f0a2701649b7663ad4fd747b7f25838c723404c50bc22"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/TXTRecord.d.ts.map",
+    "sha256": "eb03971de6b4f7f14792aa7fb2299f7881db9952b05f6c828552cd901532d2db"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/TXTRecord.js",
+    "sha256": "61e15477bfaff215015ca6ef1181f199ba73f8b9d4c976f023cbdd6181878124"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/records/TXTRecord.js.map",
+    "sha256": "c3334a0ed6b891b64a3de830a994683258f79246233f5ee67c5c1f567c5fdd29"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/ResourceRecord.d.ts",
+    "sha256": "ae8b931b445c107e51b53aef1e6b9d1bc6843b9ac91b1119dbe595e14d30ea43"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/ResourceRecord.d.ts.map",
+    "sha256": "3e8b9abed573baab18d4b69f9747fdbe899728fca146a6776c31b2ad88a877c4"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/ResourceRecord.js",
+    "sha256": "1357b2ce572378093972b3f97ae07dd7cb1130fd36e5626f8fee61dcfcee9a3c"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/ResourceRecord.js.map",
+    "sha256": "3102e0ebf3fa74fb6b9adf043f3643b216b9db4b682a563f25700371f461499f"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/test-utils.d.ts",
+    "sha256": "60463efc3ec23fce37dc408972eb6de9e981b4e74dd88886b47dc6150ef00a98"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/test-utils.d.ts.map",
+    "sha256": "2f1b9e5802562b19f595cc4b36425537d0116787c5ec9ea15b51ebba22b2faa1"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/test-utils.js",
+    "sha256": "887645cdec6d1093285f7c1d5016da3e96c86bdc71e03923829d64ace82b0163"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/coder/test-utils.js.map",
+    "sha256": "ef8c3d89ed868f812026d054bd42f8688e61c876842f57cd9ceaa6da4366407f"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/index.d.ts",
+    "sha256": "5f37a30c5795772e846d1fce92a3b137043a4e2689b5cd0db723223b6f742d17"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/index.d.ts.map",
+    "sha256": "c98129adbe2b7e59c474516a0ffb24aacaed148c0d5b9fc3b172a2fc996f1405"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/index.js",
+    "sha256": "eb6e7f1df0324280d72ed566854fae6d7ecd0062bb34ed640befdff53a96bb61"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/index.js.map",
+    "sha256": "a10ac422c7160275304711da96d2e3b2eb31296723c90ca5a0a0ddc4ea670ab1"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/logger.d.ts",
+    "sha256": "7b6cc72db19ff7aed343e33682cfe907761f32acd754e70f573424974a5b912e"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/logger.d.ts.map",
+    "sha256": "8ca3003973872f4a26d32e8182f7d0cd632eb0c3efd4f5e7e735e91d208ed5bc"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/logger.js",
+    "sha256": "fee3f6626ce5ef5039e012a78e8808774d75ef7f8c91b7fb7b150751b220ad67"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/logger.js.map",
+    "sha256": "58206e7693424f3ba3bc35b739e7783414bf18052aa0adbd93aeef8eaaa73bee"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/MDNSServer.d.ts",
+    "sha256": "f6672fd6da15429ba2813623bcabc4408921e689c79b63ad32c45782dcd539c3"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/MDNSServer.d.ts.map",
+    "sha256": "930a8a7ef5ae895aa729a8d7f4776091ae844cb8b65f04a4a176e1cf552b93da"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/MDNSServer.js",
+    "sha256": "2b41a3501bf6e86bc8126f425e3e5c4771c0285ab92b0919546a9789c0c10e27"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/MDNSServer.js.map",
+    "sha256": "7304bfd8478fd541cf5dbdddea7c3812a7a27dbdef28b2b06613de8cf4fff9cd"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/NetworkManager.d.ts",
+    "sha256": "803d616d755b5bca3381b14b2fd3b3a5b63b32ad85cbdd2ed3b45e1d88a11582"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/NetworkManager.d.ts.map",
+    "sha256": "a95a3fd07ae73b462715762e19a333a8a01cd9479efbb2c8874f553674288698"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/NetworkManager.js",
+    "sha256": "ec6b4f0cf9aa23eb1a830eabb61f7419100187412065bdba6fb2d1a6944acfbf"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/NetworkManager.js.map",
+    "sha256": "1a0aba2b02c2cf975ce66c6afcf482509cffd84a2b258377b0bbb52e9c3a42ad"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/Responder.d.ts",
+    "sha256": "556aeeaa8deb63a306c53d511bcb0e41b971ebe7d855751f48cffcce9c69fccf"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/Responder.d.ts.map",
+    "sha256": "0b5559dd1377a4c2b5c25e81f046551baa3984a58ffe295bcc3c601d65a980eb"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/Responder.js",
+    "sha256": "a52e0c78b65ea2ccdf91e955b10294fee5479c00926f5d07f5567248d42ed66f"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/Responder.js.map",
+    "sha256": "6b57089b7ef5b7a3712e26cf04db8393fd681fd61e1af5721f75e1f08d1404f5"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/Announcer.d.ts",
+    "sha256": "543f01dae08f740678495c54e26967c83b6a8b6959b961d1af92f926b902288c"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/Announcer.d.ts.map",
+    "sha256": "1ad5e760a06269ef8aedd8110619df534684fb581566ea77ce67e373af352988"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/Announcer.js",
+    "sha256": "dc6f798e45acc8fe28b33b6fe237fc99b8104c3fb9770124e1548a20eb01b0c3"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/Announcer.js.map",
+    "sha256": "f1410c43cfa38ba7cbe889b4407a5460793fdcf9ecc0c98399969d5cc759fd29"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/Prober.d.ts",
+    "sha256": "931d0901412d18e25ecd2955a374ee0bb9cc4746ea3487fcd5f683c9d2d76ccf"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/Prober.d.ts.map",
+    "sha256": "c24dbbe5a16959979973287dd0abe7ca68ecbe182648cf264d56c04671c71b94"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/Prober.js",
+    "sha256": "d1e85bb36337b2e62702c0eb937369e9a96f545d85378a40ec087dfd6de7cb7a"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/Prober.js.map",
+    "sha256": "078323992775eabb5a3f4adeff80c690c812d18b02bed7d70e6515175a9bce01"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/QueryResponse.d.ts",
+    "sha256": "7a2cc4a983989d34a1d974426691a4da0436d1889f7f759872a6d0d1b00be924"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/QueryResponse.d.ts.map",
+    "sha256": "8bf284ce8048b306350fac672dab7c6ab0683bc0e5ac32681206b0143f1b319d"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/QueryResponse.js",
+    "sha256": "9749994d7365cc94a66864e9f9c4573115f1e509f7448f1e33542cc5bf941582"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/QueryResponse.js.map",
+    "sha256": "88e5d6b6b063f3304cdd5140c14b91d316b9254a0543c1a9850ffbb173a1cbca"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/QueuedResponse.d.ts",
+    "sha256": "0a200676bdc58fc39a9a7960e06087e87e48e7b18e57de8c9b20f85e3b791ddc"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/QueuedResponse.d.ts.map",
+    "sha256": "e3eb9950db6d2c56b42259abdd8c4f2e43fe84d3ec01d3434d9fbf4073904642"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/QueuedResponse.js",
+    "sha256": "62bfc344b3ab5810c9366f79184a0fe9b4f613a17ee2a386e6c54cd9f21c7cf3"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/QueuedResponse.js.map",
+    "sha256": "160172acc9525d36203592fdc7e4b6728c0b0d25f2f22183ecb94ebb69af9334"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/TruncatedQuery.d.ts",
+    "sha256": "aaa5b50b4980b2b9d7bf3c596bdc07bf882021e5a02a178dfdfd752fe156621c"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/TruncatedQuery.d.ts.map",
+    "sha256": "4f5c45ee52c6806ae0fd2d2413bbc719516825664d60bbc294b688e7606d3c3e"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/TruncatedQuery.js",
+    "sha256": "c689dc006543b6cd9dd87aa3debd5f69f7c5756122dfa47ec5fd84a5d2f8d8ca"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/responder/TruncatedQuery.js.map",
+    "sha256": "f8828720e8e5b48e85185d9ed1b25d04ef0604f3e50b5dd3f84baa007d1bf6e8"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/runtime.d.ts",
+    "sha256": "5e1be449c22f0793b2e404ba33412f5f3511c5368eb8e89101f12677fcf46154"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/runtime.d.ts.map",
+    "sha256": "409d34fe595f0497819994510b36a9ad8d981b7bede9806c3a06d6a18cabaff5"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/runtime.js",
+    "sha256": "64161acd9c12d6f7bdefa312117e49a535887e5a5c74e8788a7eab7aa0ea3aeb"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/runtime.js.map",
+    "sha256": "2cb74aec560ac3aef655430e14e7d1371c511e15eb8be4ba43ef3de104634246"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/captured-debug-env.d.ts",
+    "sha256": "598467c7ce31b38e981eb2a68bb88bb6026bbe8b523fbf94a34711e2a5ba6579"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/captured-debug-env.d.ts.map",
+    "sha256": "53ed5c5956b7d621113c5ff2772d945411c0a67bddd6401e4412eaa34b4ff33b"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/captured-debug-env.js",
+    "sha256": "354e12f35bea839b0bb4f918903e069277479025c774cca81023bcd80968c135"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/captured-debug-env.js.map",
+    "sha256": "b91e4802f0dbc9c5c2e926298ec270d99628b35c40f5b36e46c1178d1a6d8655"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/dns-equal.d.ts",
+    "sha256": "0588090e2a67b9766e9299b2015172f4e7bf7e26a18a1e030d27f8c6625fe50d"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/dns-equal.d.ts.map",
+    "sha256": "34243547d2ff2190e2c72244ca4227ed1e571b144f55f1e77081ab90924acd17"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/dns-equal.js",
+    "sha256": "e4e5a30cc7476e49906462afa141e39ff0c23acb33106768e184e0b18335e082"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/dns-equal.js.map",
+    "sha256": "ddb15e50e256ddfab4d9a4d65fe0b84475e98af236620a1e10aefb5539bd4b02"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/domain-formatter.d.ts",
+    "sha256": "0ff879889596a9c376e8a0a2132255208a120ebecaaeeede62adc25198d0572f"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/domain-formatter.d.ts.map",
+    "sha256": "380476fd4c2825d526fb99a92f96fc12f1fce510cf97744e591a0f9e20ba925e"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/domain-formatter.js",
+    "sha256": "bc2580b05341fc86a291675fdc54c0b1d255609ef05a524fbc1e3deb83ee265f"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/domain-formatter.js.map",
+    "sha256": "36fbc6d58ff0f7400b4afab0b229dccc2a61c764eb550c9758c04c9f1e9c049a"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/errors.d.ts",
+    "sha256": "9da11795817a10de1daf81eee54fee55f9d835d41aaf5f5fe6ea21173e67a2fb"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/errors.d.ts.map",
+    "sha256": "f6dae3f70247bb2b74e052349e1f3c1ce3170da11a6bccd2ee721437a483158d"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/errors.js",
+    "sha256": "e2ff17c299814872d0fedad993f708d7d1fde5466ec264189e23738119bd713b"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/errors.js.map",
+    "sha256": "940fcb48fca51f53f4ef1772fdd2d046f108eefbd8db66f3f5ac349aeb3c988e"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/prerelease-debug.d.ts",
+    "sha256": "32fdaf38b36d1ab6cd2a75441a5533d67a387b86c66e69372cdf7b210aed266f"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/prerelease-debug.d.ts.map",
+    "sha256": "b3a9102165dd54041d5337b5a82138d497a36038c4ed8413dcece7e86841b379"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/prerelease-debug.js",
+    "sha256": "011f370e3bc872816fd0b8a14f5f9bbf06a9a7718f3056d4ec9de30ee2974dd4"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/prerelease-debug.js.map",
+    "sha256": "db34a92f79d796c7bb87f40f6656d531dfd9c982233d20dec1332b9c6e865d46"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/promise-utils.d.ts",
+    "sha256": "83d2205e5c95275d8e7fcaba1bdcb6748ca4c7f921a50a4c70a00221e5e3ea48"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/promise-utils.d.ts.map",
+    "sha256": "92ffdd00668c002fa84f850c210e305a5d8a3c2f9a56f8fc4e0bbcb48ece3bcb"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/promise-utils.js",
+    "sha256": "d1f0b399a9ee495afc1ae2246b31ddbd327f6a8986e3e3353e2b1fd076f7c900"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/promise-utils.js.map",
+    "sha256": "048a2434bc8a68abda242b9ca7aa3288bc6ee06d279598015631d65616190543"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/sorted-array.d.ts",
+    "sha256": "287ecf39f906fb64df4d6cfb94f98bb1931a6f68f0e3056145abd30fe793269d"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/sorted-array.d.ts.map",
+    "sha256": "d35a1a001df356707389cfc5bfee1a0863057861d4e31e6baa6992722dafa935"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/sorted-array.js",
+    "sha256": "f5515b77d978fe8a3da32a872236ef94ee183307b710d428bb3f6e9a69764e2b"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/sorted-array.js.map",
+    "sha256": "9181dcb66100763197fd9c01de2533bf540aaf7fd187a3f5dd07d6f0748e393c"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/tiebreaking.d.ts",
+    "sha256": "b79af521c8ce2b635917ee5215695f97ea534064aa795856efb8403864b64cdd"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/tiebreaking.d.ts.map",
+    "sha256": "53a1fb9e36f0c2e355bc6760517d6b5a9a518d5383f8df1136057cb387ab6cc9"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/tiebreaking.js",
+    "sha256": "5e63a45b49e2ac7a2f70f2fe098ade45765f1e0d693a90634a137e0405afdf84"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/tiebreaking.js.map",
+    "sha256": "e9f75671ebe6223f7902e5f8339c1ed8108fd7e0cce38e1ef06d526330767dd3"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/v4mapped.d.ts",
+    "sha256": "5714035b8dc5697dd7a423c660032edc441cb476b4e3b4ade3f9021c9cad64a7"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/v4mapped.d.ts.map",
+    "sha256": "7d2e095f9b28aa4350a82295373013bc03c063e619dd736d39abfd6520b88cbf"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/v4mapped.js",
+    "sha256": "2f30ee44d496eeff31365177edb54c25fa1419dd4b82d5f4a621a6da0c54f2ca"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/lib/util/v4mapped.js.map",
+    "sha256": "99939f63f71dcf87313a11f7f1f17dae206275e8898d610c16799a8215ce5bf1"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/LICENSE",
+    "sha256": "8b4e630e21e59b907dc8686cb4f33cbd8d471eacacb932d22af6127e73781fe4"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/native.d.ts",
+    "sha256": "b980a331ca387b0e51a1966dca484195fc25d19c496f6b7b35e4b5ec69dda962"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/native.js",
+    "sha256": "13f3589b7f2b4f13ded5801c7258d9599d59477a5f13d23c196a11f74dce74f1"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/package.json",
+    "sha256": "33b3e813984c201f16fe60468d08ef3ba8b63093c793a3c5fc9b4ac87e2bbf4d"
+  },
+  {
+    "path": "node_modules/@homebridge/ciao/README.md",
+    "sha256": "f92841deb61ecee37f711221cc87c23cf9ab59eb762c4a5bf746c2ed12ea5296"
+  },
+  {
+    "path": "node_modules/acorn/bin/acorn",
+    "sha256": "4c3eb6f1d8932790dbff043839f8ee7686bc614a59ef577e96fed618a4a4b1b8"
+  },
+  {
+    "path": "node_modules/acorn/CHANGELOG.md",
+    "sha256": "dd9bc5e89646406105c458485f3d35e986c4a668d1bc6c1c5c7253de536cf464"
+  },
+  {
+    "path": "node_modules/acorn/dist/acorn.d.mts",
+    "sha256": "df8107deaf41869871690db7306f87b587e59660d659b1fbb64a7a30cea7cf36"
+  },
+  {
+    "path": "node_modules/acorn/dist/acorn.d.ts",
+    "sha256": "df8107deaf41869871690db7306f87b587e59660d659b1fbb64a7a30cea7cf36"
+  },
+  {
+    "path": "node_modules/acorn/dist/acorn.js",
+    "sha256": "31913109325741386772ce3470877ba1ecc3d0ffb95211e34cab7c9a504c8543"
+  },
+  {
+    "path": "node_modules/acorn/dist/acorn.mjs",
+    "sha256": "d6ec452ae1a66ac40815ddf44bb88d0c46389c14cc0d48766772f0f058a02451"
+  },
+  {
+    "path": "node_modules/acorn/dist/bin.js",
+    "sha256": "fffd9df1d9158c4580068ad17c3176c34fe46f59021b8cd5780454994764dc30"
+  },
+  {
+    "path": "node_modules/acorn/LICENSE",
+    "sha256": "76a876cf886ff9be2a8b5e2e86514fed06223c8c9f0c1e9ee9606e93841e00b7"
+  },
+  {
+    "path": "node_modules/acorn/package.json",
+    "sha256": "04d6fecaafb5e3d20a38fc3b64fed84bb3830a7759a8c00400ebcb87331fec00"
+  },
+  {
+    "path": "node_modules/acorn/README.md",
+    "sha256": "b7783c23979634a89060164d8092e591639198b4460aefbed4ba9f8da478a977"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/bin/check-latest-version.js",
+    "sha256": "247d4494a1ef9904bf9cdc1166e94a6253ded7586e0f622668dbd102cfc64534"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp-main.js",
+    "sha256": "fc7e2ca9f850a71a015d42f771a4c96f7ee81e21fbcdbd5e1559ccdbac800a96"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js",
+    "sha256": "e8b0290a8fe9a1edc31d595ccc870df926bfaaafe19fb14cd4d8d47bf6194979"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools.js",
+    "sha256": "347197dc05cc222f6375f523015b95fe04f5fd13d9550601e59be8bf6fe7a044"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/BrowserManager.js",
+    "sha256": "1a38e1b5a5476fcef947633076b401e74a14d873e1927078d011d250b03bb87f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/collectors/constants.js",
+    "sha256": "6d29cc688930c1f66be577fae00bbb1a598aeb170938ea5d295b5cfd7bd19eaf"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/collectors/PageCollector.js",
+    "sha256": "ac5ff384c70846d673a537fb2d141e287640889db5a9fc496a0804cf2ee051a6"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/collectors/ServiceWorkerCollector.js",
+    "sha256": "8797533cdff2d290d205e5f0618c01d96ab77f4621563ed2d0a5daa059ccf423"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/config/browser-options.js",
+    "sha256": "a9bcf10999cc97388a59219572a05014841c2ce771a7e623cb090a7866705f54"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/config/category-options.js",
+    "sha256": "a35a7a0f5339398cce469d383d0f92fb6ab8bc8f3c5c18442bca3e2cf750f966"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/config/cli-commands.js",
+    "sha256": "44014787be92214d5bb806294bad33dfa1ba9ad4d89b2b21140b93a33dc6c0f9"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/config/cli-options.js",
+    "sha256": "f52a0ded79a8d2d628c8f600ae39b96820d68d721daeeb0c040cad9223a545ba"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/config/ConfigLocator.js",
+    "sha256": "f53857a8312728953793b78c7f5611fff5cf2b3cdd285afc1f5948eda8083635"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/config/ConfigParser.js",
+    "sha256": "f52ece7d57a5615ef836bf144ad12b265f20e664b466f89f237774ae8c089f9c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/config/ConfigWatcher.js",
+    "sha256": "6854e5dce2e04a595e7b5d300a8b229a0879f9e89500a67d04a1d5d8f1bb9999"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/config/mcp-options.js",
+    "sha256": "2c9a1c85ddac269fc98228348f7989b0e545976edeb2ccb779af575db4022faf"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/config/puppeteer-options.js",
+    "sha256": "1361de886a063e0f3aa581c09af14e96eab7def63afc735dd67cfab5a6f5faab"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/config/ServerConfig.js",
+    "sha256": "3cb7cf3cd208f5ad4dcdb0008cbf64e26607e55c07e09ed4857210ccfed0c228"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/config/tool-options.js",
+    "sha256": "2aa58141dca7a3b3ec9791979aaa1bfa62ce2d686e26e737ad4a22213e26371b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/daemon/client.js",
+    "sha256": "66bc4339a8b5b4aa7aeeaaea04310ab70d859bcf0bcba84563c142ac1522d785"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/daemon/daemon.js",
+    "sha256": "28a6ed85992f5616b6419591667e8aa5cdf1e22d9b5234a759403062ac888434"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/daemon/types.js",
+    "sha256": "2d0e820cabc31fdeabd4a00a4b6806f08ffc9e97e981fe40cc2abc3836e9407a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/daemon/utils.js",
+    "sha256": "e02b8df4f8cbd637ff594bd665690ceabddbf34ea871ce61422471654a8ed95c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/devtools/DevToolsCommentBridge.js",
+    "sha256": "dc96e04ceb6e2b56ca804b6a53605536abecd11c369508988b951cfffab08810"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/devtools/DevtoolsUtils.js",
+    "sha256": "02171f5321af69b28306260db7454eef3d5e677816197e5b524b534500039bd3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/devtools/issueDescriptions.js",
+    "sha256": "5bd1c6a0a2518dda8a5e6a7bb461f3a871bbec6dfd0e8e0a380c6ad9b7ecf1ee"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/devtools/McpHostBindingAdapter.js",
+    "sha256": "1b87a5bcb5eb5a2ba4a32a3559c888ee02efc05c3e6e6f7c45f75f8eb088930b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/formatters/CommentFormatter.js",
+    "sha256": "f41a740b2dd71a59e2681dd866dd83e4126902db79824f404372605ea41d1000"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/formatters/ConsoleFormatter.js",
+    "sha256": "b031065dca3d2f12281068acb2d3afc577f58f6a4f6e4ab7e69106417fb414da"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/formatters/CssFormatter.js",
+    "sha256": "1d50be52ff94d40dee21e5087474411e8d9a2b598e4bfcfc8ff13f26416d99e2"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/formatters/HeapSnapshotFormatter.js",
+    "sha256": "7974acfc6e46d795111b6b019e16bac1af86050cfd2a5162097fc393c9232cbf"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/formatters/IssueFormatter.js",
+    "sha256": "11f36c8e62e8846110436006e7310f9177f44e195731953130ac67fe491232cc"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/formatters/NetworkFormatter.js",
+    "sha256": "5903f094a5ffb6e62754f6bc9d752179635acb38d5da4ba5bd99820b4d61282c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/formatters/RemoteObjectFormatter.js",
+    "sha256": "a0e4988a6e90876bea904a4d3944e54a7c35b007748407f473de89bf33540686"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/formatters/SnapshotFormatter.js",
+    "sha256": "ff81ff6fe0a90a430d89fbdf202b81d5127740ae00c8203ae2ccdb84d8648a5e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/index.js",
+    "sha256": "849228a796081505aa49d57cd7f2c25ee7d705634a54a2978137bf0457058c3c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/McpContext.js",
+    "sha256": "95ab932d96a9d251fcc3b8803b85f35748cde3d42973fa5866a4ae083c8aa810"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/McpPage.js",
+    "sha256": "313ce4bfaaea85ab3c57a0bb8f4ad23c093ad33f25407170b2bef6f1654b30b8"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/McpResponse.js",
+    "sha256": "02ddf87219d4b0d9e597ef9cb1e0c8a3ee6626b9616adb3e932baeb239b873e4"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/McpWorker.js",
+    "sha256": "d3a983458613f5c4681cb46df91423d792d586fe7dd64d7a953c0b2b3b95b480"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/OPENCLAW_PATCH_NOTICE.md",
+    "sha256": "c490fb032360cf26141c4a8d72c6ab4587613051619aa88c346662eaaa6daee5"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/processors/ChunkedTraceParser.js",
+    "sha256": "643241a76f3b6558975218a181e572849bc7097b6b89aab67cfec58a3d24db51"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/processors/HeapSnapshotManager.js",
+    "sha256": "1c78c970996a29e80d06e9146127c28108f17a4bd0619e8b86c95c375ecbdf9f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/processors/PerformanceTrace.js",
+    "sha256": "3066c2c8750dfefe101f51174426a4e9c2c529c225812c6c25dcfab078feff5f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/SlimMcpResponse.js",
+    "sha256": "caa4638b3e5fb61d055f3f5b49aa575da4c3fa1a3df8a6ddc978c84daa7ad27e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/telemetry/ClearcutLogger.js",
+    "sha256": "fbec3d39cdf0081b7b5c3cf36da3e85030b992886fd07f45ca8a60e97c411025"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/telemetry/errors.js",
+    "sha256": "edda94916c9423b10c496bcf26d475f69a73c128999aba0897e7bcf9f9763737"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/telemetry/flagUtils.js",
+    "sha256": "dd7c4ef62421c212b07d8e949bc91dd2f5b9fe8adf0dae482984bd4059e8ebff"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/telemetry/metricsRegistry.js",
+    "sha256": "243583ffe5551f2aabe8464c7fca073b8373caa82ee23ffb5b30ef28787de8af"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/telemetry/persistence.js",
+    "sha256": "239c174680a8c8519633a44be02ba950a5e71e6bb111d76235f740e5be08faf3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/telemetry/transformation.js",
+    "sha256": "26baaa8efc0d776b6cf4c565f5e5f0afca783cdb94fddef22da57450eb948e3e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/telemetry/types.js",
+    "sha256": "bb70cdbd6235c91840166441ad0f624055d966400e2613e3f107e7244ef3018b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/telemetry/watchdog/ClearcutSender.js",
+    "sha256": "b6aae5a36c6ba0967eef74f783056c7c5d14e20944b2cfb53c12c9836d03e7af"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/telemetry/watchdog/main.js",
+    "sha256": "ffd8d941e5b49ab30887b45059bab3db6699d0db2aa5b42fb9d89c015486d633"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/telemetry/WatchdogClient.js",
+    "sha256": "9ca5a30a7e53d0e67f6e6bdbc1855b16dba593453bbcdae881a998028d136373"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/TextSnapshot.js",
+    "sha256": "21be06826da0dafaadf712b1dc689f6f07c63042a0b6ee30c4afca9a0d616963"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/bundled-packages.json",
+    "sha256": "bcdb042a54e76fd8c3d255c98da0345355bf35f6b26872b6de9a100fc12c3b6f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/cli.js",
+    "sha256": "9f5b40d57605477953cf7f1171d436eb9eb75bb7b4b9d9e9c8542406397d73e6"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/devtools-formatter-worker.js",
+    "sha256": "9f62171f5d5e50009ffc88bdda581e1cb2fc5ca3642179b15c3f54c4a9c72ed9"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/devtools-heap-snapshot-worker.js",
+    "sha256": "72cac96df71201c83af7e41b8ae31d0238e6cc17010e658ce00bb910ea5a5503"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/index.js",
+    "sha256": "e1752f75684b672362dc3ae77a399407c509b76471fca08f967fc44fe2cb267b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/bounceTrackingMitigations.md",
+    "sha256": "a707191364630b824b2755dfffcd4ddca4c0c12f2bc03df38e1f56f137097afc"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/clientHintMetaTagAllowListInvalidOrigin.md",
+    "sha256": "af37cca14ef910e166f689de6482edb6b6f67f380fba293d14ebfbc1af3e82bb"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/clientHintMetaTagModifiedHTML.md",
+    "sha256": "1bdcc86b6bf9426c353d5b0c57c2f616ffb4eb729114f53ea3e95d166cafe778"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/CoepCoopSandboxedIframeCannotNavigateToCoopPage.md",
+    "sha256": "3582188fd1f2d2d72d5cc1e2d465077d124945c1199ec63194618ba22c0dc1db"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/CoepCorpNotSameOrigin.md",
+    "sha256": "fb746b95bf0313dd18126bc3e1b472a25a6a6ee694fceec0c4f09d725b1e7720"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/CoepCorpNotSameOriginAfterDefaultedToSameOriginByCoep.md",
+    "sha256": "c4cc63b488caa8cd6994dc7fe547f0eae7c0fd1d37298e08609d5653d6f269bc"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/CoepCorpNotSameSite.md",
+    "sha256": "79179185dcb561319827841b1c2fe9f8445cd304dd29937ae703f5182a2c951b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/CoepFrameResourceNeedsCoepHeader.md",
+    "sha256": "2fada58a07ba51493ccc8dc956279d352c80a6373ffb94202cc4495e07e72ce4"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/CompatibilityModeQuirks.md",
+    "sha256": "3b1eba77974ad4668b80be0670e1f61f2fa8f14096aaf1adcca156b91c04f815"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/connectionAllowlistEmbeddingRequirementNotSatisfied.md",
+    "sha256": "e9bfb6c3c8b0f298069c44080c6422d9dfd2c8668a6947bd4f2c244e3366931a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/connectionAllowlistIFrameAttributeLoosensEmbeddingRequirement.md",
+    "sha256": "ff0f709b5df2a15b8a4e0e18df1b042a1e1244842a4d9941058f68a22f8aa2ab"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/connectionAllowlistInvalidAllowConnectionAllowlistFrom.md",
+    "sha256": "7e2f69eeb6210dd44b374c747fa2be0c3df8ab7bb780ffecf38fe4fb7e116628"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/connectionAllowlistInvalidAllowlistItemType.md",
+    "sha256": "04d151f2d70399212fb5a29b1d0c44ff35748821811f9c704e03b53ca0c49c1b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/connectionAllowlistInvalidHeader.md",
+    "sha256": "1c5100ca7d91629c105e785922cab75543fa2ac9a9edee292cb0ebeaa36bfbd0"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/connectionAllowlistInvalidUrlPattern.md",
+    "sha256": "53ebd062e3d9d31d1d9c0b91a40c684b523aceb59c5b30fe3340a1bd0ccb070b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/connectionAllowlistItemNotInnerList.md",
+    "sha256": "a73938f202fba6d5f1a9797b6e3b06933519424e2747af6d2eaa12b459a26171"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/connectionAllowlistMoreThanOneList.md",
+    "sha256": "2b9c0cb49220b91b5f6399131aef776afcdfa281b0c908057ddecf3e8513fbdc"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/connectionAllowlistReportingEndpointNotToken.md",
+    "sha256": "b122db2bf1513916b08a5fbb31c38bdeeb11235e2d6d094c9e37d9e9c810c27b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/CookieAttributeValueExceedsMaxSize.md",
+    "sha256": "7dbda0bd8e63ddcfcda1b51d93dae2a2247cae6460c1fe14d2fa039ee4c62fb3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieCrossSiteRedirectDowngrade.md",
+    "sha256": "42c3ff4213559e5ccaf4893b76de3cb2b11bf132e6834099987f38c030c1e47c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieExcludeDomainNonAscii.md",
+    "sha256": "f3e945226678843bfd0bd9d75d1ab9a50529798ba117e9c141e169160850693b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieExcludePortMismatch.md",
+    "sha256": "26d8bbb2295dd69085fd1023821c3e1f4f44a87923eed9862bfdd0e1d0480e3d"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieExcludeSchemeMismatch.md",
+    "sha256": "3803a1d5dfaedbde0bb5fc9c37d0122ad13663ec9f37f059006d1ca86298eac3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieExcludeThirdPartyPhaseoutRead.md",
+    "sha256": "34f45001a4a5a3a2b83c9d271dd72174171bae1bd86445f2d660ca483bdb2e1b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieExcludeThirdPartyPhaseoutSet.md",
+    "sha256": "46e028b9eef362b311141b1b4a3ad377e92e86d8b9c7749aaca2c5ad63b20000"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieWarnDomainNonAscii.md",
+    "sha256": "947dd6d5e7daf17f433b1fcaa2dfcdbe96304cccc2f5adaca19365acdd57bdd5"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieWarnMetadataGrantRead.md",
+    "sha256": "fcf1576ad69fedbd0dbaf43690988c12738befd99d6d2edd9bac29dff562d5ba"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieWarnMetadataGrantReadOptOut.md",
+    "sha256": "b056042842a4a458aff3ad4279b5b6d9e0eb12325d82bbefa5c36468c857fb99"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieWarnMetadataGrantSet.md",
+    "sha256": "2552affa22a9d0944a01d99f6110a67f1d425aaf802c2910f9ea43dd1016958f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieWarnMetadataGrantSetOptOut.md",
+    "sha256": "466ec8ea0dfbc2865c7639b4441752cd7a729798e2ee645791ad8eaacfd6c65b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieWarnThirdPartyPhaseoutRead.md",
+    "sha256": "9b8295fa4656f31bf0a42b18a78ad797b4017e26406180b496a749d7efa95c00"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cookieWarnThirdPartyPhaseoutSet.md",
+    "sha256": "303db16c18700334eaeaa8f0a994908e392c2527d3286ee5005d5081491b8a6c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsAllowCredentialsRequired.md",
+    "sha256": "067c0c0bb5f576ab31d57eeba21b0c4c5424de20b1be212706d43e4cede09eda"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsDisabledScheme.md",
+    "sha256": "f93b602afa1d2b57b4dcd144abfed20071197b3f9105d733a58fa7a19f7a0352"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsDisallowedByMode.md",
+    "sha256": "cde8dcad47eb7ea7a098845daa31102ba65fd63cf11dec3e52a6fddc52c0a0da"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsHeaderDisallowedByPreflightResponse.md",
+    "sha256": "5d84852ef01601c2648a253cfa6ef90e3f80cf585d4405f856726e742af4d9bc"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsInvalidHeaderValues.md",
+    "sha256": "a8d21093f6eb445f52b22cc05d169e25509ec624aee4a6227dc8f79ac333352c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsLocalNetworkAccessPermissionDenied.md",
+    "sha256": "9112c77a52b11a5e7a53a94fc6cfe8deed3e006d4c6dec6d8c6451f24f4e8ce6"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsMethodDisallowedByPreflightResponse.md",
+    "sha256": "3526c6ffec7acdc92e960e62396fd25ae76e80fe3ff9b370fced5031fcc586f2"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsNoCorsRedirectModeNotFollow.md",
+    "sha256": "38ff062d2ff452d226c1a08dc30f6ec1b2bfd7804e58944e2707d9d695bec68a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsOriginMismatch.md",
+    "sha256": "976fdc2605e7174f6786f2cc3ab59333d3d231309e3c3aeb2a8a8866cdd91259"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsPreflightResponseInvalid.md",
+    "sha256": "1d40fa22f435246e7b54fb0516ebbb85fb85e77c08abf720df4578729108ddd5"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsRedirectContainsCredentials.md",
+    "sha256": "274efbd8aede09f4c7c91db3c9ee3e28a11dea1e3764dc30e5cd168cc2e663f8"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/corsWildcardOriginNotAllowed.md",
+    "sha256": "1e423693c06656849f205ba0da9216073c7f278b10e38d33b3c26f49ad6540e8"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cspEvalViolation.md",
+    "sha256": "57fcf6688da79eed9eaf0a8332fffe264ad7ac5f352be4caf3be2b11e7510d05"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cspInlineViolation.md",
+    "sha256": "4647e1cf785b01cd30c2cd6a40521517f97a0e71d2dd45d5b360cbad7b14a4c0"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cspTrustedTypesPolicyViolation.md",
+    "sha256": "3ad28ed8aff635c2f6cafc24f8a06244d865befe78426a5c8f340f870e29a787"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cspTrustedTypesSinkViolation.md",
+    "sha256": "fd0f1ce1dbf1ecbf2148ed14b49ea67cc03c1771c03c33b1669afaf6ca936750"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/cspURLViolation.md",
+    "sha256": "bca8824a308cbc866321b234b9403d8679fd25ce36a657d1e36b267cfb346661"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/deprecation.md",
+    "sha256": "5bcdeafc25172f39bc59d737884fb1fd533ffa71b1a9f68d878deeb08c99c161"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestAccountsEmptyList.md",
+    "sha256": "8f210508e7ffdc48697c4cc7305b5c302450717c300fade9f8fc8fdf1a1a7bdd"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestAccountsHttpNotFound.md",
+    "sha256": "8d7d9172f0766edb8473bd45fbee33ca45c7bcf01e16b153f17ac7eb8d1d23b3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestAccountsInvalidContentType.md",
+    "sha256": "022ee79deac5e60fab5d0ce5f678217fb76fa7c9fd7ba38fec86f88e4054c895"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestAccountsInvalidResponse.md",
+    "sha256": "ba0eb74bba8e4e4572989fad08a37e4f2133558b95d7d6a5c5e4620db323ec45"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestAccountsNoResponse.md",
+    "sha256": "b96810111b1992ca65abf2d3b8d4f9b000c34a6405d3633224996ad02317413a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestDnsFetchFailed.md",
+    "sha256": "9b64ff500576a4109e025727ecdac17d13fb843a79b4ab113a2fe78f7f4c6d3d"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestDnsInvalidRecord.md",
+    "sha256": "78de3ecd132cd8489c446c1fb424ac6ae348f710335b4e32f4ecc2dffc654ee3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestEmailVerificationWellKnownHttpNotFound.md",
+    "sha256": "eb6252a3e48545343c8854b9970d6d6e6cc26487192f25291baf800e47bdd820"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestEmailVerificationWellKnownInvalidContentType.md",
+    "sha256": "56ccaad6967603ec6154e1b1a1c22b94b1df7aa74cdf12987511473fc7945e17"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestEmailVerificationWellKnownInvalidResponse.md",
+    "sha256": "4236cff2cf3f8cb1c0270a97637f7dca115e15279e2f47b517c0465946768145"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestEmailVerificationWellKnownNoResponse.md",
+    "sha256": "b655926e848c42e21a35dd87e1585b040ea3709dca3db85b428e089d5696ad1a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestInvalidEmail.md",
+    "sha256": "0abff21492cc3f8f7050a05c6e2450c56426c5c9c4726e8058a08cb7023888fe"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestJwksHttpNotFound.md",
+    "sha256": "65db2accd355e5e635a2e9f171ada4615daca53d1ed0717030e22bb35f391380"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestJwksInvalidResponse.md",
+    "sha256": "02361f4ba13277888c2e6bd7478a952f0d2ebed7c195507728e0dbafa8e4e8a3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestKeyBindingSigningFailed.md",
+    "sha256": "04ff9209386ba3d7c873c3c7e73fbfead601ceeb99ee1f497aa6f40f482aec4a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestRpOriginIsOpaque.md",
+    "sha256": "8c8572713d50f615e4c4df7e73470d01448aa9480019515cef13398939ce73bc"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenHttpNotFound.md",
+    "sha256": "8ad418bb09db968142a608f0a234aaa6a8e1ff3ff02d49eef3bfd4346383c0d1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenInvalidContentType.md",
+    "sha256": "2bb755ac8e4ac2c5904687307603ac717520482c4073905fba46e736d3bec5a6"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenInvalidResponse.md",
+    "sha256": "30c4768be1014ed274848a0d88c0d7c5414b2d965c4a75a581276d6e261eb2ac"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenInvalidSdJwt.md",
+    "sha256": "af0e80a447dccdab46ea34d94544e13dc2c70e8209d582e27bd955933bc834ed"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenMalformedSdJwt.md",
+    "sha256": "988c4ae7447c53137eac1ddc495975b7dbb911a29d6a641004335dcd0c90d7e3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenNoResponse.md",
+    "sha256": "2cf88085e7829ddb66d664a6a18ba9f901df0816744d8dfffc1879e434a0735e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationKbInvalidAudience.md",
+    "sha256": "9532defd825bc95bc9b8932c552abfe5a96c27a2ff38c1619525909ce11b5032"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationKbInvalidIssuedAt.md",
+    "sha256": "e33c88c822748afb8c7f3f81bb5dab5f0eb2c3cc78d15a0e07429fa56d0b5e0a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationKbInvalidNonce.md",
+    "sha256": "63ace3bbfc7e20f74e8912b1af6dc2da9cf7ea078973fc277e0da32a9df091e5"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationKbInvalidSdHash.md",
+    "sha256": "a135180d2728cbfc1ae93be18d1e7513c7f277d0458e377f3d7d261c7fe83892"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationKbInvalidTyp.md",
+    "sha256": "cf58726c5c197788f3e423734299a5a486efb20ec5116d0eb7a9df1dc06c0c71"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationKbMissingAud.md",
+    "sha256": "3fc32dbac24f07c049a44b18419d619ce81e052a05171cb070f2a3e9a5b1218f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationKbMissingCnf.md",
+    "sha256": "31bd073f6fd8c1060d0af4f260c2988c004f659340e7ef06676bf7533f8ff3d3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationKbMissingIat.md",
+    "sha256": "a10b16d00bcf1323344b8821f009c4460ffd2ee0bf137703bfc3c9ffe8277b1c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationKbMissingNonce.md",
+    "sha256": "1ff67de2f2186c8b9d842697828f25407053bbcc91a6b1177a9b2988e82d2aca"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationKbMissingSdHash.md",
+    "sha256": "0f2914020f479f7544779c2fbc76359c9b52094b5c783e17d9d76d262c7199ec"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationKbSignatureFailed.md",
+    "sha256": "49f3cddc5e33b37e0a0efee8ce7b6c2e2f7052a69d99fd7a61b569ec5f9f7159"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtInvalidEmail.md",
+    "sha256": "44e7b57c155474c649938e218fd3c3c96f17cc1a38c15731fb3338c64e7bd147"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtInvalidEmailVerified.md",
+    "sha256": "af72b33c53005edbbc0541d4a438087158ed976d9264e5270ce32bebd893d9c1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtInvalidHolderKey.md",
+    "sha256": "846e7c80e326eb4947fd286197d1a679b407b847a166b9328b81cb7f3af7641a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtInvalidIssuedAt.md",
+    "sha256": "43b3b547cb92711aa0a6f896ad32c66a5ecf2c24d83f18bfbacb451499aaa11c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtInvalidIssuer.md",
+    "sha256": "69f08d9d1bace92d1361db661a0cb49f265d95378f254be86369b9487614cd8b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtJwksMissingKeys.md",
+    "sha256": "8de5d3ca3a4ba9620ab59542339fa949f9cbc783f0e72d5381da381c840ba968"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtMissingCnf.md",
+    "sha256": "d470a6d0aaf11a8f61541d6321fb2b9a7dd96e496173396eab8bc116c06faa92"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtMissingEmail.md",
+    "sha256": "f051fa56b17dc3417a6e5275693b8a2f0f8b2fe262eec28c29bf91c04e0774c2"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtMissingIat.md",
+    "sha256": "8ed394a524b71843eda6f472b1e16a6ef2de402b2fb6fc7c9521e7b8ae18a12b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtMissingIss.md",
+    "sha256": "ee73d9eeaa4f00c070757464857ce509d9f6caa8146d92705ba99c47ba429c07"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtSignatureFailed.md",
+    "sha256": "4ed09397e36b6c8423c7b95ae664c48e59edbe8f320a0fd068b9215befd7478e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestTokenVerificationSdJwtUnsupportedHeaderAlg.md",
+    "sha256": "f0f063d2e156573ba1232e17582ece3c0ddccb77892f84483f6e53dd9facb03c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestUserLoggedOut.md",
+    "sha256": "ce7fd59b237e944d256cd4df25376b9d0fba7d38b3016d4d7409e210b7658839"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestWellKnownAccountsEndpointCrossOrigin.md",
+    "sha256": "040c5bd5e97b29e8b5ea2991c8414eb07ff725075392b2af9a544144668d6a48"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestWellKnownHttpNotFound.md",
+    "sha256": "3882109caecdfa7b930300f598d90024798bbaf483fb48c0eb8e4cc0a75f4783"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestWellKnownInvalidContentType.md",
+    "sha256": "43c88d0671157e2f683e4006459f61fa176bfb7e83cde05e553328c0625c8bca"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestWellKnownInvalidResponse.md",
+    "sha256": "7a2ad5146e545311dbcf06ab778e245bab2e6075c6357a1055606fe794ddf736"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestWellKnownIssuanceEndpointCrossOrigin.md",
+    "sha256": "8782c43e6079e5f38d98e27e5d25f8ac942fde7e7b1d3fe6bb44785ab7274e83"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestWellKnownListEmpty.md",
+    "sha256": "20acb26d06b7aec039a84d97b0d97fe3cb0e4fc16e085863d2ed91edd4ee3a06"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestWellKnownMissingAccountsEndpoint.md",
+    "sha256": "050ef0a86d7927ce5478d7b392745907cb9ec8278e5c7cbab8853f90c91e2da8"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestWellKnownMissingIssuanceEndpoint.md",
+    "sha256": "5b1b918a5b9b9d97e94b7723be4dde7caf9b79d8d1fe34ea086a4d5ae3093ad3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestWellKnownNoResponse.md",
+    "sha256": "e41178a7efed55b9075e0bebf4c679ba078d68888bb66cc44d21253ef1185913"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/emailVerificationRequestWellKnownUnsupportedSigningAlgorithm.md",
+    "sha256": "1c0bf4ad85a45e64c05ea1e7c5b317fcaa82ed21ce57411a48e69f28bb19f931"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestAccountsBlockedByConnectionAllowlist.md",
+    "sha256": "52bf6cbb071dbb97a5b4b463344b682787d757972a736650d5ed639229f0547a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestAccountsHttpNotFound.md",
+    "sha256": "0bfb198f6ba3621f57667e8bf264b1af54ef525c9f259cfb739a3f1544951d52"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestAccountsInvalidResponse.md",
+    "sha256": "679d3524d968c3b9e5ed1f2381973f846e34572a80bc3d6c65752903c94fd57b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestAccountsNoResponse.md",
+    "sha256": "5f6b0d1ca9a6b6b6b79dcb163b45230f7584f29a367a98654bc94c58e8e21a0e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestApprovalDeclined.md",
+    "sha256": "ebebcc534c9909ab3e50d7ef40bc6982901f79cc0dd65d02aacbaa6c143996c6"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestCanceled.md",
+    "sha256": "5c73d2798e99d1e19cc28835dae56233a511a7f83eb8de97563c89fbfe30dda6"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestConfigBlockedByConnectionAllowlist.md",
+    "sha256": "f58c26e627cb58ef41521c603b9d7eba3dea90d90c1e6b510fb74faf3b7821ae"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestErrorFetchingSignin.md",
+    "sha256": "4ecec5b1ae0d414eaddeda83aa4618ebc9c0105a42dcce2c81f39320c1164300"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestErrorIdToken.md",
+    "sha256": "587f4a62f9b075c4e646fd5a5feaa35b7f0faa05310ca9120d30c660cbe90a00"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestIdTokenBlockedByConnectionAllowlist.md",
+    "sha256": "61455ee027b4d9b32eaace5eba5e512e4c7b99ab362b750212f603b8ca2f0e23"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestIdTokenHttpNotFound.md",
+    "sha256": "a4780a4c46b309eb7d83fc6529209e70fde75feea0d1f69df11f1c61566ad9d2"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestIdTokenInvalidRequest.md",
+    "sha256": "74fb4c8968c1c724537c4b308dda4445d0f56f687f47847efd8ac6c2f0d9e96b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestIdTokenInvalidResponse.md",
+    "sha256": "c43a51670fcf8d8e20b4c82fa347875f7877ee03670f46ba2e012e149068af7a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestIdTokenNoResponse.md",
+    "sha256": "6d64de8cf184cf3fa3a6412fe2a279a81da199ac33578257b3d0d368ed9b760c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestInvalidSigninResponse.md",
+    "sha256": "5d280ad82f9f73ea061efb0fd4a7503c268dd99fbf979b0993e30d892dff0a23"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestManifestHttpNotFound.md",
+    "sha256": "0d4092df6268c358677806f5a52babb38fce2b8d3930059fc3a50ef890f14d49"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestManifestInvalidResponse.md",
+    "sha256": "85752b050c14a99943f356391398dca293e1f460473621d0673cb040af288e5b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestManifestNoResponse.md",
+    "sha256": "d73c10e97eaae1ddc5cb849a462d4d36dc85e1397754eca543ba22b15c3c571d"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestTooManyRequests.md",
+    "sha256": "34b5aa00e9735361301ad0a790479ed339fad6c2f3682540d469144a41b1eb79"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthRequestWellKnownBlockedByConnectionAllowlist.md",
+    "sha256": "e80659cb7e08dd38a9d73aec0a82262687c9146826dba05b203f8457ff1bd3c8"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthUserInfoRequestInvalidAccountsResponse.md",
+    "sha256": "3e422e3c96b42123f01f231d7d256ed9a747fd1b5f069745d8aa0bc6a77af338"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthUserInfoRequestInvalidConfigOrWellKnown.md",
+    "sha256": "ef40a9fe80819af36e352c692ad5789dd3e2e86436ca4e7799a423bc51383713"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthUserInfoRequestNoAccountSharingPermission.md",
+    "sha256": "441de9f12e0b0aa3a016d55a7f12b94f0568027d92a1281e5176519347389fcc"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthUserInfoRequestNoApiPermission.md",
+    "sha256": "b5da9d5ac1ad1aa9c0efce8550ad676635347d2870bf6c392cad775fa496a654"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthUserInfoRequestNoReturningUserFromFetchedAccounts.md",
+    "sha256": "25099845d280e3021acdb8bb9ca54e17d6a1d8d8640cdafdc4df405b6c112143"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthUserInfoRequestNotIframe.md",
+    "sha256": "123eb50132215a1c610e7d127ebe2074f61e4896d42081dc4a0f5484a4b6f212"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthUserInfoRequestNotPotentiallyTrustworthy.md",
+    "sha256": "bd46fc104d4f3c7a35a0b37f6dbb3fdfa584bd1d5b9b2e3611174182d7cc2157"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthUserInfoRequestNotSameOrigin.md",
+    "sha256": "9a943b70036c4b118514467d8846ca00ebef86406ee1ced9326abe29705636aa"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/federatedAuthUserInfoRequestNotSignedInWithIdp.md",
+    "sha256": "41162907a35aa687139194b38c3030944c4e57ef31ddab9d876ec3e85a71bfc3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/fetchingPartitionedBlobURL.md",
+    "sha256": "657c878f31e1ced0f52884734c1e34b347938f6daf86a2b25aa38e10ae9ac0c0"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericBackUINavigationWouldSkipAd.md",
+    "sha256": "125b35e2457b5c381da8c3fab3df19da089450af8630c869ab5e9e037c87ca82"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormAriaLabelledByToNonExistingIdError.md",
+    "sha256": "a97d803359f5ae0f6e6448e2522c2abc75a9f8bb02566b0ac85780c9412729b4"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormAutocompleteAttributeEmptyError.md",
+    "sha256": "3ef57d6c5c6776d0fdc3d231b6e935844718e5e8b35b84c9b9a3efb18367fa06"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormDuplicateIdForInputError.md",
+    "sha256": "f18e6702a8388f0351275c762ca348c91b6c9475ad09b002ff53d0afe5add96c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormEmptyIdAndNameAttributesForInputError.md",
+    "sha256": "cdf4f5c2c6d9cf5c20232434e6a860e70a2d8b0ddd54ca153287f40bcec0a694"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormInputAssignedAutocompleteValueToIdOrNameAttributeError.md",
+    "sha256": "01f93e21935a4f518d54647976e4eef753157a76e5d54f29ca94ee9b7eae5170"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormInputHasWrongButWellIntendedAutocompleteValueError.md",
+    "sha256": "14b2259c74d2dd2f2d3ed99fe486dedb7feb65646b67b0409c8bb55ebb584733"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormInputWithNoLabelError.md",
+    "sha256": "179af913481b71b3c114c476226f5993c349c42a60c6e102a3445e15bea98c17"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormLabelForMatchesNonExistingIdError.md",
+    "sha256": "d823124796c642d41bd4c894c6c5c63add731970c992e4eefb74622b44b1a27e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormLabelForNameError.md",
+    "sha256": "b8be140de1287b64f788ffe176d456d59acbdd494195acfea2aacde9da3d8cfc"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormLabelHasNeitherForNorNestedInputError.md",
+    "sha256": "3da39478293c7b1bd22fb5ffa87b1bc29b721c21e443d3914bdf318eab8a5cb9"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormModelContextMissingToolDescription.md",
+    "sha256": "67eebb1b014b871e8e58bc982c745d4c4677a2b9a4534d471af7948b757a9ea7"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormModelContextMissingToolName.md",
+    "sha256": "762d7fcffd6bd3a8616a9548ea7c17d42e2de7ceed56c4df82417f2f9d730669"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormModelContextParameterMissingName.md",
+    "sha256": "e278451d0ec8c46a797505dabec2115f02f50c198aff1b415bfe59656ba2f2f9"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormModelContextParameterMissingTitleAndDescription.md",
+    "sha256": "4a834d6168bda671551a5f0105acb0649eea8be4678ff64d165354c67440a6ef"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericFormModelContextRequiredParameterMissingName.md",
+    "sha256": "ac5c826c319f2a7533eb0bed27e0a83b06351e32ec30874d701f411cfc586c89"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericGeolocationPromptWithoutUserGesture.md",
+    "sha256": "e78575048a96f5d2de396f1deebd903d866e969b36e6f7af1fc5006e00cff339"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericNavigationEntryMarkedSkippable.md",
+    "sha256": "58ce93cf354776a1f026bfc9d80d3d8c98a04cbd4310896edc8f79b1f6349230"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/genericResponseWasBlockedByORB.md",
+    "sha256": "b5b766499df139bc5d98cfa22ccdc43f58dd99b3bf8b91a57f2d2e3cd7fe1da6"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/heavyAd.md",
+    "sha256": "45d6b2e239e3e54c8f127151aeec67ba480ef748a6bcfe9a276a1d8f03109b04"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/lazyLoadImageZeroSize.md",
+    "sha256": "5b68987d10a26ffff2f17e68b0a3d48feda5301803a33ae6dd4e07f41bb078fa"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/LowTextContrast.md",
+    "sha256": "e01a221a142b065c7df8b003ca4bd3e8cebd5011b5ed0b07c0bf82559446e981"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/mixedContent.md",
+    "sha256": "5d4cd65a894905a032ab6d953c38c2b74ecf377e26ab0cf687dfa85c123260a5"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/navigatingPartitionedBlobURL.md",
+    "sha256": "86ce0be2a82b41eb240b7c4fa43d51fb678328e7a42870835d0b541011dc6866"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementActivationDisabled.md",
+    "sha256": "7c0a680a6059fe89ce53387cca7eefbc25c51784bba805f9d69ab7a61a15b9fc"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementActivationDisabledWithOccluder.md",
+    "sha256": "a03a3ea01d3438dddf493eab1c7de76b632f3c05c92e37197f103e8e3430d772"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementActivationDisabledWithOccluderParent.md",
+    "sha256": "8ec1a08bc81d7241a0f88f59c0017bed1e949c394e3147538d2e90cef3954bff"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementCspFrameAncestorsMissing.md",
+    "sha256": "aa41dc371ecdf99f249461da4e5e41259b5c53e89ce35e429026e85eb5f42482"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementFencedFrameDisallowed.md",
+    "sha256": "76f137b8d759a180b329e38f127db852b13aac62c291bfc9666dd1aec9cd81e1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementFontSizeTooLarge.md",
+    "sha256": "be2ebfd49dcb0a2edd9bdd7cbfdc1b27e14c3c1497c3dee6ea8e8b16ed5ae147"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementFontSizeTooSmall.md",
+    "sha256": "5064caf9e7d631570cc2c0a823f23d67a1f574f60020521b9ab5ab13aac9c8b5"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementGeolocationDeprecated.md",
+    "sha256": "0a769e2074573c9518d47b777ba4488d9fdccd30fdda184b62a80e931d97d43a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementInsetBoxShadowUnsupported.md",
+    "sha256": "7d1d9468f341cbb98424227690b353a29e4762865fdf1d03fcc1b34e700b0cbd"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementInvalidDisplayStyle.md",
+    "sha256": "1805c75cd2af9c70009343329276b0ede5d29e984a4f0f503cb0107771bea530"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementInvalidSizeValue.md",
+    "sha256": "2f500c7e0a060dc6c1f65316633697bdcf893fff03246834163f48cb20e330d2"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementInvalidType.md",
+    "sha256": "ab9fc438920f813d3f384b445eb7e79a42b8d8f34046374a978dc5aa22ea4d55"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementInvalidTypeActivation.md",
+    "sha256": "108e049acb0262613d60e58da958ef79cdb2d4719a67010700fb1f5f0cc42aa1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementLowContrast.md",
+    "sha256": "2bbca6655ae900716815b7cc4711fd6e457c84ee84085156b1731c5d7600c75f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementNonOpaqueColor.md",
+    "sha256": "9070fbd70e8698b397b8e165875c46f0b53f68f74558623f8dfb010ae28789b1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementPaddingBottomUnsupported.md",
+    "sha256": "a57265b2bb2114c5616d4ff22b8ff2689adb9b605314c7c79e1eef01f38c8264"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementPaddingRightUnsupported.md",
+    "sha256": "673eeef424d19abd2bff15e77c848b1caf8b766e9ee5afce68e6b2f69fb9f73c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementPermissionsPolicyBlocked.md",
+    "sha256": "febf50b4de141accd754b527af5fb4716cee032a9b3a7db907698fd38598c6f2"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementRegistrationFailed.md",
+    "sha256": "0dc0948932d2d0187e2feafdfe3e16be9d84dc5c0a1d468f2d8a9c000aadbf5f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementRequestInProgress.md",
+    "sha256": "7278066196dc14e39b4bd849a91efa03dd12c10aa4a4bfc1086a89d94aaee5a3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementSecurityChecksFailed.md",
+    "sha256": "a0558f596528bd45ead9b577925b2b09d281632a1ecd38abdadc8cd53ef2ec5b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementTypeNotSupported.md",
+    "sha256": "065ac91850cf35e4be91645c5d8334171c7e94d9692d2e52c0aa92de1a71ad97"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/permissionElementUntrustedEvent.md",
+    "sha256": "a0097b665e8b21f3e7cc33d153160c946957d2f148cbae42addb459b8f897771"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/placeholderDescriptionForInvisibleIssues.md",
+    "sha256": "6e8278328eb33c1ee4c81852d023efee81e8693c921f108e7fcbe7110b6b7c37"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/propertyRuleInvalidNameIssue.md",
+    "sha256": "8e2233e96a1c8ab25e6550d991e9c9d0c4999d42f5550e6bc12da6aa36268da2"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/propertyRuleIssue.md",
+    "sha256": "db80a66f32437454cda966140bfc0f6782c5dc418916b0bbd16f311fc6756288"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/SameSiteNoneInsecureErrorRead.md",
+    "sha256": "b67e947eda241cb40d2ecc22cc05da582011638745d7ee8694676318ce846985"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/SameSiteNoneInsecureErrorSet.md",
+    "sha256": "d86a0aa6f1759bb9bceb3205c190e2c0c54467c24113cf9d49a8ad4c7fb20f94"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/SameSiteNoneInsecureWarnRead.md",
+    "sha256": "d9c7b33be03aa8eb27ab7c979ccbdff300a01018d9cdfea5acd6ca22f7afdc94"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/SameSiteNoneInsecureWarnSet.md",
+    "sha256": "66caace5636f687c95747bf0df18cac755270ec87d5f070324e81106d9deea04"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/SameSiteUnspecifiedLaxAllowUnsafeRead.md",
+    "sha256": "b3e6548ad1d1c8fc0dd323f58be0e85d97f45db8a85d06862da2606c2eef9cca"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/SameSiteUnspecifiedLaxAllowUnsafeSet.md",
+    "sha256": "1fbefc2a7ac414719971ba1b9c060f5d4c880d9d8fbb84069db0403e12703398"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/selectElementAccessibilityDisallowedOptGroupChild.md",
+    "sha256": "4921aaa991b1d00cb56fe0139fe30dd1411ca3f4aa08967089f1ff9f7c127f9e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/selectElementAccessibilityDisallowedSelectChild.md",
+    "sha256": "7a181df4b1e9ac687f390b9379cbe5c2ade75cff9e14cb626585f9ff496a59ad"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/selectElementAccessibilityInteractiveContentAttributesSelectDescendant.md",
+    "sha256": "bbf862d9dad99ca6914034fede0d6b827c7b39926f401b1a257dbef6b58f7ab4"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/selectElementAccessibilityInteractiveContentLegendChild.md",
+    "sha256": "53c97ae6a5b4fae7dc960af02db48333b7fecb9b15b7a52b033cd59f79db3232"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/selectElementAccessibilityInteractiveContentOptionChild.md",
+    "sha256": "0d4ca993f9c773ab864a19bfa7573d9747f5ec6c58204d660e3a8f11fd3d311b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/selectElementAccessibilityNonPhrasingContentOptionChild.md",
+    "sha256": "1a93d4d845a1489e3c4835759434ccd66c04edbf1eda10f4ee3bd6a67d3cac5d"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/selectivePermissionsIntervention.md",
+    "sha256": "04a4914d99fb6364f867adba8c0ef5167050c483889d3af477ea5f2dd936e89b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedArrayBuffer.md",
+    "sha256": "ce2da205337730f60f9758f5e19a55ebd510cbcb41b6aec6825b6129002798be"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryUseErrorCrossOriginNoCorsRequest.md",
+    "sha256": "8f70638d5c9e9b26e9651ea9282cb55a062623df62db0ff15eeb0f67ee430518"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryUseErrorDictionaryLoadFailure.md",
+    "sha256": "679afe8f7cf9f3fa74380f7be129f8cc59ca82459e3ff6c0433e25cf0ded3533"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryUseErrorMatchingDictionaryNotUsed.md",
+    "sha256": "70387b46127927bcc869f3c72799009a0612308efaba4f4c358796aa2daf2103"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryUseErrorUnexpectedContentDictionaryHeader.md",
+    "sha256": "bfa10f24ce206405a138400f09f5d472f3d436ffb8223cd61d4a4989824f819f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorCossOriginNoCorsRequest.md",
+    "sha256": "f216a90ee4b56faa0dbe4852380652624ea78a63f2830df96201b59fa5ecd27e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorDisallowedBySettings.md",
+    "sha256": "79838155338d912d6489e89160259a39cd35a80010b7cac647b6691c045b5d07"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorExpiredResponse.md",
+    "sha256": "f6ab8406d5ece7107ceb19382d8296f7d1d33a86cfbb8ddcc7104867f73d8b7f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorFeatureDisabled.md",
+    "sha256": "004da53f82df820650ce3ec29f2597dc30f2fc1b2d38394d1b7b9d85099938dd"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorInsufficientResources.md",
+    "sha256": "5639d01f050cf720d625e1bb1c39c58c047346f945d0ed8ba9324e45ebe5b4d6"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorInvalidMatchField.md",
+    "sha256": "a05195c09633c501f833bef808e79e3ee092449e0138946d93db49e96f3c4fdd"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorInvalidStructuredHeader.md",
+    "sha256": "ac217e95c664f24e0b07800098f435a6a03e79d1936afe03ee934436e628a738"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorInvalidTTLField.md",
+    "sha256": "d82a2fef3b1e5b24113ccd860241dbc91e6f69074ac52f588758db5b332d2e6e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorNavigationRequest.md",
+    "sha256": "65bae063fb5f04bae93ee911c0d7e98ee94f9ec25f92111b2cc623ad9ee5e949"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorNoMatchField.md",
+    "sha256": "5f79e6502e160c9a0314c65a2400746f622e4f77351f578da378f06839462a58"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorNonIntegerTTLField.md",
+    "sha256": "1e9f50eab73847e93606125f0ada72880605fabe643bce78723d73b108196696"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorNonListMatchDestField.md",
+    "sha256": "a4ed1b68b35712b9faf37ea4ab65886b56b4c5dbe38e83132c4f5b55d5a383b0"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorNonSecureContext.md",
+    "sha256": "05967322f1276d5c9118002c40db404d4d25faea667773fc4da77c118f40a4a7"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorNonStringIdField.md",
+    "sha256": "15e917c50820c54bbce9001e0a902b6bea3248cf50e03d7fba5557691123be20"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorNonStringInMatchDestList.md",
+    "sha256": "06339e2c226148f79598b22f3dc75a5428c13c280944dbaf08165aae5ef53b42"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorNonStringMatchField.md",
+    "sha256": "70ca0b73f628718a040ce61c58317cafc07f8bd99fc69a75657d2c04aa75e778"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorNonTokenTypeField.md",
+    "sha256": "9c1b26613feaa0ff7419aeaff68ebec250f88c128f330789652b2d11c18567c6"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorRequestAborted.md",
+    "sha256": "d756b261280a632fbadc83619639e72d4c4f0ac62659d5311bdce3ce57c81ae4"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorShuttingDown.md",
+    "sha256": "5b535c320f04e9070d114b8611abb705ea506ba56c751d8a88aa61e1edf8f3e7"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorTooLongIdField.md",
+    "sha256": "1c6fb6b1cfeb31363b0830ffd78321901671827468da1cfa4a2d2e2883aae552"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sharedDictionaryWriteErrorUnsupportedType.md",
+    "sha256": "ba2b6018786a9f13650f202872dbdbfb27e95a36c37212b88205e3a6ebdc8edd"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriInvalidSignatureHeader.md",
+    "sha256": "65d40e74ca153564956b72e5f3bf5bf0986587c04e5497f04a3a7ceef4d7a699"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriInvalidSignatureInputHeader.md",
+    "sha256": "6c0ed05252a5e461a3e57d68425112d6f25e14cf454d0627503295970fb5224f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriMissingSignatureHeader.md",
+    "sha256": "92a662b426d4469789b83de1e12dec2311523c43ceae1712abcedf228bad561a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriMissingSignatureInputHeader.md",
+    "sha256": "18850b5d1fc83df897c1eddab9bf0fd3ad692a6d46ba669edf8e04c6fb82e6ca"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureHeaderValueIsIncorrectLength.md",
+    "sha256": "0de7b120ad9aed2956a352c116a09870c32cf3fa7e6f52602df6e07117e0484a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureHeaderValueIsNotByteSequence.md",
+    "sha256": "2382f16ff46c3c7153d5f0f9305c10bd472b4319bf6a02f9a750435ccfe02318"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureHeaderValueIsParameterized.md",
+    "sha256": "622608c759ed5438b51949409258ab38cfeac452f6cef9e8088789361ad79e39"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureInputHeaderInvalidComponentName.md",
+    "sha256": "60787792d172e5b63e60c5b7f078b79c536cf11281e176eba486e340097070c7"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureInputHeaderInvalidComponentType.md",
+    "sha256": "e81112f2f175287221546bebf95adcb2d10b2f2d52ae0f7cde280193547e3606"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureInputHeaderInvalidDerivedComponentParameter.md",
+    "sha256": "86186b3f3aed2dd73e60bb4b61c0b33137245d8e9c7cd8c459a02ed1faf68039"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureInputHeaderInvalidHeaderComponentParameter.md",
+    "sha256": "a30a096395663597b7f29b489a50b71b1bfb1e881f02c1a7a820bf83de7721b9"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureInputHeaderInvalidParameter.md",
+    "sha256": "2216efdaecf844efe064e4fcacc89f8d508d01b04720f342a4961ef4a01cb755"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureInputHeaderKeyIdLength.md",
+    "sha256": "7b421d1e4d37c9aa2fa9333bbdcbebf4610cd19116c8e71651f506b234a22938"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureInputHeaderMissingLabel.md",
+    "sha256": "ce5d5c52f678ccdf325ebe6e82cf2e7ef3fc7978e3c8ff60af8c38b14ce7d3f1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureInputHeaderMissingRequiredParameters.md",
+    "sha256": "7ce2ffe5bbc056ba668c11e20d0eee0bcefd50965c069a5c2d42b2f0a3750c1b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureInputHeaderValueMissingComponents.md",
+    "sha256": "2e47a2e13df47efd893fed9f074dd0028d3a1635823b184ae1613b68ea875a8e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriSignatureInputHeaderValueNotInnerList.md",
+    "sha256": "d1a9477d8c9bd2e9b138d4acd5dd9e52cfd84662400dee5052ce7f7f23eb4216"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriValidationFailedIntegrityMismatch.md",
+    "sha256": "39090a4e18861ff629f3f7285533db9853fb39663d4492a5e55e3606b25fa385"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriValidationFailedInvalidLength.md",
+    "sha256": "db78c6e78d2c06b41eac7569e804937344a0561a24b5499ef0bd3987c78d55bc"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriValidationFailedSignatureExpired.md",
+    "sha256": "349a320839b818ce25af4609dbae6ecad4616be730a3fa71c0bcd208a5c3bf39"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/sriValidationFailedSignatureMismatch.md",
+    "sha256": "fc6c414545c705b2ec67e9725f7ad0f1029cac12aa4d066db2d4297dd0e8bed7"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/stylesheetLateImport.md",
+    "sha256": "c56d7a93425c9de98e5a3e3bac99af92c23253484b2e538226648ab4a101bcbc"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/stylesheetRequestFailed.md",
+    "sha256": "4e27065ffadffd1630c762f189bc7ed842c52a1631225ae8baffd4598135f900"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/summaryElementAccessibilityInteractiveContentSummaryDescendant.md",
+    "sha256": "9fd7b4cc3e127912e961450bce4ee4662ad76cd28ea1317f32214005794c34af"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/unencodedDigestIncorrectDigestLength.md",
+    "sha256": "65a8113b347d2ffd072fa7b78975f3f7f4f21ae0704f7b090ce4b0f9cd4b5540"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/unencodedDigestIncorrectDigestType.md",
+    "sha256": "09b3830669152efb140606c2bd72a490b0b01f0600bb2f69cd0cefa124a7364b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/unencodedDigestMalformedDictionary.md",
+    "sha256": "0e3dcfe37a14d1d215e58c05eb5b0cb7e00e4fab8ec52af763737693030279e1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/unencodedDigestUnknownAlgorithm.md",
+    "sha256": "53b2a07c47d7a5e200a55f941d4b604393c6319afb826b3046bc79d5945c6b73"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/webInstallManifestMissingId.md",
+    "sha256": "fdafa50a870aeb69712536dda3be019a12b44c4ee9bc45982c5bff9b2532a696"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/webInstallManifestMissingNameOrShortName.md",
+    "sha256": "dc2544f623d3ab9a8a78fbdbc22288dbee274ddb2755db68529a07e237ab6861"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/webInstallManifestParsingOrNetworkError.md",
+    "sha256": "8886f6c0c8f31c5299b759a1ff9147af9adeedcd18854948f10a294bb958b16a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/webInstallNoManifest.md",
+    "sha256": "7ebe05b6f14cc997bb795fe4078556d105fa71b79c28cc306b510ade60be8052"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/issue-descriptions/webInstallStartUrlInvalid.md",
+    "sha256": "10dd76a7b9b9cfcc3b96109dfc9528a1c0ce00a6a783c1a0ad35d4e56e116f6a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/lighthouse-devtools-mcp-bundle.js",
+    "sha256": "f31f94212ca3d861bf1e6b1ad351e1c54797ae41033a1c3b6af36b957941c27d"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/third_party/THIRD_PARTY_NOTICES",
+    "sha256": "79e0eeaebdc9a605a3a2a51ecfe8da1e0f68df37416e405ba96dd4376a488e64"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/ToolHandler.js",
+    "sha256": "7a7a883e5c2e4efc539780e18967220cd2d3af7ff1b2af2eeba96f98e7638c6d"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/categories.js",
+    "sha256": "ae43237ae6f505fe3d17db5e683e64457c6556006c3629aa7fd4478cba1dae16"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/comments.js",
+    "sha256": "48ea4f2534bc763b555fd34b84740b25f20fffd3387b3c0b25ac07885e848c42"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/console.js",
+    "sha256": "4a476c4a4e1490e899f26ac7ea89338a714fa9c129c00632d71c0dda75c2b6ae"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/css.js",
+    "sha256": "19d022a3a242e9c400fb7dba4d983374def1b5ad79eccf0e3b0601c488a34455"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/emulation.js",
+    "sha256": "0f6e9f2d9d6b71d985b8a0eb223f6c486e67b27aed5f6f59af98582a449d6fc2"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/extensions.js",
+    "sha256": "88888a61e42bf1d8e1e667a2f6f6ab9957168d7756b1ae6409827a82d7d2f9de"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/input.js",
+    "sha256": "7a095481e38a300e8b4688697fd94ba7eebdb0e6110d357278428d43c2e00567"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/lighthouse.js",
+    "sha256": "ae1ca4fa384cf3549418aa1da2f2c7ec9a16479c6663301411f524159c588e17"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/memory.js",
+    "sha256": "d2065925605c01d3a590d19ca3cce4c06046b56da141fc96e56c7698488dee8c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/network.js",
+    "sha256": "0460be50c85a4b2196306d7617b1d76d2ea51e40060a58a8399c8ab2ae158bd1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/pages.js",
+    "sha256": "922481c208aafa033add2df5ce3c0ee84ddc69a34532bb0d18b4e207037eecb8"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/performance.js",
+    "sha256": "3d1e3f417dffdd5a22c2a59950b8d3ba7c3ecdefe9014507a2b839874a6cfb15"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/pwa.js",
+    "sha256": "45b65de8b761a78acc6d519ecf478acc855b8402ffa86b9375e14cb330fdb0ae"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/screencast.js",
+    "sha256": "b527db0fe8f00cf8a991c41a6b62023dae3e515f4ccb88fe46f95753ff4f8f2a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/screenshot.js",
+    "sha256": "b29bc559b8899e9846fe34b1786f99329f76dddd50c581700c9127fbfac7add9"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/script.js",
+    "sha256": "65b4893a656a49aab15876ec264b796e016dcfc4820ec177c774c519d10d07c9"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/slim/tools.js",
+    "sha256": "986d3d39c35270f92b284f93e81935dc7d81fc4e8654b691bd97b6d4de738773"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/snapshot.js",
+    "sha256": "cacc8c1246e3fde17ced8b84ec213a499519e78b185f7d4009750875c5f76845"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/thirdPartyDeveloper.js",
+    "sha256": "42eeebf1e878727c4660a116c195d9ae30a4d35c933a0ab59bddedd1d2f1845f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/ToolDefinition.js",
+    "sha256": "e0b15742d88bf5b26a23cefe73e9dcf29ecaab7a8cdefe557e481234214eace3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/tools.js",
+    "sha256": "d13798c22f9e8ececaba9d3a2ed9e0c1e0749cba3a9a394da44eb1e17214635d"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/tools/webmcp.js",
+    "sha256": "3bf8c13ad881420637f9171ebf48349772567dfc1abb9515b88e2298d711a7a5"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/types.js",
+    "sha256": "71afb758bf49a02f64e873c702e3561e337393969f9e3908be4c19824c84262b"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/bytes.js",
+    "sha256": "95cbe827c0481700d70e5c1481d13f110166db73b09326076398290fbe2d22c2"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/check-for-updates.js",
+    "sha256": "1620fffc2afbdbe30d89395b9f2537d3e6a501d3c4c4bfe276764ccfea855194"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/disclaimers.js",
+    "sha256": "0ddf482d65fba7e41362313ef47a420027fdcff32bdd8948ebcc7d07fe0b912f"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/errorHandling.js",
+    "sha256": "0395d3d74bfe76600285f0588e6379b0a66dbb1ac4a9cbc870dcf16035cee20c"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/files.js",
+    "sha256": "ab671ba688dae27812068e4d34f7635993da1224c34d6fd0c83a9b2af7db2e16"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/id.js",
+    "sha256": "0628f6aded2cf9c19f4b8148edb5aef861105c073b4fdda184aa3dc1609fc317"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/keyboard.js",
+    "sha256": "5c825759e7b0c260df7d3c6493bec9d3b9d5c8b5ae400ce0e0c59e3987276010"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/logger.js",
+    "sha256": "420e4cf1f112612695155baa9dde5de7901610f4c05d303ea97af87d725b14a1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/pagination.js",
+    "sha256": "69de9c7fe65d25c04e83f98f8925b691968cd0921f441489084546ca92240909"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/polyfill.js",
+    "sha256": "d83f7d108f9eca738ea24888fdc55c4f7dcb0a0f1e16dfe7ff3475fad36d572a"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/resourceType.js",
+    "sha256": "ccc82358b9db3b896214f7fe768aa45c515ec90ef087919b18e82ef34d637d54"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/TaskRunner.js",
+    "sha256": "7008c05fcca47d43fc300d4cd2fc4975b715488422447c43d3e1d6ecf85f40d2"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/text.js",
+    "sha256": "b63de4626281f7fed81102191dae5f6f14f9f65a2ba13e8b7ed2bdd55d3bd437"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/timeout.js",
+    "sha256": "2834615e23f94a9e045b035181df45a82aa4607c19a7db1042f624854117cae8"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/url.js",
+    "sha256": "8901f90a8b4b3cf41e193e5fa44e07ea27f9061876a26955fb74054a023ac6b3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/utils/WaitForHelper.js",
+    "sha256": "794386aa7115259dcc447003208716960a8855d649f462255924167b5df01089"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/build/src/version.js",
+    "sha256": "5aa9d67693c92234b3d65b7373a32b5c51bd08a0918d3b9bf3575f4c4314d823"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/LICENSE",
+    "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/package.json",
+    "sha256": "c2d13c3d66cd5af81c2b30bdf4c7c60e8635c96f2f8a28ac21831e40f4198ebb"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/README.md",
+    "sha256": "4a22b624199834be81356782ef36f99258f4aa1b3ff6e85dd615a1e669e6c3e5"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/a11y-debugging/references/a11y-snippets.md",
+    "sha256": "93a02d8889738300461b63da77c1647d4d0156fd9b75107574fbed0a931c20ab"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/a11y-debugging/SKILL.md",
+    "sha256": "e6e1620e4c1d54bef04c3de1bdabb327602b62b7b3db703557865eac84b871b1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/chrome-devtools-cli/references/installation.md",
+    "sha256": "e1517c49bfd8f22117fcd2cfb2193e082d0e8d0f96d0675619c346f48a1b6e32"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/chrome-devtools-cli/SKILL.md",
+    "sha256": "6e55a0a67f665c3e0b7774b8652d1bb7a45c4a8f784164eba06b5e7d80f1c5c1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/chrome-devtools/SKILL.md",
+    "sha256": "69a65d0276dd2b6a2fff9889d45be154754b7eb589ca019346cdc9319e6439bb"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/cookie-debugging/SKILL.md",
+    "sha256": "f0f0daa1d75def39492c7430ccd5d98e7ff54ba370f3677147dd3b93b0712e05"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/debug-optimize-lcp/references/elements-and-size.md",
+    "sha256": "a99e9e5f93ad2e5b5b65e84abd2bb220e0560be66cc87059361f1d5f7ef2aed7"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/debug-optimize-lcp/references/lcp-breakdown.md",
+    "sha256": "c63bb071fa465c41464446100f4afc069118eab9092cbec0b284dd452404a947"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/debug-optimize-lcp/references/lcp-snippets.md",
+    "sha256": "b54d0c26e9df7eea1e58cc118bbbe1ef2037d097a146603ef31c17fe47a6b8b8"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/debug-optimize-lcp/references/optimization-strategies.md",
+    "sha256": "786691daf6216f1aacb0e2bafdc08ef8450067a392ab26814337ac9837c048c1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/debug-optimize-lcp/SKILL.md",
+    "sha256": "d6486b728d7c891ed67280d05880dc396499242b02f3041d9e62c8e83c1ba5f3"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/memory-leak-debugging/references/common-leaks.md",
+    "sha256": "2d41e075d8d22e69bc420a9eb4bc180eb2466669ffd0939c201723d80b2673a1"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/memory-leak-debugging/SKILL.md",
+    "sha256": "895127ac55a3f2c4e0ca9be496e84165eee6408637c2bcc5516d69170a8de80e"
+  },
+  {
+    "path": "node_modules/chrome-devtools-mcp/skills/troubleshooting/SKILL.md",
+    "sha256": "80357d865f9604c12403b9754c1a513d4ee8afcfda84423c7a0e62a246c472f7"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/install_media_pack.ps1",
+    "sha256": "bc20f049badf021e3a53bdb4156603caa5ef482c9a9a251f927605e676a44171"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/install_webkit_wsl.ps1",
+    "sha256": "bc61beda37a808eef27d39ce684baa792f6d17737a25a432b1a84d3b591ab815"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_chrome_beta_linux.sh",
+    "sha256": "dc8c22b9dde76583cece2857575b88094299615f3136a3c598149710c45dee3a"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_chrome_beta_mac.sh",
+    "sha256": "a92eaeb4ebcf5633a4e9c981481e14c80764fc81b6fcbc0565398e50ff319433"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_chrome_beta_win.ps1",
+    "sha256": "b6d9e44742feafb98d5edc56fa20042949973cf30d141a1c5b4fb384096967c5"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_chrome_stable_linux.sh",
+    "sha256": "dc72ab3567a4ce43bd8353d4ecf41f1d9c03e870169367cd3ed9043aabf67dd1"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_chrome_stable_mac.sh",
+    "sha256": "bb43a96c192a6cc81524ade0264686fff7809c019a89f7db0a9849635879c3be"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_chrome_stable_win.ps1",
+    "sha256": "3d96c4e2f4ebbb3fad44cf3ba58d9cf90af1c9fb3073e3b27d45a74cf005515b"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_msedge_beta_linux.sh",
+    "sha256": "10b26f35dbc2000b94edf1172d803a29c5873a4eb8d523afbc687997b642767e"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_msedge_beta_mac.sh",
+    "sha256": "0036d738bc90d686100d81f328ba0003bf07863f5500b792c8da391d149750fa"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_msedge_beta_win.ps1",
+    "sha256": "b173c378a59f0cc38033cee702de1f44f09276c9b2270d1a650ebe66ee312433"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_msedge_dev_linux.sh",
+    "sha256": "00e4947e7a4f8339c6db09c87976d808583c07f9179e4aa7694d88614b82fe95"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_msedge_dev_mac.sh",
+    "sha256": "6f899e3b311f742c24ca37ff9e32298e8290514ffc14bf588cc51556a29da4c0"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_msedge_dev_win.ps1",
+    "sha256": "46f7f98c81cb0abe687d7f4a5afea9b897a38d2a6dd6f6662fbd847f7a22bd51"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_msedge_stable_linux.sh",
+    "sha256": "ec0a31a5f09c565e108473a1850895a4458ab00c713ac1de3aa2001912e4668f"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_msedge_stable_mac.sh",
+    "sha256": "3af1e893527ff2257aa2dbc3b259a053b92f45c3eadb13e38eba46e87902655d"
+  },
+  {
+    "path": "node_modules/playwright-core/bin/reinstall_msedge_stable_win.ps1",
+    "sha256": "40bb5fcbfcebbbe2ce43c6e736e7c5deefc5be03b6e9c6914423c06ec1f591be"
+  },
+  {
+    "path": "node_modules/playwright-core/browsers.json",
+    "sha256": "2cfd419f71ac6475d81e1301fa86c34cf2a2a6bae2a0da4b5a2b18310216b6bf"
+  },
+  {
+    "path": "node_modules/playwright-core/cli.js",
+    "sha256": "7c46f799363eee3e0bb7a7d7c870a92316a1601bf6fda780b656df4209542aa9"
+  },
+  {
+    "path": "node_modules/playwright-core/index.d.ts",
+    "sha256": "7a8ec10b0834eb7183e4bfcd929838ac77583828e343211bb73676d1e47f6f01"
+  },
+  {
+    "path": "node_modules/playwright-core/index.js",
+    "sha256": "a58fb2cec4293e7dcf73c58a179898a4f3986666451a19da4e731fa3af63265b"
+  },
+  {
+    "path": "node_modules/playwright-core/index.mjs",
+    "sha256": "3d36e2132d3c8b62397d23f0bb4177336aaee503203ae2a2c90fbeb5bf3317dd"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/bootstrap.js",
+    "sha256": "39dd64cc9472275d1b25c170fefa2a98353bcca598b741788faac2e6e15fc737"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/coreBundle.js",
+    "sha256": "ca768068afbdc8993f3089fc6098575b510054e27c0ee45abeee0d11d76813f4"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/entry/cliDaemon.js",
+    "sha256": "062f256fb29a7bf91793a014b9c3f1f9cf2dc6b12e40a8a2ebba88a630ae16a0"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/entry/dashboardApp.js",
+    "sha256": "209962c6eaeef11629f226d6a2ab33ec7a2480754242b6e19590a9e6eb71d126"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/entry/mcp.js",
+    "sha256": "cc87dc0020cb41caebbf04f50e42bc7835b033a6d80e9c3f0a3d0b3dbdf341c7"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/entry/oopBrowserDownload.js",
+    "sha256": "87567cdbd67dd2f50bb232d47d3784701ece7c81e39c0287bb7d1b466b68cf06"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/package.js",
+    "sha256": "9f938e1d44a0dd231b1660ca62f7dae964859b79cbdc370b8542c5d375ca3c05"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/server/chromium/appIcon.png",
+    "sha256": "6ba994f05c5cf18e22d9b6bef9898fbdec6ad4d4d77f5187d0609cb42d72d01e"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/server/electron/loader.js",
+    "sha256": "ade9159c9691597140bb2658b85f5055ff3fa7bc5c0e2b6d5532f9fbd46dfdaa"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/serverRegistry.js",
+    "sha256": "38025f08f335705b099b9f188bf45b5908a56a722825fe895b1e90f56d5595b6"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/serverRegistry.js.LICENSE",
+    "sha256": "3098a6efcbc11752cbdf6075fa65480f5470f78c8d981fab9c0796dc9a41cefe"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/cli-client/channelSessions.js",
+    "sha256": "6b9c613e87340f48ad7182addd7495a8ff3fbe55feb1bbd0ce04f59f1552e126"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/cli-client/cli.js",
+    "sha256": "3f9694e461ef0d6ebab068fdf3da98e1f3bce7cd4d2c32e667f2d0fb218c6472"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/cli-client/help.json",
+    "sha256": "922b302fdf697f32c37d9ac4de453c98f89f8edfc15b1d310fad347107a12bf1"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/cli-client/minimist.js",
+    "sha256": "9430489ebc06fd02231dccfe844516f743e812a9ac4fe8e6748a67718738851c"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/cli-client/output.js",
+    "sha256": "de5701d6dba77b3c77471c3e81ad901dfd1a9122d38f25f5c06fa1356dc002b6"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/cli-client/program.js",
+    "sha256": "c22d2d11c862df198228d9612e6bf6d42d86079d0445f151f0efa9a26d034189"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/cli-client/registry.js",
+    "sha256": "4976cd5b2b3a25572cc1a4b5f055a756dacd4cc1b19d48987ee3253428e759b8"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/cli-client/session.js",
+    "sha256": "8c3f9aff3fab537771cb560e1bad3e417e16b3315b7a3dc10a305faeca3f6024"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/dashboard/appIcon.png",
+    "sha256": "38037bcf18c7f9b950da2e1a2d8800d38fb27637ccda293d38368a3704b67f18"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/references/element-attributes.md",
+    "sha256": "bf19aa4671e0a50a0fefa9c790f39124e803060eefe395042b723c29fcb7faa2"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/references/playwright-tests.md",
+    "sha256": "c5b0719fef2cfdff50bd744051b2f9afc119775db4b48e9b2882c1cf3886797c"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/references/pr-attachments.md",
+    "sha256": "24b118e74598be72e73e24fe223d295b9099c85b1860a7c8f6e5690c9038fa2a"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/references/request-mocking.md",
+    "sha256": "54e801c9663fc2b6d68ceb058cb1c360724c2499f42acc7852a68e83e5b5f37c"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/references/running-code.md",
+    "sha256": "3029569ed6ddaeffc0b87badde967efdc2973b1677f078830098146eb3b78ebe"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/references/session-management.md",
+    "sha256": "a4f16271f95d3eec7bc56e659d8adbb8f6ad7d603a6fa15efdcdd071a50c6ce3"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/references/storage-state.md",
+    "sha256": "9ac47f9ae4a1aedcd2077f8ac9ab1ba6bee1962cb83ff51adcd36fb6d83b5ec6"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/references/test-generation.md",
+    "sha256": "27ecb11ef647999bd7486695bb1aacc3682097e6bb5742804cb6c8769c2b5364"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/references/tracing.md",
+    "sha256": "ef73e71bee792e341df9cd4f60529c929ade48b538ac76e033f4f20843e8dbda"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/references/video-recording.md",
+    "sha256": "1c800b897824cb54394c34265d8ebffdbb530adfc8d612c5d798b667a1799f48"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md",
+    "sha256": "49bebc4b652d58860e91d6478fa446645e349ba8556667cc02702645d7ffde0b"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/gallery-spec.md",
+    "sha256": "0ca25dde6112eb379f56eb618585b64dc2dfd13c2f7f956ac7eabbd76a68912b"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/migration.md",
+    "sha256": "bc3a336f7970bb7455fa5a38f937e45b35fb0c18d6c3b9f37916a4ff757b7acc"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/react.md",
+    "sha256": "54af9cc1cdb6d4ccdb8e811c0abb29b960d5c9304f4df7d1dcf9b8df3f973102"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/typing.md",
+    "sha256": "c511025b5c9b02d7f49034a5613c8b478193bf60c90ea6dddb3faf9c6985c82b"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/vue.md",
+    "sha256": "d1b129f126c700702a3c00ad8eb6c86898bc941c29a656c1191eb7230650bf8b"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-component-testing/SKILL.md",
+    "sha256": "60f57b31767d562c30cc5332081418c2945f4d9c998efa6e09191333654dd429"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/skills/playwright-trace/SKILL.md",
+    "sha256": "c76d28244c05a6474f6030213127cd62253208b06430ea2378576f0669db2c9a"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/utils/extension.js",
+    "sha256": "404ae19e57a7c7c5ed3e6ecf9df26a3fcf95867250732f954823078ccb879e63"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/tools/utils/socketConnection.js",
+    "sha256": "973c2bea70a1f1445f4673f99e9fa351e50a2ec9fd93d7381b2c41bb4de764dd"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/utilsBundle.js",
+    "sha256": "0d4c77701b82d58860c004e9a2a33301bb7350105a48bb1f78d5fd327011242b"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/utilsBundle.js.LICENSE",
+    "sha256": "1362b7f413c08083af537384162ab69a323d019fe26e0a2cd78536fafd6b9cbf"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/dashboard/assets/codeMirrorModule--QdMvsKi.css",
+    "sha256": "20be824a82832b62cc04642d31da3c609fd280b23f1cdcb1e622c4f40aac5ab8"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/dashboard/assets/codeMirrorModule-CQ8RZGBm.js",
+    "sha256": "56b9c6a50c09dfac28eea5ec3e76c8ae85a26009b20ebac9928959cf3c3312bb"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/dashboard/assets/codicon-DCmgc-ay.ttf",
+    "sha256": "0f1d5219934e96e83b8db162d60b4d8c09b5de1e7d38031cbafe4a3c0f2889c9"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/dashboard/assets/firefox-1bWoP6pv.svg",
+    "sha256": "3f3742d1e78c0db6c2d3531250f70c30675ee5310de32fa89befaf738c54efd0"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/dashboard/assets/firefox-beta-k3eOH_eK.svg",
+    "sha256": "7eab5ffdc25903ba33a7202f7fffa1999f119c7be45a39e9e703c118904f917a"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/dashboard/assets/firefox-nightly-Cp5nfeDT.svg",
+    "sha256": "f311c074b0fa999fcd6b73441301fb54ee87a48ff3bf05f318647928110476da"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/dashboard/assets/index-AwgwcYie.css",
+    "sha256": "82d06f291a7d0860e1b1e1803ab6f2e49c637541779a37168652e10b062b67f9"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/dashboard/assets/index-hRvO4yU2.js",
+    "sha256": "3a05ed0b026442a1459952df25b9a836d4fa1a917838cf6f9357daefc0e42285"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/dashboard/assets/safari-na3_-uQk.svg",
+    "sha256": "80fd72ca5eb8545f1981277b31f4f92951d469d4efebd078e4086b676fe517dc"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/dashboard/index.html",
+    "sha256": "202903aad66040604bc1a0c85615dda4bfc7e6f4a4674e60d9eda4d44f6faea7"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/dashboard/playwright-logo.svg",
+    "sha256": "511524a1c145819303a18fb71870a4307c3e740f9e9722f7686a2b42b0995b6c"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/htmlReport/index.html",
+    "sha256": "ce7c098020a0eb9ce10edd416245ea6da50dfeaab18dfd0a2176979d22643be6"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/htmlReport/report.css",
+    "sha256": "d98a244bf950333ade383b109e97d396f970f650b20f2e5ef5ecc2740205dff7"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/htmlReport/report.js",
+    "sha256": "0ecf5329ce34f0b809753392b8715521c30eeb46e24f7749d2537c06aa5bcea4"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/recorder/assets/codeMirrorModule--QdMvsKi.css",
+    "sha256": "20be824a82832b62cc04642d31da3c609fd280b23f1cdcb1e622c4f40aac5ab8"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/recorder/assets/codeMirrorModule-DK72OMRi.js",
+    "sha256": "44cc2e8413f941b4ce136fae229ce375a0bfe15e9f1172dc0deb0230791149f4"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/recorder/assets/codicon-DCmgc-ay.ttf",
+    "sha256": "0f1d5219934e96e83b8db162d60b4d8c09b5de1e7d38031cbafe4a3c0f2889c9"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/recorder/assets/index-BZpYJZ-P.css",
+    "sha256": "cc24563b96f286614b88f74da413e9984de263227971c4cdfabe1f73be095514"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/recorder/assets/index-Cn0mmDuv.js",
+    "sha256": "b57add9e1086d2b7058a66f77a1c19ba8bfbcf1f76831565e7662892c68d601a"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/recorder/index.html",
+    "sha256": "8338faa7d5856d725400a1c1aa37541bf45ad0e9ca0391b05d622118a47d5bc0"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/recorder/playwright-logo.svg",
+    "sha256": "6b0a4367bdeab10995bc239278f04c68c10e48adbec15e799e01909a0d66dcb9"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/assets/codeMirrorModule-BEB2e8M3.js",
+    "sha256": "0da75d228abc1d8b940aa04ec086570dace7b2e7b2ccc5f4bc16f05e79bdb7d7"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/assets/defaultSettingsView-D-g2vrvf.js",
+    "sha256": "554bdef910d18e763118f1221667b809edafba46e29e3f8de4b9dcf21c6b7d79"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/assets/urlMatch-L3liM589.js",
+    "sha256": "1bc6321e32d11c31a452bc75896f0b344e6153321854d9f1658818be7f845c16"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/assets/xtermModule-B794rD2Z.js",
+    "sha256": "7f3c6bda9e7b6327740dff3b946c68a52027357ef2b14b1ea373aa614cbb7977"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/codeMirrorModule.-QdMvsKi.css",
+    "sha256": "20be824a82832b62cc04642d31da3c609fd280b23f1cdcb1e622c4f40aac5ab8"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/codicon.DCmgc-ay.ttf",
+    "sha256": "0f1d5219934e96e83b8db162d60b4d8c09b5de1e7d38031cbafe4a3c0f2889c9"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/defaultSettingsView.C8BeHuxd.css",
+    "sha256": "278101b68ab48ee6323a6afbf4e0e629324e10e96902a62a0875643a1bba3d94"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/index.B_TqY17P.css",
+    "sha256": "08a212fcacae1866f44f065654afcc4c7d03409c68c74b3315c5bda17a0ca003"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/index.html",
+    "sha256": "4c168083713c6868f577f492f3d50eecdfbf6235e0b0af421796b7ddd9013bd6"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/index.oNry3Hjv.js",
+    "sha256": "87f339e5e169f67633a91e17d9c8f65afb8de66d9b88a4167c79da78f562518d"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/manifest.webmanifest",
+    "sha256": "d8540500603a32a39fe7e5a0375dc0f9ebafd11118e06a846db7efc608223ab9"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/playwright-logo.svg",
+    "sha256": "6b0a4367bdeab10995bc239278f04c68c10e48adbec15e799e01909a0d66dcb9"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/snapshot.B_Jk1wbt.js",
+    "sha256": "d4d09e05451d107d8e1a6bbd041405fe518b9fd2833890e4ebaaad83b7f554f5"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/snapshot.html",
+    "sha256": "c608c8899c95c5a74d3f556e20146c3d852b9df85ae2854c659a7cc773c9b727"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/sw.bundle.js",
+    "sha256": "d1d6fec6687eb3fd93a8990bd9daa3951422695afffae2382f97f10811cf1c30"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/uiMode.CyMfwkXJ.css",
+    "sha256": "fb403cf0b07007bc1d771e29737f7408924da300e2fab8b289a3ef2e8fc08d7b"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/uiMode.CYwC_gH1.js",
+    "sha256": "c920eaa161f65b6c0dd431a642c4bdf2e6262ae51335c02d155b187f48c0296c"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/uiMode.html",
+    "sha256": "6de2f5db7f7532c30e8b1381752a1daf23facbdef6bea130cef0cfa5a003eb22"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/vite/traceViewer/xtermModule.kHJ-D0s7.css",
+    "sha256": "0dd60056134e6a2994a86b59a1e9789b9f04e92924da109aef8c923acaf08ce5"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/webp_codec.LICENSE",
+    "sha256": "995c7ee35aceb7666829b7a501ca89c0864e12b493c1174b155774ab1e03d831"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/webp_codec.wasm",
+    "sha256": "164cd9583a3e4d081f767d3b41ff0a730443dc7535fcc5caff83561463384b79"
+  },
+  {
+    "path": "node_modules/playwright-core/lib/xdg-open",
+    "sha256": "7d759d54f0d4ce1beeb34ee62c587985b5042374e8de237b0dcb8cd47aa698cf"
+  },
+  {
+    "path": "node_modules/playwright-core/LICENSE",
+    "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb"
+  },
+  {
+    "path": "node_modules/playwright-core/NOTICE",
+    "sha256": "6d602191187b35b9b01d2cffa01c8469c2c8d9de8a96f1bf868e0f264f51c81d"
+  },
+  {
+    "path": "node_modules/playwright-core/package.json",
+    "sha256": "8aa1c9863fa8dea324e674254158cdc79440f4124ef2d84d38053013541cb7d6"
+  },
+  {
+    "path": "node_modules/playwright-core/README.md",
+    "sha256": "d16ff7f8e38fa1fc954f695ad551cdc118d9c9bdd5f3d83203901f4c317d7d7e"
+  },
+  {
+    "path": "node_modules/playwright-core/ThirdPartyNotices.txt",
+    "sha256": "a549d329bad8806fe279f0ecae0fc0270dec7e7c2dc8ec10f90e394f7c32b144"
+  },
+  {
+    "path": "node_modules/playwright-core/types/protocol.d.ts",
+    "sha256": "ccd722dea5eca655cf111348ec27a38a376d467407c4cc763d31514550d04d5d"
+  },
+  {
+    "path": "node_modules/playwright-core/types/structs.d.ts",
+    "sha256": "c9b9179b7291c8562eb0fb781219ddbdcf36149ebd7bd355e5b4a553d6b60b81"
+  },
+  {
+    "path": "node_modules/playwright-core/types/types.d.ts",
+    "sha256": "c458c9da21dde7732dd440f4f2f861ec66ef89813955a591157ec30e4a90186e"
+  }
+]

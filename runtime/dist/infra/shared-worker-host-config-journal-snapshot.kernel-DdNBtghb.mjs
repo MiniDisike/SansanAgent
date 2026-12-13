@@ -1,0 +1,1 @@
+import{pt as e}from"./shared-worker-host-openclaw-state-db-read-connection-Cd13v5ux.mjs";function readConfigSnapshotAuditRecordInDatabase(t){return e(t,{scope:`config-snapshot`,maxEntries:1}).entries().find(e=>e.key===`latest`)?.value??null}export{readConfigSnapshotAuditRecordInDatabase};

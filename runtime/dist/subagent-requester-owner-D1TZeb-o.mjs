@@ -1,0 +1,3 @@
+import{N as parseAgentSessionKey}from"./session-key-DzmNIMKW.mjs";import{B as resolvePersistedSessionStoreOwnerForKey,j as tryResolveLegacyCompatibilityAgentId}from"./agent-scope-config-CaZHdirn.mjs";import"./legacy.default-agent-owner-C-UzaTNU.mjs";
+//!src/agents/subagent-requester-owner.ts
+function resolveSubagentRequesterAgentId(e,t){if(t.requesterAgentId)return t.requesterAgentId;const n=parseAgentSessionKey(t.requesterSessionKey)?.agentId;if(n)return n;const r=resolvePersistedSessionStoreOwnerForKey(e,t.requesterSessionKey);return r.kind===`configured`?r.agentId:r.kind===`none`?tryResolveLegacyCompatibilityAgentId(e):void 0}export{resolveSubagentRequesterAgentId as t};

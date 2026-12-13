@@ -1,0 +1,3 @@
+import{t as LruCache}from"./lru-cache-BkKrgG7y.mjs";import{randomUUID}from"node:crypto";
+//!src/agents/bash-tools.exec-auto-review-state.ts
+const MAX_CONSECUTIVE_AUTO_REVIEW_DENIALS=3;const MAX_AUTO_REVIEW_SESSIONS=256;const consecutiveAutoReviewDenials=new LruCache(MAX_AUTO_REVIEW_SESSIONS);function recordAutoReviewDenial(e){if(!e)return 1;const t=Math.min((consecutiveAutoReviewDenials.get(e)??0)+1,3);consecutiveAutoReviewDenials.set(e,t);return t}function createExecAutoReviewId(e,t){return`guardian:${t?randomUUID():e}`}export{createExecAutoReviewId as n,recordAutoReviewDenial as r,consecutiveAutoReviewDenials as t};

@@ -1,0 +1,1 @@
+import{t as definePluginEntry}from"../../plugin-entry-C3uDJ5bN.mjs";import"../../runtime-api-CGJoGl_b.mjs";export{definePluginEntry};

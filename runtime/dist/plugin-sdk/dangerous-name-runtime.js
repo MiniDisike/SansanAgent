@@ -1,0 +1,1 @@
+import{n as isDangerousNameMatchingEnabled,r as resolveDangerousNameMatchingEnabled}from"../dangerous-name-matching-eM3V_QcL.mjs";export{isDangerousNameMatchingEnabled,resolveDangerousNameMatchingEnabled};

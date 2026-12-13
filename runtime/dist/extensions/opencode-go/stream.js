@@ -1,0 +1,1 @@
+import{n as createOpencodeGoWrapper,t as createOpencodeGoWireWrapper}from"../../stream-DTFtCLL3.mjs";export{createOpencodeGoWireWrapper,createOpencodeGoWrapper};

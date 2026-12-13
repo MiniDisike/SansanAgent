@@ -1,0 +1,1 @@
+import{i as systemChangesHandlers,n as listSystemChanges,r as recordRoleAssignmentChange,t as SYSTEM_CHANGE_MAX_RAW_SCAN_PER_SCOPE}from"./system-changes-CaAIulW8.mjs";export{systemChangesHandlers};

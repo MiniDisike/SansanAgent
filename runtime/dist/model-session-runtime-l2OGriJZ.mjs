@@ -1,0 +1,3 @@
+import"./agent-limits-CcdV9O_f.mjs";import"./session-runtime-compat-B_0EHKtJ.mjs";import"./session-model-ref-Dj8lMjQa.mjs";import"./store-runtime-Dj9ciqIb.mjs";import"./model-overrides-C20NrMUX.mjs";import"./auth-profile-preservation-B0gf0baU.mjs";import{t as applySessionModelSelectionInternal}from"./apply-session-model-selection-BBbDsXlf.mjs";
+//!src/plugin-sdk/model-session-runtime.ts
+const applySessionModelSelection=e=>applySessionModelSelectionInternal({...e,...e.validateAuthProfileSelection?{nativeCommitValidation:true}:{}});export{applySessionModelSelection as t};

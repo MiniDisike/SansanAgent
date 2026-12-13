@@ -1,0 +1,1 @@
+import{a as WorkboardStore,t as registerWorkboardGatewayMethods}from"../../runtime-api-BjpLJo97.mjs";export{WorkboardStore,registerWorkboardGatewayMethods};

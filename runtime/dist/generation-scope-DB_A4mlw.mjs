@@ -1,0 +1,1 @@
+import{n as withPluginRuntimeGenerationScope,t as runOutsidePluginRuntimeGenerationScope}from"./generation-scope-4bdt-kGo.mjs";export{runOutsidePluginRuntimeGenerationScope,withPluginRuntimeGenerationScope};

@@ -1,0 +1,3 @@
+import{r as emptyPluginConfigSchema}from"../../config-schema-7s6om3ym.mjs";import{t as definePluginEntry}from"../../plugin-entry-C3uDJ5bN.mjs";import{t as createAutoReviewTool}from"../../tool-C2bUe2rY.mjs";
+//!extensions/autoreview/index.ts
+var autoreview_default=definePluginEntry({id:`autoreview`,name:`Auto Review`,description:`Run the installed Auto Review workflow against the current sandbox.`,configSchema:emptyPluginConfigSchema(),register(e){e.registerTool({contextVersion:2,create:e=>createAutoReviewTool(e)},{name:`autoreview`,optional:true,workspaceAccess:`execute`})}});export{autoreview_default as default};

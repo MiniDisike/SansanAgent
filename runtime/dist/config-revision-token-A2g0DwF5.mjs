@@ -1,0 +1,1 @@
+import{t as loadGatewayConfigRevisionProjector}from"./config-revision-token-5u-wAKuA.mjs";export{loadGatewayConfigRevisionProjector};

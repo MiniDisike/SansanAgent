@@ -1,0 +1,1 @@
+import{n as classifyAttachmentBytes,t as attachmentClassFromMime}from"../attachment-classify-DgtajPrb.mjs";export{attachmentClassFromMime,classifyAttachmentBytes};

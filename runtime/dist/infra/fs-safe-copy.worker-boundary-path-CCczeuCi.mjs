@@ -1,0 +1,1 @@
+import"./fs-safe-copy.worker-root-symlink-policy-xbE6K_Ia.mjs";export{t as resolvePathViaExistingAncestorSync}from"./fs-safe-copy.worker-boundary-path-KgVMxASQ.mjs";

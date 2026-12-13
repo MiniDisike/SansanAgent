@@ -1,0 +1,3 @@
+import{o as loadInstalledPluginIndexWithDiscovery}from"./installed-plugin-index-C82aPij2.mjs";import{i as loadInstalledPluginIndexInstallRecordsSync}from"./installed-plugin-index-record-reader-CN339KaC.mjs";import"./setup-registry-Crg889qS.mjs";import{r as resolvePluginProvidersCore}from"./providers.runtime-DLd7tcLx.mjs";import"./provider-wizard-BMxoVwaC.mjs";
+//!src/plugins/provider-auth-choice.runtime.ts
+function resolvePluginProviders(e,t){if(!t)return resolvePluginProvidersCore(e);const n=loadInstalledPluginIndexWithDiscovery({config:e.config,workspaceDir:e.workspaceDir,env:e.env,installRecords:{...loadInstalledPluginIndexInstallRecordsSync({env:e.env}),...t}});return resolvePluginProvidersCore({...e,pluginMetadataSnapshot:n})}export{resolvePluginProviders as t};

@@ -1,0 +1,1 @@
+import{t as augmentModelCatalogWithProviderPlugins}from"./provider-catalog-augment-B9WQYlb8.mjs";export{augmentModelCatalogWithProviderPlugins};

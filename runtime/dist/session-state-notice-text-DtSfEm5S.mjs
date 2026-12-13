@@ -1,0 +1,4 @@
+import{N as parseAgentSessionKey}from"./session-key-DzmNIMKW.mjs";
+//!src/sessions/session-state-notice-text.ts
+function sessionStateNoticeText(e,t){return`Session "${e}" changed (other actor). Reconcile before acting: session_status sessionKey "${e}" changesSince ${t}. Reconcile silently and continue any authorized work. If there is no useful user-facing outcome or blocker, reply exactly NO_REPLY. Do not repeat this notice.`}function isLegacySessionStateNoticeText(e){return e.trim().split(`
+`).every(e=>{const t=/^Session "(agent:[^"\r\n]+)" changed \(other actor\)\. Reconcile before acting: session_status sessionKey "\1" changesSince \d+\.$/u.exec(e);return t!==null&&parseAgentSessionKey(t[1])!==null})}export{sessionStateNoticeText as n,isLegacySessionStateNoticeText as t};

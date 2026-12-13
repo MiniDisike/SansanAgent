@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <title>SansanCodeAgent · 任务监督</title>
+    <style>
+      :root { color-scheme: light; --bg:#f4f1ea; --ink:#1b1b18; --line:#d9d4c8; --bad:#8a1f1f; --ok:#0b6e4f; --acc:#2c4a3e; }
+      body { margin:0; font:13px/1.45 ui-sans-serif, "Noto Sans SC", "PingFang SC", system-ui; background:var(--bg); color:var(--ink); }
+      header { padding:16px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:12px; align-items:flex-end; }
+      h1 { font-size:16px; margin:0 0 4px; }
+      p { margin:0; color:#5c5c56; }
+      .lang { display:inline-flex; border:1px solid var(--line); overflow:hidden; }
+      .lang button { font:inherit; background:#fff; color:var(--ink); border:0; padding:5px 10px; cursor:pointer; }
+      .lang button.on { background:var(--acc); color:#fff; }
+      main { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:16px 20px; }
+      section { background:#fff; border:1px solid var(--line); }
+      h2 { margin:0; padding:8px 12px; font-size:12px; border-bottom:1px solid var(--line); }
+      pre { margin:0; padding:10px 12px; white-space:pre-wrap; font:12px/1.5 ui-monospace, Menlo, monospace; }
+      .bad { color:var(--bad); }
+      .ok { color:var(--ok); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1 id="h1">任务监督</h1>
+        <p id="sub"></p>
+      </div>
+      <div class="lang" role="group">
+        <button type="button" id="langZh">中文</button>
+        <button type="button" id="langEn">English</button>
+      </div>
+    </header>
+    <main>
+      <section><h2 id="specH"></h2><pre id="spec"></pre></section>
+      <section><h2 id="checkH"></h2><pre id="check"></pre></section>
+      <section><h2 id="pipeH"></h2><pre id="pipe"></pre></section>
+      <section><h2 id="handH"></h2><pre id="hand"></pre></section>
+    </main>
+    <script>
+      const I18N = {
+        zh: {
+          title: "SansanCodeAgent · 任务监督",
+          h1: "任务监督",
+          sub: "逐字锁原话 · 交付/执行前闸 · 补丁管线 · 交接。占位写入工具保留。",
+          spec: "SPEC 原话（模型不许改）",
+          check: "检查",
+          pipe: "管线状态",
+          hand: "交接欠账",
+          noSpec: "（尚无 SPEC）",
+        },
+        en: {
+          title: "SansanCodeAgent · task warden",
+          h1: "Task warden",
+          sub: "Verbatim lock · delivery/pre-exec gates · patch pipeline · handover. Occupancy tools stay.",
+          spec: "SPEC quotes (models must not rewrite)",
+          check: "check",
+          pipe: "pipeline status",
+          hand: "handover debt",
+          noSpec: "(no SPEC)",
+        },
+      };
+      const LANG_KEY = "sansan.lang";
+      function lang() { return localStorage.getItem(LANG_KEY) === "en" ? "en" : "zh"; }
+      function setLang(next) {
+        localStorage.setItem(LANG_KEY, next === "en" ? "en" : "zh");
+        document.documentElement.lang = lang() === "zh" ? "zh-Hans" : "en";
+        chrome();
+        tick();
+      }
+      const t = () => I18N[lang()];
+      function chrome() {
+        const i = t();
+        document.title = i.title;
+        document.getElementById("h1").textContent = i.h1;
+        document.getElementById("sub").textContent = i.sub;
+        document.getElementById("specH").textContent = i.spec;
+        document.getElementById("checkH").textContent = i.check;
+        document.getElementById("pipeH").textContent = i.pipe;
+        document.getElementById("handH").textContent = i.hand;
+        document.getElementById("langZh").className = lang() === "zh" ? "on" : "";
+        document.getElementById("langEn").className = lang() === "en" ? "on" : "";
+      }
+      async function tick() {
+        const s = await (await fetch("/warden/status")).json();
+        document.getElementById("spec").textContent = s.specText || t().noSpec;
+        const ck = s.check || {};
+        document.getElementById("check").className = ck.ok ? "ok" : "bad";
+        document.getElementById("check").textContent = JSON.stringify(ck, null, 2);
+        document.getElementById("pipe").className = (s.pipeline && s.pipeline.ok) ? "ok" : "bad";
+        document.getElementById("pipe").textContent = JSON.stringify(s.pipeline, null, 2);
+        document.getElementById("hand").textContent = JSON.stringify(s.handover, null, 2);
+      }
+      document.getElementById("langZh").onclick = () => setLang("zh");
+      document.getElementById("langEn").onclick = () => setLang("en");
+      chrome();
+      tick();
+      setInterval(tick, 800);
+    </script>
+  </body>
+</html>

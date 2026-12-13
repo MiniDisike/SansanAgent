@@ -1,0 +1,3 @@
+import{n as normalizeAgentId}from"./agent-id-Cby_zQq2.mjs";import"./session-key-DzmNIMKW.mjs";import{r as assertSecretOwnerAvailable}from"./runtime-degraded-state-DZJvpZUM.mjs";
+//!src/secrets/runtime-sandbox-secret-owner.ts
+function runtimeSandboxSecretOwnerId(e){return`agent-sandbox:${normalizeAgentId(e)}`}function assertRuntimeSandboxSecretOwnerAvailable(e){assertSecretOwnerAvailable(`capability`,runtimeSandboxSecretOwnerId(e))}export{runtimeSandboxSecretOwnerId as n,assertRuntimeSandboxSecretOwnerAvailable as t};

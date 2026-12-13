@@ -1,0 +1,20 @@
+{
+  "id": "occupancy",
+  "name": "Occupancy writes",
+  "description": "Exclusive range occupancy: occupy, write_unit, commit_unit. Blocks last-write-wins write/edit/apply_patch.",
+  "categories": ["developer-tools"],
+  "contracts": {
+    "tools": ["occupy", "write_unit", "commit_unit"]
+  },
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "mapPath": { "type": "string" },
+      "leaseMs": { "type": "integer", "minimum": 1000 }
+    }
+  }
+}

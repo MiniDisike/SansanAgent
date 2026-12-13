@@ -1,0 +1,1 @@
+import{n as ReefChannelConfigSchema}from"../../config-schema-CGfePExH.mjs";export{ReefChannelConfigSchema};

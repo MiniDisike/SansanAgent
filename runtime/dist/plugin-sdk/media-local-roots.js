@@ -1,0 +1,1 @@
+import{n as getAgentScopedMediaLocalRoots,r as getAgentScopedMediaLocalRootsForSources}from"../local-roots-9yZDt_6x.mjs";import"../media-local-roots-Cde1y-V6.mjs";export{getAgentScopedMediaLocalRoots,getAgentScopedMediaLocalRootsForSources};

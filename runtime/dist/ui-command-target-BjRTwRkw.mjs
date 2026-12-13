@@ -1,0 +1,3 @@
+import{o as isControlUiClient}from"./client-info-CO3ka9tN.mjs";
+//!src/gateway/ui-command-target.ts
+function captureGatewayUiCommandTarget(e){const t=e?.connId?.trim();if(!e||!t||!isControlUiClient(e.connect.client)||e.internal?.syntheticClient||e.invalidated||e.connectionSignal?.aborted)return;return Object.freeze({connId:t,...e.authenticatedUserProfile?.profileId?{profileId:e.authenticatedUserProfile.profileId}:{}})}export{captureGatewayUiCommandTarget as t};

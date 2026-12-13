@@ -1,0 +1,1 @@
+import{n as installGatewayTerminalCli,t as installDesktopTerminalPath}from"./terminal-cli-CbcSQO7D.mjs";export{installDesktopTerminalPath};

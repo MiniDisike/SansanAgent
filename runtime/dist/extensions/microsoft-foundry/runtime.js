@@ -1,0 +1,1 @@
+import{t as prepareFoundryRuntimeAuth}from"../../runtime-ecv7omiv.mjs";export{prepareFoundryRuntimeAuth};

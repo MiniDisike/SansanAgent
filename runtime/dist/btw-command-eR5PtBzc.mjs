@@ -1,0 +1,3 @@
+import{i as matchSlashCommandToken}from"./commands-registry.data-DUmRRaKl.mjs";import{r as normalizeCommandBody}from"./commands-registry-normalize-DgrVTiOg.mjs";import"./commands-registry-CP53jvCB.mjs";
+//!src/auto-reply/reply/btw-command.ts
+const BTW_COMMAND_RE=/^\/btw(?::|\s|$)/i;function isBtwRequestText(e,t){if(!e)return false;const n=normalizeCommandBody(e,t).trim();return BTW_COMMAND_RE.test(n)}function extractBtwQuestion(e){if(!e)return null;return matchSlashCommandToken(normalizeCommandBody(e),`/btw`)}export{isBtwRequestText as n,extractBtwQuestion as t};

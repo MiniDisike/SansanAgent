@@ -1,0 +1,1 @@
+import{n as resolveMinimaxCatalogBaseUrl,t as buildMinimaxProvider}from"../../provider-catalog-Bm7xubr7.mjs";export{buildMinimaxProvider,resolveMinimaxCatalogBaseUrl};

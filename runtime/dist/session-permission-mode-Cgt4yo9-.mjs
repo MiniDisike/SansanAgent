@@ -1,0 +1,2 @@
+//!src/agents/session-permission-mode.ts
+function intersectSessionPermissionModes(e,t){if(e===t)return e;if(e===`read-only`||t===`read-only`)return`read-only`;if(e===`full`)return t;if(t===`full`)return e;if(e===void 0||t===void 0)throw new Error(`The session changed between default and explicit permissions; start a new turn under the current policy.`);return e===`guarded`||t===`guarded`?`guarded`:`workspace`}export{intersectSessionPermissionModes as t};

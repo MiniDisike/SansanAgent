@@ -1,0 +1,1 @@
+import{n as readInstallOwner,t as formatInstallOwnerMessage}from"./install-owner-BAeIHFvb.mjs";export{formatInstallOwnerMessage,readInstallOwner};

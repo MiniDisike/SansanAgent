@@ -1,0 +1,1 @@
+import{t as loadPluginManifestRegistryCore}from"./manifest-registry-BZ6ytUxh.mjs";export{loadPluginManifestRegistryCore};

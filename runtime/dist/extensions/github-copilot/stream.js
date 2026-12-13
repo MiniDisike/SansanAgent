@@ -1,0 +1,1 @@
+import{n as wrapCopilotSimpleCompletionStream,t as wrapCopilotProviderStream}from"../../stream-CKw3CZGW.mjs";export{wrapCopilotProviderStream,wrapCopilotSimpleCompletionStream};

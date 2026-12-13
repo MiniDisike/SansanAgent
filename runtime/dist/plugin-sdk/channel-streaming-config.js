@@ -1,0 +1,1 @@
+import{r as resolveChannelStreamingNativeTransport,t as getChannelStreamingConfigObject}from"../streaming-config-readers-B7ygpL3q.mjs";export{getChannelStreamingConfigObject,resolveChannelStreamingNativeTransport};

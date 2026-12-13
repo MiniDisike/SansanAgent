@@ -1,0 +1,1 @@
+import{t as buildMinimaxVideoGenerationProvider}from"../../video-generation-provider-Da7UszMP.mjs";export{buildMinimaxVideoGenerationProvider};

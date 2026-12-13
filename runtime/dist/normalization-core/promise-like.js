@@ -1,0 +1,1 @@
+import{t as isPromiseLike}from"../promise-like-OKzBwzLG.mjs";export{isPromiseLike};

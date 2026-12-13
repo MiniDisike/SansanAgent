@@ -1,0 +1,1 @@
+import{n as resolveDisplayImageMetadata,t as readImageMetadataFromHeader}from"./image-header-metadata-IDPCAoek.mjs";export{readImageMetadataFromHeader,resolveDisplayImageMetadata};

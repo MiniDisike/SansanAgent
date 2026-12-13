@@ -1,0 +1,1 @@
+import{n as withGatewaySessionEntryReadOnly,t as retainGatewaySessionEntryReadOnly}from"./session-utils-read-lifetime-CteSP22i.mjs";export{retainGatewaySessionEntryReadOnly};

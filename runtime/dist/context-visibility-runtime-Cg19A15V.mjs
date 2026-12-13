@@ -1,0 +1,3 @@
+import"./session-key-DzmNIMKW.mjs";import{n as normalizeAccountId}from"./account-id-BwWzbbkJ.mjs";import{r as resolveChannelAccountEntry}from"./account-lookup-Bvl3ZUDz.mjs";
+//!src/config/context-visibility.ts
+function resolveChannelContextVisibilityMode(e){if(e.configuredContextVisibility)return e.configuredContextVisibility;const t=e.cfg.channels?.[e.channel];const n=normalizeAccountId(e.accountId);return resolveChannelAccountEntry(t?.accounts,n,e.channel)?.contextVisibility??t?.contextVisibility??e.cfg.channels?.defaults?.contextVisibility??`all`}export{resolveChannelContextVisibilityMode as t};

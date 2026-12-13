@@ -1,0 +1,1 @@
+export{n as root}from"./fs-safe-copy.worker-root-DO2wtZI8.mjs";

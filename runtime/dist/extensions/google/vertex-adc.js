@@ -1,0 +1,1 @@
+import{t as resolveGoogleVertexAuthorizedUserHeaders}from"../../vertex-adc-D_h_74Ja.mjs";export{resolveGoogleVertexAuthorizedUserHeaders};

@@ -1,0 +1,3 @@
+import{readImageProbeFromHeader}from"rastermill";
+//!src/media/image-header-metadata.ts
+function resolveDisplayImageMetadata(e){if(!e)return null;if(e.orientation&&e.orientation>=5&&e.orientation<=8)return{width:e.height,height:e.width};return{width:e.width,height:e.height}}function readImageMetadataFromHeader(e){return resolveDisplayImageMetadata(readImageProbeFromHeader(e))}export{resolveDisplayImageMetadata as n,readImageMetadataFromHeader as t};

@@ -1,0 +1,3 @@
+import{t as SessionTranscriptReadFenceError}from"./session-transcript-read-fence-error-BLqxaDE5.mjs";import"./session-transcript-read-fence-B30y2suu.mjs";import{m as readSessionTranscriptAccountingAsync}from"./session-transcript-readers-DLyOAKgH.mjs";
+//!src/agents/compaction-transcript-bytes.ts
+async function readCompactionTranscriptBytes(e){const{target:t,signal:n}=e;try{const{byteSize:e}=await readSessionTranscriptAccountingAsync(t,{includeByteSize:true,includeUsage:false},n);n?.throwIfAborted();return e}catch(e){n?.throwIfAborted();if(e instanceof SessionTranscriptReadFenceError)throw e;return}}export{readCompactionTranscriptBytes as t};

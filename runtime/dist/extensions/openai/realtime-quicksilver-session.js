@@ -1,0 +1,1 @@
+import{n as createOpenAIQuicksilverBrowserSessionBroker,t as OPENAI_QUICKSILVER_OFFER_PATH}from"../../realtime-quicksilver-session-UG3wJEaS.mjs";export{OPENAI_QUICKSILVER_OFFER_PATH,createOpenAIQuicksilverBrowserSessionBroker};

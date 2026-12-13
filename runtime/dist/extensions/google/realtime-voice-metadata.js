@@ -1,0 +1,1 @@
+import{a as withGoogleLiveCapabilities,i as isGoogleLiveTranslateModel,n as GOOGLE_REALTIME_VOICE_METADATA,r as isGemini4LiveModel,t as GOOGLE_REALTIME_DEFAULT_MODEL}from"../../realtime-voice-metadata-61nxGyAL.mjs";export{GOOGLE_REALTIME_DEFAULT_MODEL,GOOGLE_REALTIME_VOICE_METADATA,isGemini4LiveModel,isGoogleLiveTranslateModel,withGoogleLiveCapabilities};

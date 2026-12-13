@@ -1,0 +1,1 @@
+import{t as e}from"./attachment-processor.worker-subsystem-CPFQmf-1.mjs";function logAppContainerTokenProbeFailure(t){e(`process`).debug(`AppContainer token probe failed; allowing spawn`,{error:String(t)})}export{logAppContainerTokenProbeFailure};

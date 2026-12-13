@@ -1,0 +1,3 @@
+import{l as normalizeOptionalString}from"./string-coerce-CpTFcSwY.mjs";import{v as clearSessionControllerMailbox}from"./session-controller.mailbox-e2ZL728D.mjs";import{n as completeFollowupRunLifecycle}from"./lifecycle-DsMxKvZU.mjs";import{a as getExistingFollowupQueue}from"./state-BtAmw_T1.mjs";
+//!src/auto-reply/reply/queue/cleanup.ts
+function clearSessionQueues(e,t,n,r,i){const a=/* @__PURE__ */ new Set;const o=/* @__PURE__ */ new Set;const s=[];for(const c of e){const e=normalizeOptionalString(c);if(!e||a.has(e))continue;a.add(e);s.push(e);i?.();const l=getExistingFollowupQueue(e,n);if(l&&!o.has(l)){o.add(l);clearSessionControllerMailbox(l,completeFollowupRunLifecycle,t,r,i)}}return s}export{clearSessionQueues as t};

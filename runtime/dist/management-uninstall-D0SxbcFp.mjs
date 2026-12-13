@@ -1,0 +1,1 @@
+import{n as uninstallManagedPlugin,r as uninstallPluginWithPolicy,t as preparePluginUninstall}from"./management-uninstall-DkgXIiJe.mjs";export{preparePluginUninstall,uninstallPluginWithPolicy};

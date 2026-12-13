@@ -1,0 +1,1 @@
+import{s as listPluginOriginsFromMetadataSnapshot}from"./plugin-metadata-snapshot-Blr9YzuR.mjs";import{i as resolveConfigWidePluginMetadataSnapshotAsync}from"./io.plugin-metadata-DxriweQ5.mjs";export{listPluginOriginsFromMetadataSnapshot,resolveConfigWidePluginMetadataSnapshotAsync};

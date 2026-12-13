@@ -1,0 +1,1 @@
+import{n as e,o as t}from"./shared-worker-host-string-coerce-BUINxeMN.mjs";e();function normalizeChatType(e){let n=t(e);return n===`dm`?`direct`:n===`direct`||n===`group`||n===`channel`?n:void 0}export{normalizeChatType as t};

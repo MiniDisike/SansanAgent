@@ -1,0 +1,1 @@
+import{i as setupChannels,n as createChannelSetupHooks,r as runCollectedChannelOnboardingPostWriteHooks,t as createChannelOnboardingPostWriteHook}from"./channel-setup-C9O0zHJj.mjs";export{createChannelOnboardingPostWriteHook,createChannelSetupHooks,runCollectedChannelOnboardingPostWriteHooks,setupChannels};

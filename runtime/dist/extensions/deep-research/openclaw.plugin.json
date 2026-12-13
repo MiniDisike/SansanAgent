@@ -1,0 +1,34 @@
+{
+  "id": "deep-research",
+  "name": "Deep Research",
+  "description": "Bounded research with source-backed findings and explicit gaps.",
+  "categories": [
+    "agent-orchestration"
+  ],
+  "enabledByDefault": true,
+  "activation": {
+    "onStartup": true
+  },
+  "reload": {
+    "turnHandover": true
+  },
+  "contracts": {
+    "tools": [
+      "deep_research"
+    ]
+  },
+  "toolMetadata": {
+    "deep_research": {}
+  },
+  "configSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "controlUi": {
+    "entry": "dist/control-ui/717f8f11dda8405ae41950cd82bac6388659f505ba0da42fdb3e571e9a7bebd3/index.js",
+    "styles": [
+      "dist/control-ui/717f8f11dda8405ae41950cd82bac6388659f505ba0da42fdb3e571e9a7bebd3/index.css"
+    ]
+  }
+}

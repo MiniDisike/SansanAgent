@@ -1,0 +1,1 @@
+import{Fi as e}from"./shared-worker-host-openclaw-root-OJ8SWIJ9.mjs";import{n as t}from"./shared-worker-host-path-CfLYcX5A.mjs";e();function withMissingSecretStoreFallback(e,n){try{return e()}catch(e){if(e instanceof Error&&t(e,`ERR_SQLITE_ERROR`)&&e.message===`no such table: secret_store_entries`)return n;throw e}}export{withMissingSecretStoreFallback as t};

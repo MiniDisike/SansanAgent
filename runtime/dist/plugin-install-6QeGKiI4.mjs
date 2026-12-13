@@ -1,0 +1,1 @@
+import{n as loadChannelSetupPluginRegistrySnapshotForChannel,t as ensureChannelSetupPluginInstalled}from"./plugin-install-CIH-VDDY.mjs";export{ensureChannelSetupPluginInstalled,loadChannelSetupPluginRegistrySnapshotForChannel};

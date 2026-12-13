@@ -1,0 +1,1 @@
+import{n as bootstrapOutboundChannelPluginAsync,t as bootstrapOutboundChannelPlugin}from"./channel-bootstrap.runtime-B7vS8QJE.mjs";export{bootstrapOutboundChannelPlugin,bootstrapOutboundChannelPluginAsync};

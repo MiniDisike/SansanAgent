@@ -1,0 +1,3 @@
+import{t as resolveMinimaxFastModelId}from"../../minimax-fast-mode-CwKcKmXt.mjs";import"../../provider-model-metadata-4LnYs6wY.mjs";import{o as resolveMinimaxThinkingProfile}from"../../thinking-8Li2v2Iv.mjs";
+//!extensions/minimax/provider-policy-api.ts
+function resolveFastModeSupport(e){if(!e.api||e.runtimeId!==`openclaw`)return;return resolveMinimaxFastModelId({id:e.modelId,provider:e.provider,api:e.api})!==void 0}function resolveThinkingProfile(e){return resolveMinimaxThinkingProfile(e.modelId)}export{resolveFastModeSupport,resolveThinkingProfile};

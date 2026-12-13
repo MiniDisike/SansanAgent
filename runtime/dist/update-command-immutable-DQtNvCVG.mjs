@@ -1,0 +1,1 @@
+import{i as updateRecoverImmutableCommand,n as tryRunImmutableUpdateCommand,r as updateAdoptImmutableCommand,t as refuseImmutableUpdateActivation}from"./update-command-immutable-Cwt1WVtK.mjs";export{tryRunImmutableUpdateCommand,updateAdoptImmutableCommand,updateRecoverImmutableCommand};

@@ -1,0 +1,1 @@
+import{at as e}from"./shared-worker-host-sqlite-worker-request-class-BCiuSK5e.mjs";function isPromiseLike(e){if(e===null||typeof e!=`object`&&typeof e!=`function`)return!1;try{return typeof e.then==`function`}catch{return!1}}var t=e((()=>{}));export{isPromiseLike as n,t};

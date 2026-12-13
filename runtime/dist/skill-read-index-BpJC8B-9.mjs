@@ -1,0 +1,3 @@
+import{n as resolveSkillReadPath,o as resolveSkillFileHost}from"./workspace-skill-read-path-CYdhpMuI.mjs";import path from"node:path";
+//!src/skills/runtime/skill-read-index.ts
+const skillReadIndexes=/* @__PURE__ */ new WeakMap;function prepareSkillReadIndex(e){const t=skillReadIndexes.get(e);if(t)return t;const n=/* @__PURE__ */ new Map;for(const t of e.resolvedSkills??[]){if(!t.name.trim())continue;const e=t.filePath.trim();const r=t.baseDir.trim();if(e)n.set(resolveSkillReadPath(t),t);if(resolveSkillFileHost(t)===`workspace`)continue;if(e.startsWith(`node://`))n.set(e,t);else if(path.isAbsolute(e))n.set(path.resolve(e),t);if(path.isAbsolute(r))n.set(path.resolve(r,`SKILL.md`),t)}skillReadIndexes.set(e,n);return n}export{prepareSkillReadIndex as t};

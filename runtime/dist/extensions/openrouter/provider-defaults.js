@@ -1,0 +1,1 @@
+import{t as OPENROUTER_BASE_URL}from"../../provider-defaults-Dcik9fxR.mjs";export{OPENROUTER_BASE_URL};

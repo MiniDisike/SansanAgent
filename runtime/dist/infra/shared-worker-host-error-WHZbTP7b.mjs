@@ -1,0 +1,1 @@
+import{Sa as e,xa as t}from"./shared-worker-host-openclaw-root-OJ8SWIJ9.mjs";import"./shared-worker-host-message-patterns-DvgKLT3t.mjs";t();function isSignalTimeoutReason(t){try{return e(t)===`TimeoutError`}catch{return!1}}export{isSignalTimeoutReason as t};

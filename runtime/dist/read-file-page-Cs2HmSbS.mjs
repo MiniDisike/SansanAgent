@@ -1,0 +1,1 @@
+import{t as captureReadFilePage}from"./read-file-page-Bk6pazJe.mjs";export{captureReadFilePage};

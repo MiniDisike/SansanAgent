@@ -1,0 +1,27 @@
+{
+  "policy": {
+    "base": "allow",
+    "work": "forbid",
+    "alert": "forbid"
+  },
+  "roundOpen": true,
+  "human": {
+    "base": [
+      "脚手架：alpha 返回 1，beta 返回 2，gamma 返回 3。"
+    ],
+    "alert": [
+      "门禁乙鱼九",
+      "强提醒第二句留在同一种里。"
+    ]
+  },
+  "own": [
+    {
+      "agent": "writer-a",
+      "text": "本轮自写可见句"
+    },
+    {
+      "agent": "writer-b",
+      "text": "旁人施工门禁戊"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+import{t as omitNullRequestHeaders}from"./request-headers-BQjGvQvp.mjs";import{d as resolveProviderRequestHeaders}from"./provider-request-config-CV3TfolU.mjs";import"./provider-http-rlAlXcHj.mjs";import"./provider-policy-Bum2mQzm.mjs";import{c as DEFAULT_GOOGLE_API_BASE_URL}from"./provider-models-fN6mt26j.mjs";
+//!extensions/google/google-api-client-header.ts
+function resolveGoogleApiClientHeaders(e){return omitNullRequestHeaders(resolveProviderRequestHeaders({provider:`google`,api:e?.api??`google-generative-ai`,baseUrl:e?.baseUrl??`https://generativelanguage.googleapis.com/v1beta`,capability:e?.capability??`other`,transport:e?.transport??`http`}))??{}}export{resolveGoogleApiClientHeaders as t};

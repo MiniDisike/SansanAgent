@@ -1,0 +1,1 @@
+import"./config-compat-CRdeLp5V.mjs";export{};

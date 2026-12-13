@@ -1,0 +1,57 @@
+{
+  "id": "mcp-relay",
+  "name": "MCP Relay",
+  "description": "Connect remote MCP clients to your OpenClaw Gateway",
+  "categories": [
+    "infrastructure"
+  ],
+  "enabledByDefault": false,
+  "activation": {
+    "onStartup": true,
+    "onCommands": [
+      "mcp-relay"
+    ]
+  },
+  "cliCommands": [
+    {
+      "name": "mcp-relay",
+      "description": "Inspect the MCP relay connection and manage client grants",
+      "hasSubcommands": true
+    }
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "relayUrl": {
+        "type": "string",
+        "default": "https://mcp.openclaw.ai",
+        "pattern": "^(?:https://[^\\s/?#@\\\\]+|http://(?:localhost|127\\.0\\.0\\.1)(?::[0-9]+)?)/?$"
+      },
+      "agentId": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "uiHints": {
+    "relayUrl": {
+      "label": "Relay URL",
+      "help": "HTTPS relay origin. HTTP is supported only for localhost and 127.0.0.1 development."
+    },
+    "agentId": {
+      "label": "Default agent",
+      "help": "The agent for new sessions from connected apps. Leave blank to use the Gateway default."
+    }
+  },
+  "controlUi": {
+    "entry": "dist/control-ui/7a02e218e5f6662ed56faf0fe4b8b7127c95a2103ac1ca055396994856f7e50b/index.js",
+    "styles": [
+      "dist/control-ui/7a02e218e5f6662ed56faf0fe4b8b7127c95a2103ac1ca055396994856f7e50b/index.css"
+    ]
+  },
+  "recommendedPrompts": [
+    "Help me plan an MCP Relay connection from ChatGPT, Codex, or Claude to this Gateway.",
+    "Review my connected MCP Relay apps and their access without changing grants."
+  ]
+}

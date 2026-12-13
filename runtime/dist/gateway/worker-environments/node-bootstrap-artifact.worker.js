@@ -1,0 +1,3 @@
+import{n as serveWorkerTasks}from"../../worker-task-server-Ci5DnMM2.mjs";
+//!src/gateway/worker-environments/node-bootstrap-artifact.worker.ts
+serveWorkerTasks(async({kind:e,input:t})=>{if(e===`bundle`){const{prepareWorkerBundle:e}=await import(`../../bundle-Cxr-rJgz.mjs`);return await e(t)}const{prepareNodeBootstrapArtifact:n}=await import(`../../node-bootstrap-artifact-build-ID3iqY1O.mjs`);const{options:r,temporaryRoot:i}=t;return await n(r,i)});export{};

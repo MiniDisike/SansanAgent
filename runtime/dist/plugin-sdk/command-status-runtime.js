@@ -1,0 +1,3 @@
+import{n as createLazyRuntimeMethodBinder,r as createLazyRuntimeModule}from"../lazy-runtime-Ds6M7vp4.mjs";
+//!src/plugin-sdk/command-status-runtime.ts
+const loadCommandStatusRuntime=createLazyRuntimeModule(()=>import(`../command-status.runtime-C78T3K2g.mjs`));const bindCommandStatusRuntime=createLazyRuntimeMethodBinder(loadCommandStatusRuntime);const resolveDirectStatusReplyForSession=bindCommandStatusRuntime(e=>e.resolveDirectStatusReplyForSessionCore);export{resolveDirectStatusReplyForSession};

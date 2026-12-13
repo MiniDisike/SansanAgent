@@ -1,0 +1,1 @@
+import{t as buildHuggingfaceProvider}from"../../provider-catalog-Cgig3dxl.mjs";export{buildHuggingfaceProvider};

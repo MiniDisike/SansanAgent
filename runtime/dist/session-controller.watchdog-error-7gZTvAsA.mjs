@@ -1,0 +1,3 @@
+import{i as collectNestedErrorCandidates}from"./error-coercion-DlKnt6w-.mjs";
+//!src/sessions/session-controller.watchdog-error.ts
+var SessionWatchdogError=class extends Error{constructor(e,t,n,r){super(e);this.staleReason=t;this.pendingTools=n;this.name=`AbortError`;this.code=`OPENCLAW_SESSION_WATCHDOG`;if(r)this.assessment=r}};function readSessionWatchdogFailure(e){for(const t of collectNestedErrorCandidates(e))if(t instanceof SessionWatchdogError)return{staleReason:t.staleReason,pendingTools:t.pendingTools}}export{readSessionWatchdogFailure as n,SessionWatchdogError as t};

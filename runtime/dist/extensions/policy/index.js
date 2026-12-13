@@ -1,0 +1,3 @@
+import{t as definePluginEntry}from"../../plugin-entry-C3uDJ5bN.mjs";import{t as POLICY_CLI_DESCRIPTOR}from"../../cli-output-mode-DL647tyB.mjs";import{t as registerPolicyDoctorChecks}from"../../register-D_9aNjQp.mjs";
+//!extensions/policy/index.ts
+var policy_default=definePluginEntry({id:`policy`,name:`Policy`,description:`Adds policy-backed doctor checks for workspace conformance.`,register(e){e.registerCli(async({program:e})=>{const{registerPolicyCli:t}=await import(`../../cli-Cn8GZXMV.mjs`);t(e)},{descriptors:[POLICY_CLI_DESCRIPTOR]});registerPolicyDoctorChecks()}});export{policy_default as default};

@@ -1,0 +1,1 @@
+import{t as resolveGatewayPublicOrigin}from"../gateway-public-origin-BbL1ndHu.mjs";                                         export{resolveGatewayPublicOrigin};

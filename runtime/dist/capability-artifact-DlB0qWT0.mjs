@@ -1,0 +1,1 @@
+import{n as resolvePluginArtifactDeclaredSurface,t as inspectPluginCapabilityArtifact}from"./capability-artifact-DDjVpqT7.mjs";export{resolvePluginArtifactDeclaredSurface};

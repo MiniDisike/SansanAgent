@@ -1,0 +1,1 @@
+import{Lt as e,Rt as t}from"./shared-worker-host-openclaw-root-OJ8SWIJ9.mjs";import n from"node:path";e();function getMediaDir(e=process.env){return n.join(t(e),`media`)}export{getMediaDir as t};

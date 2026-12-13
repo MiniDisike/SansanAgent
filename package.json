@@ -1,0 +1,10 @@
+{
+  "name": "sansan-code-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SansanCodeAgent — unzip and run. Embedded Gateway runtime plus product UI/roles/forms/occupancy/warden.",
+  "scripts": {
+    "setup": "node -e \"console.log('Use setup.cmd (Windows) or ./setup.sh')\"",
+    "start": "node scripts/start.mjs"
+  }
+}

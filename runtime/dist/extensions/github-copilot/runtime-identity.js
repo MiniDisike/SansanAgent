@@ -1,0 +1,1 @@
+import{t as buildCopilotRuntimeHeaders}from"../../runtime-identity-BosTUGKG.mjs";export{buildCopilotRuntimeHeaders};

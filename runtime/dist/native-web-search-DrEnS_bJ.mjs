@@ -1,0 +1,1 @@
+import{t as resolveNativeWebSearchRoute}from"./native-web-search-D-2CBFSK.mjs";export{resolveNativeWebSearchRoute};

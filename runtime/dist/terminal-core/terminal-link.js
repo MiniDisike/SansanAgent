@@ -1,0 +1,1 @@
+import{t as formatTerminalLink}from"../terminal-link-DUWxmWMA.mjs";export{formatTerminalLink};

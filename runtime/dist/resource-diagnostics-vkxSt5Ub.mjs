@@ -1,0 +1,3 @@
+import{c as getTrackedWorkerPoolSnapshot}from"./worker-cpu-5Fy3cShz.mjs";import{t as getGatewayResourceProfile}from"./gateway-resource-profile-dZx-Xgv3.mjs";import{r as getWorkerMemoryBudgetSnapshot}from"./worker-memory-budget-B9udTH9m.mjs";
+//!src/gateway/server/resource-diagnostics.ts
+function readGatewayResourceDiagnostics(){const e=getGatewayResourceProfile();if(!e)return;const t=getTrackedWorkerPoolSnapshot();const n=getWorkerMemoryBudgetSnapshot();return{...e,workerCount:t.workerCount,workerMemoryScope:t.workerMemoryScope,workerHeapSampledCount:t.workerHeapSampledCount,workerCensus:t.workerCensus,...n?{memoryBudget:n}:{}}}export{readGatewayResourceDiagnostics as t};

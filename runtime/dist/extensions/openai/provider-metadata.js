@@ -1,0 +1,1 @@
+import{t as createOpenAIProviderMetadata}from"../../provider-metadata-CICWWEbv.mjs";export{createOpenAIProviderMetadata};

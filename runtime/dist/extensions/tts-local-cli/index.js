@@ -1,0 +1,3 @@
+import{t as definePluginEntry}from"../../plugin-entry-C3uDJ5bN.mjs";import{t as buildCliSpeechProvider}from"../../speech-provider-DZUJGxQ3.mjs";
+//!extensions/tts-local-cli/index.ts
+var tts_local_cli_default=definePluginEntry({id:`tts-local-cli`,name:`Local CLI TTS`,description:`Bundled CLI speech provider for local TTS`,register(e){e.registerSpeechProvider(buildCliSpeechProvider())}});export{tts_local_cli_default as default};

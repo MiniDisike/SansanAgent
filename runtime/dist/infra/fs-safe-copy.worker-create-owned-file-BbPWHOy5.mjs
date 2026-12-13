@@ -1,0 +1,1 @@
+import e from"node:fs";function ownFileDescriptorSync(t,n=e.closeSync){let r=!0,i={fd:t,close(){r&&(r=!1,n(t))},[Symbol.dispose](){i.close()}};return Object.freeze(i)}export{ownFileDescriptorSync as t};

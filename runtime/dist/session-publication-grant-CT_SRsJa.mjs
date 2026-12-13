@@ -1,0 +1,3 @@
+import{o as registerSecretValueForRedaction}from"./secret-redaction-registry-DospXE4m.mjs";import{r as isIncognitoSessionKey}from"./session-key-Ct1G7-AZ.mjs";import"./session-key-DzmNIMKW.mjs";import{l as resolveSessionPublicShare}from"./session-accessor.sqlite-entry-store-Ccqn2GQZ.mjs";import{randomBytes}from"node:crypto";
+//!src/gateway/session-publication-grant.ts
+function prepareSessionPublicShareGrant(e,t){if(e.incognito||isIncognitoSessionKey(t))throw new Error(`Incognito sessions cannot be published.`);const n=resolveSessionPublicShare(e)??{id:randomBytes(24).toString(`hex`),sessionId:e.sessionId,createdAt:Date.now()};registerSecretValueForRedaction(n.id);return n}export{prepareSessionPublicShareGrant as t};

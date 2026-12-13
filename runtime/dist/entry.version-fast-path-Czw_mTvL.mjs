@@ -1,0 +1,1 @@
+import{t as tryHandleRootVersionFastPath}from"./entry.version-fast-path-zH4gXGsb.mjs";export{tryHandleRootVersionFastPath};

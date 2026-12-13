@@ -1,0 +1,1 @@
+import{n as storeChannelSetupCredentials,t as persistChannelPluginConfig}from"./plugin-config-persistence-Bp2P7f4b.mjs";export{storeChannelSetupCredentials};

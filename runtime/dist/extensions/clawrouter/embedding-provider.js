@@ -1,0 +1,1 @@
+import{t as clawrouterEmbeddingProvider}from"../../embedding-provider-BgtcC8Sy.mjs";export{clawrouterEmbeddingProvider};

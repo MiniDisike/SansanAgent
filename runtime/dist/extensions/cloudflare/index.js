@@ -1,0 +1,3 @@
+import{t as definePluginEntry}from"../../plugin-entry-C3uDJ5bN.mjs";import{t as r2StorageProvider}from"../../api-BQ-717by.mjs";
+//!extensions/cloudflare/index.ts
+var cloudflare_default=definePluginEntry({id:`cloudflare`,name:`Cloudflare`,description:`Cloudflare R2 storage for named OpenClaw storage locations.`,register(e){e.registerStorageProvider(r2StorageProvider)}});export{cloudflare_default as default};

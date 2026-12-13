@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <title>SansanCodeAgent</title>
+    <style>
+      :root {
+        --ink: #17140f;
+        --muted: #6a6258;
+        --line: #e4dcd0;
+        --bg: #f3eee6;
+        --card: #fffdf8;
+        --acc: #2c4a3e;
+        --warn: #8a3b12;
+        --drawer: #fbf8f2;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        font: 13px/1.45 ui-sans-serif, "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .app { display: grid; grid-template-rows: 52px 1fr; height: 100%; }
+      .top {
+        display: flex; align-items: center; gap: 12px; padding: 0 16px;
+        border-bottom: 1px solid var(--line); background: var(--card);
+      }
+      .brand { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; white-space: nowrap; }
+      .sep { width: 1px; height: 22px; background: var(--line); }
+      select, button, textarea, input[type=text] { font: inherit; }
+      select { border: 1px solid var(--line); background: #fff; padding: 5px 8px; }
+      .task { display: flex; gap: 6px; flex: 1; min-width: 160px; }
+      .task input { flex: 1; border: 1px solid var(--line); padding: 6px 8px; }
+      button.acc { background: var(--acc); color: #fff; border: 0; padding: 6px 12px; cursor: pointer; }
+      button.ghost { background: #fff; border: 1px solid var(--line); padding: 6px 10px; cursor: pointer; color: var(--ink); }
+      button.acc[disabled] { opacity: 0.6; cursor: default; }
+      .lang { display: inline-flex; border: 1px solid var(--line); }
+      .lang button { background: #fff; color: var(--muted); border: 0; padding: 5px 10px; cursor: pointer; }
+      .lang button.on { background: var(--acc); color: #fff; }
+      .body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; }
+      .center { padding: 14px 16px; overflow: auto; }
+      .hint { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+      .wins { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+      .card { background: var(--card); border: 1px solid var(--line); padding: 10px 12px; }
+      .card.picker { outline: 2px solid var(--warn); }
+      .serial { font-weight: 700; font-size: 16px; }
+      .meta { color: var(--muted); font-size: 11px; margin: 2px 0 8px; }
+      h3 { margin: 8px 0 4px; font-size: 11px; color: var(--muted); font-weight: 600; }
+      label.chk { display: flex; gap: 6px; align-items: center; margin: 3px 0; }
+      .banner { background: #fff3e6; border: 1px solid #e8c9a8; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
+      .log { font: 12px/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap; max-height: 160px; overflow: auto; background: #fff; border: 1px solid var(--line); padding: 10px; margin-top: 8px; }
+      .drawer {
+        background: var(--drawer); border-left: 1px solid var(--line);
+        display: flex; flex-direction: column; min-height: 0; overflow: auto;
+      }
+      .drawer h2 { margin: 0; padding: 12px 14px 6px; font-size: 13px; }
+      .drawer .sub { padding: 0 14px 8px; color: var(--muted); font-size: 12px; }
+      .form {
+        margin: 0 12px 10px; padding: 10px; background: var(--card); border: 1px solid var(--line);
+      }
+      .form .k { font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+      .form h4 { margin: 2px 0 6px; font-size: 13px; }
+      .form textarea { width: 100%; min-height: 72px; border: 1px solid var(--line); padding: 6px; resize: vertical; }
+      .compact { margin-top: 8px; }
+      .newf { margin: 0 12px 14px; }
+      .files { padding: 0 14px 10px; font-size: 11px; color: var(--muted); }
+      .rows { display: flex; flex-direction: column; gap: 4px; }
+      .row {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .row .head { display: flex; gap: 6px; align-items: center; }
+      .row .n { color: var(--muted); font-size: 11px; min-width: 16px; }
+      .row select { border: 1px solid var(--line); background: #fff; padding: 2px 4px; font-size: 11px; }
+      .row input[type=text] { border: 1px solid var(--line); background: #fff; padding: 4px 6px; width: 100%; }
+      .row .ops { display: flex; gap: 2px; margin-left: auto; }
+      .row .ops button { background: #fff; border: 1px solid var(--line); padding: 2px 6px; cursor: pointer; font-size: 11px; color: var(--ink); }
+      .addrow { width: 100%; margin-top: 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="brand">SansanCodeAgent</div>
+        <div class="sep"></div>
+        <label><span id="projLabel">当前项目</span>
+          <select id="projectSel"></select>
+        </label>
+        <form class="task" id="taskForm">
+          <input id="taskText" autocomplete="off" />
+          <button class="acc" id="startBtn" type="submit"></button>
+        </form>
+        <div class="lang" role="group" aria-label="language">
+          <button type="button" data-lang="zh" id="langZh">中文</button>
+          <button type="button" data-lang="en" id="langEn">English</button>
+        </div>
+      </header>
+      <div class="body">
+        <div class="center">
+          <p class="hint" id="hint"></p>
+          <div id="banners"></div>
+          <div class="wins" id="windows"></div>
+          <section>
+            <h3 id="reportsH"></h3>
+            <div class="log" id="reports"></div>
+          </section>
+        </div>
+        <aside class="drawer">
+          <h2 id="drawerH"></h2>
+          <div class="sub" id="drawerSub"></div>
+          <div class="files" id="projFiles"></div>
+          <div class="form">
+            <div class="k" id="f1k"></div>
+            <h4 id="f1title"></h4>
+            <div class="rows" id="f1rows"></div>
+            <button class="ghost addrow" type="button" data-add="form1" id="addF1"></button>
+          </div>
+          <div class="form">
+            <div class="k" id="f2k"></div>
+            <h4 id="f2title"></h4>
+            <div class="rows" id="f2rows"></div>
+            <button class="ghost addrow" type="button" data-add="form2" id="addF2"></button>
+          </div>
+          <div id="extras"></div>
+          <label class="chk compact" style="margin: 0 12px 10px">
+            <input type="checkbox" id="compactAfter" />
+            <span id="compactLbl"></span>
+          </label>
+          <button class="ghost newf" type="button" id="newFormBtn"></button>
+        </aside>
+      </div>
+    </div>
+    <script>
+      const I18N = {
+        zh: {
+          title: "SansanCodeAgent",
+          proj: "当前项目",
+          start: "开始任务",
+          taskPh: "给 hello.ts 加 trim，并写一段说明",
+          hint: "窗口为本任务服务：勾选角色，或由「开始任务」按任务推断。不固定打开资料员 + 方向员。所有窗口只看见当前项目文件。",
+          reportsH: "最近必达汇报",
+          none: "（暂无）",
+          drawerH: "常驻表单",
+          drawerSub: "每张表单是可增删改排序的行列表，不是一整段描述。用户和代理都能追加行。不每回合塞进提示。",
+          f1k: "表单 1 · 必读（文件或笔记）",
+          f2k: "表单 2 · 常驻规则（规则或动作）",
+          extraK: "额外表单",
+          compact: "每次压缩上下文后自动触发",
+          newForm: "+ 新建表单",
+          addRow: "+ 添加一行",
+          kinds: { file: "文件", note: "笔记", rule: "规则", action: "动作" },
+          up: "上",
+          down: "下",
+          del: "删",
+          promptRow: "新行内容",
+          files: "本项目文件",
+          picker: (s, l) => `窗口 <b>${s}</b>（${l}）请求打开角色勾选。请在下方勾选角色。`,
+          rolesH: "角色勾选",
+          reportH: "回合结束后必达汇报",
+          assigner: "审核回派发窗口",
+          noAssigner: "无派发窗口",
+          assignedBy: "派发自",
+          canBeRole: "本窗口可以就是该角色",
+          promptExtraTitle: "额外表单标题",
+          promptExtraBody: "额外表单正文",
+          promptRoleId: "自定义角色 id（英文或拼音）",
+          promptRoleLabel: "显示名",
+          started: "已开始任务。角色按勾选或推断应用；表单1+表单2已注入（额外表单未每回合塞入）。",
+        },
+        en: {
+          title: "SansanCodeAgent",
+          proj: "Project",
+          start: "Start task",
+          taskPh: "Add trim to hello.ts and write a note",
+          hint: "Windows serve this task: check roles, or Start task infers them. Never a fixed Archivist+Director spawn. Windows only see the current project files.",
+          reportsH: "Last mechanical reports",
+          none: "(none yet)",
+          drawerH: "Standing forms",
+          drawerSub: "Each form is an add/remove/reorder row list, not a blob. User and AI can append rows. Not stuffed every turn.",
+          f1k: "Form 1 · required (file or note)",
+          f2k: "Form 2 · standing (rule or action)",
+          extraK: "Extra form",
+          compact: "Auto-trigger after every context compact",
+          newForm: "+ New form",
+          addRow: "+ Add row",
+          kinds: { file: "file", note: "note", rule: "rule", action: "action" },
+          up: "up",
+          down: "dn",
+          del: "×",
+          promptRow: "New row text",
+          files: "This project's files",
+          picker: (s, l) => `Role picker requested for <b>${s}</b> (${l}). Check roles below.`,
+          rolesH: "Role checkboxes",
+          reportH: "Hard report-to after turn",
+          assigner: "Reply to the window that assigned this task",
+          noAssigner: "no assigner",
+          assignedBy: "assigned by",
+          canBeRole: "this window can be the role",
+          promptExtraTitle: "Extra form title",
+          promptExtraBody: "Extra form body",
+          promptRoleId: "Custom role id (slug)",
+          promptRoleLabel: "Label",
+          started: "Task started. Roles from checkboxes or inference; Form1+Form2 injected (extras not stuffed every turn).",
+        },
+      };
+      const LANG_KEY = "sansan.lang";
+      function lang() {
+        const v = localStorage.getItem(LANG_KEY);
+        return v === "en" ? "en" : "zh";
+      }
+      function setLang(next) {
+        localStorage.setItem(LANG_KEY, next === "en" ? "en" : "zh");
+        document.documentElement.lang = lang() === "zh" ? "zh-Hans" : "en";
+        chrome();
+        render();
+      }
+      const t = () => I18N[lang()];
+      const $ = (id) => document.getElementById(id);
+      async function api(path, opts) {
+        const r = await fetch(path, Object.assign({ headers: { "content-type": "application/json" } }, opts));
+        return r.json();
+      }
+      let state = { roster: { windows: [], roles: [], reports: [] }, project: { projects: [], files: [] }, forms: { form1: {}, form2: {}, extras: [] } };
+      let formsDirty = false;
+
+      function roleLabel(r) {
+        if (lang() === "zh") return r.labelZh || r.label || r.id;
+        return r.label || r.labelZh || r.id;
+      }
+
+      function chrome() {
+        const i = t();
+        document.title = i.title;
+        $("projLabel").textContent = i.proj;
+        $("startBtn").textContent = i.start;
+        $("taskText").placeholder = i.taskPh;
+        $("hint").textContent = i.hint;
+        $("reportsH").textContent = i.reportsH;
+        $("drawerH").textContent = i.drawerH;
+        $("drawerSub").textContent = i.drawerSub;
+        $("f1k").textContent = i.f1k;
+        $("f2k").textContent = i.f2k;
+        $("compactLbl").textContent = i.compact;
+        $("newFormBtn").textContent = i.newForm;
+        $("addF1").textContent = i.addRow;
+        $("addF2").textContent = i.addRow;
+        $("langZh").className = lang() === "zh" ? "on" : "";
+        $("langEn").className = lang() === "en" ? "on" : "";
+      }
+
+      function kindOptions(kinds, selected) {
+        return kinds
+          .map((k) => `<option value="${k}" ${k === selected ? "selected" : ""}>${t().kinds[k] || k}</option>`)
+          .join("");
+      }
+
+      function rowHtml(formKey, rows, kinds) {
+        const i = t();
+        return (rows || [])
+          .map(
+            (r, idx) => `<div class="row" data-form="${formKey}" data-id="${r.id}">
+              <div class="head">
+                <span class="n">${idx + 1}</span>
+                <select data-act="row-kind" data-form="${formKey}" data-id="${r.id}">${kindOptions(kinds, r.kind)}</select>
+                <span class="ops">
+                  <button type="button" data-act="row-move" data-dir="up" data-form="${formKey}" data-id="${r.id}">${i.up}</button>
+                  <button type="button" data-act="row-move" data-dir="down" data-form="${formKey}" data-id="${r.id}">${i.down}</button>
+                  <button type="button" data-act="row-del" data-form="${formKey}" data-id="${r.id}">${i.del}</button>
+                </span>
+              </div>
+              <input type="text" data-act="row-text" data-form="${formKey}" data-id="${r.id}" value="${String(r.text || "").replace(/"/g, "&quot;")}">
+            </div>`,
+          )
+          .join("");
+      }
+
+      function renderProject() {
+        const p = state.project || {};
+        const sel = $("projectSel");
+        const cur = p.currentId;
+        sel.innerHTML = (p.projects || [])
+          .map((x) => {
+            const tag = x.id === cur ? (lang() === "zh" ? "（本项目文件）" : " (this project)") : "";
+            return `<option value="${x.id}" ${x.id === cur ? "selected" : ""}>${x.name || x.id}${tag}</option>`;
+          })
+          .join("");
+        const files = p.files || [];
+        $("projFiles").textContent = files.length ? `${t().files}: ${files.join(" · ")}` : "";
+      }
+
+      function renderForms() {
+        if (formsDirty) return;
+        const f = state.forms || {};
+        $("f1title").textContent = f.form1?.title || "";
+        $("f1rows").innerHTML = rowHtml("form1", f.form1?.rows, ["file", "note"]);
+        $("f2title").textContent = f.form2?.title || "";
+        $("f2rows").innerHTML = rowHtml("form2", f.form2?.rows, ["rule", "action"]);
+        $("compactAfter").checked = Boolean(f.compactAfter);
+        $("extras").innerHTML = (f.extras || [])
+          .map(
+            (e) => `<div class="form" data-extra="${e.id}">
+              <div class="k">${t().extraK}</div>
+              <h4>${e.title || e.id}</h4>
+              <div class="rows">${rowHtml(e.id, e.rows, ["file", "note", "rule", "action"])}</div>
+              <button class="ghost addrow" type="button" data-add="${e.id}">${t().addRow}</button>
+            </div>`,
+          )
+          .join("");
+      }
+
+      function renderWindows() {
+        const i = t();
+        const roster = state.roster || { windows: [], roles: [], reports: [] };
+        const banners = (roster.windows || []).filter((w) => w.pickerOpen);
+        $("banners").innerHTML = banners.map((w) => `<div class="banner">${i.picker(w.serial, w.label)}</div>`).join("");
+        $("windows").innerHTML = (roster.windows || [])
+          .map((w) => {
+            const roles = (roster.roles || [])
+              .map((r) => {
+                const on = (w.roles || []).includes(r.id);
+                return `<label class="chk"><input type="checkbox" data-act="role" data-serial="${w.serial}" data-role="${r.id}" ${on ? "checked" : ""}>${roleLabel(r)}</label>`;
+              })
+              .join("");
+            const others = (roster.windows || [])
+              .filter((o) => o.serial !== w.serial)
+              .map((o) => {
+                const on = (w.reportTo || []).some((t) => t.kind === "window" && t.serial === o.serial);
+                return `<label class="chk"><input type="checkbox" data-act="rt" data-serial="${w.serial}" data-kind="window" data-target="${o.serial}" ${on ? "checked" : ""}>${o.serial} ${o.label || ""}</label>`;
+              })
+              .join("");
+            const assignerOn = (w.reportTo || []).some((x) => x.kind === "assigner");
+            const who = w.assignedBy ? `${i.assignedBy} ${w.assignedBy}` : i.noAssigner;
+            return `<article class="card ${w.pickerOpen ? "picker" : ""}">
+              <div class="serial">${w.serial}</div>
+              <div class="meta">${w.label || ""} · ${i.canBeRole} · ${who}</div>
+              <h3>${i.rolesH}</h3>
+              ${roles}
+              <h3>${i.reportH}</h3>
+              ${others}
+              <label class="chk"><input type="checkbox" data-act="rt" data-serial="${w.serial}" data-kind="assigner" ${assignerOn ? "checked" : ""}>${i.assigner}</label>
+            </article>`;
+          })
+          .join("");
+        $("reports").textContent = roster.reports?.length
+          ? roster.reports
+              .map((r) => `${new Date(r.at).toISOString()} ${r.fromSerial} → ${(r.deliveries || []).map((d) => d.serial).join(",")}\n${r.message}`)
+              .join("\n\n")
+          : i.none;
+      }
+
+      function render() {
+        renderProject();
+        renderWindows();
+        renderForms();
+      }
+
+      async function refresh() {
+        state = await api("/sansan/state");
+        chrome();
+        render();
+      }
+
+      async function collectRoles(serial) {
+        return [...document.querySelectorAll(`input[data-act=role][data-serial="${serial}"]:checked`)].map((el) => el.dataset.role);
+      }
+      async function collectRt(serial) {
+        return [...document.querySelectorAll(`input[data-act=rt][data-serial="${serial}"]:checked`)].map((el) => {
+          if (el.dataset.kind === "assigner") return { kind: "assigner" };
+          return { kind: "window", serial: el.dataset.target };
+        });
+      }
+
+      let formTimer = null;
+      function scheduleRowPatch(el) {
+        formsDirty = true;
+        clearTimeout(formTimer);
+        formTimer = setTimeout(async () => {
+          await api("/sansan/forms/row", {
+            method: "POST",
+            body: JSON.stringify({ form: el.dataset.form, id: el.dataset.id, text: el.value, kind: undefined }),
+          });
+          formsDirty = false;
+          refresh();
+        }, 450);
+      }
+
+      document.body.addEventListener("change", async (e) => {
+        const el = e.target;
+        if (el.dataset.act === "role") {
+          await api("/sansan/roles", { method: "POST", body: JSON.stringify({ serial: el.dataset.serial, roles: await collectRoles(el.dataset.serial) }) });
+          refresh();
+        }
+        if (el.dataset.act === "rt") {
+          await api("/sansan/report-to", { method: "POST", body: JSON.stringify({ serial: el.dataset.serial, reportTo: await collectRt(el.dataset.serial) }) });
+          refresh();
+        }
+        if (el.id === "projectSel") {
+          await api("/sansan/project", { method: "POST", body: JSON.stringify({ id: el.value }) });
+          refresh();
+        }
+        if (el.id === "compactAfter") {
+          await api("/sansan/forms", { method: "POST", body: JSON.stringify({ compactAfter: el.checked }) });
+          refresh();
+        }
+        if (el.dataset.act === "row-kind") {
+          await api("/sansan/forms/row", { method: "POST", body: JSON.stringify({ form: el.dataset.form, id: el.dataset.id, kind: el.value }) });
+          refresh();
+        }
+      });
+      document.body.addEventListener("input", (e) => {
+        if (e.target.dataset.act === "row-text") scheduleRowPatch(e.target);
+      });
+      document.body.addEventListener("click", async (e) => {
+        const add = e.target.closest("[data-add]");
+        if (add && add.dataset.add) {
+          const text = prompt(t().promptRow, "");
+          if (!text) return;
+          const kind = add.dataset.add === "form1" ? "note" : add.dataset.add === "form2" ? "rule" : "note";
+          await api("/sansan/forms/row", { method: "POST", body: JSON.stringify({ form: add.dataset.add, text, kind }) });
+          refresh();
+          return;
+        }
+        const btn = e.target.closest("[data-act]");
+        if (!btn) return;
+        if (btn.dataset.act === "row-del") {
+          await api("/sansan/forms/row/delete", { method: "POST", body: JSON.stringify({ form: btn.dataset.form, id: btn.dataset.id }) });
+          refresh();
+        }
+        if (btn.dataset.act === "row-move") {
+          await api("/sansan/forms/row/move", { method: "POST", body: JSON.stringify({ form: btn.dataset.form, id: btn.dataset.id, dir: btn.dataset.dir }) });
+          refresh();
+        }
+      });
+      $("taskForm").onsubmit = async (e) => {
+        e.preventDefault();
+        $("startBtn").disabled = true;
+        try {
+          await api("/sansan/start-task", { method: "POST", body: JSON.stringify({ text: $("taskText").value }) });
+          await refresh();
+        } finally {
+          $("startBtn").disabled = false;
+        }
+      };
+      $("newFormBtn").onclick = async () => {
+        const title = prompt(t().promptExtraTitle, lang() === "zh" ? "审查口径" : "Review notes");
+        if (!title) return;
+        const text = prompt(t().promptRow, "") || "";
+        await api("/sansan/forms/extra", { method: "POST", body: JSON.stringify({ title, rows: text ? [{ kind: "note", text }] : [] }) });
+        refresh();
+      };
+      $("langZh").onclick = () => setLang("zh");
+      $("langEn").onclick = () => setLang("en");
+      chrome();
+      refresh();
+      setInterval(refresh, 1600);
+    </script>
+  </body>
+</html>

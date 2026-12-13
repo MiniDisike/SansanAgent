@@ -1,0 +1,1 @@
+import{et as e}from"./disk-budget.worker-paths-CZv1uNo0.mjs";import{Tt as t,h as n}from"./disk-budget.worker-atomic-io-CyqDMKpc.mjs";import r from"node:path";function resolvePathViaExistingAncestorSync(t){return e(()=>n(t))}function resolveRealpathOrAbsolute(e){return t(e)??r.resolve(e)}export{resolveRealpathOrAbsolute as n,resolvePathViaExistingAncestorSync as t};

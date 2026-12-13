@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./shared-worker-host-sql-connection-D35-ufx5.mjs";import{h as n,y as r}from"./shared-worker-host-kysely-sync-DVS7JgV5.mjs";n(),e();function engineUnboundedRowLimit(e){return t(e)?r`all`:r.lit(-1)}export{engineUnboundedRowLimit as t};

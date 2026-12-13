@@ -1,0 +1,2 @@
+//!src/infra/restart-pending.ts
+const pendingGatewayRestart={timer:null,deferralPolls:/* @__PURE__ */ new Set,signalAdmission:null};function hasPendingGatewayRestart(){return pendingGatewayRestart.timer!==null||pendingGatewayRestart.deferralPolls.size>0||pendingGatewayRestart.signalAdmission!==null}export{pendingGatewayRestart as n,hasPendingGatewayRestart as t};

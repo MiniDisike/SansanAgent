@@ -1,0 +1,3 @@
+import{fileURLToPath}from"node:url";import{defineBundledChannelSetupEntry}from"../../plugin-sdk/channel-entry-contract.js";
+//!extensions/telegram/setup-entry.ts
+var setup_entry_default=defineBundledChannelSetupEntry({importMetaUrl:import.meta.url,plugin:{specifier:fileURLToPath(new URL(`.setup/setup-plugin-api-Dw4VUBdU.mjs`,import.meta.url).href),exportName:`telegramSetupPlugin`},secrets:{specifier:fileURLToPath(new URL(`.setup/secret-contract-api-Cb1i7xEs.mjs`,import.meta.url).href),exportName:`channelSecrets`}});export{setup_entry_default as default};

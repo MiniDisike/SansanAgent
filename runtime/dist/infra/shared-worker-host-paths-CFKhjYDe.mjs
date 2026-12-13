@@ -1,0 +1,1 @@
+const e=10485760,t=65536;export{t as n,e as t};

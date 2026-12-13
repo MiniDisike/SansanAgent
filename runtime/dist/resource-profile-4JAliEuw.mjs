@@ -1,0 +1,1 @@
+import"./gateway-resource-profile-dZx-Xgv3.mjs";export{};

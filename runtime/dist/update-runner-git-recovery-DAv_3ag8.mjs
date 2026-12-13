@@ -1,0 +1,3 @@
+import{i as UPDATE_RUNNER_TIMEOUT_MS}from"./update-run-timeouts-MQiDlYE0.mjs";import{n as runCommandWithTimeout}from"./exec-runner-CsfP_bzR.mjs";import"./exec-BwjiaTbj.mjs";import{s as verifyGitUpdateRecovery}from"./update-git-runtime-DB49twn4.mjs";
+//!src/infra/update-runner-git-recovery.ts
+async function readCurrentGitUpdateRecovery(e,t=UPDATE_RUNNER_TIMEOUT_MS){const n=await runCommandWithTimeout([`git`,`-C`,e,`rev-parse`,`HEAD`],{cwd:e,timeoutMs:t}).catch(()=>null);return verifyGitUpdateRecovery({root:e,sha:n?.code===0?n.stdout.trim():null})}export{readCurrentGitUpdateRecovery as t};

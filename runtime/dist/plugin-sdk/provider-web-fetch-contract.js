@@ -1,0 +1,1 @@
+import{t as enableProviderPluginInConfig}from"../provider-enable-config-7cCrcYdB.mjs";export{enableProviderPluginInConfig as enablePluginInConfig};

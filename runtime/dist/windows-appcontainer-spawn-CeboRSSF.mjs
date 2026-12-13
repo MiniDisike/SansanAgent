@@ -1,0 +1,1 @@
+import{n as assertAppContainerSpawnSupported,t as AppContainerSpawnUnsupportedError}from"./windows-appcontainer-spawn-Db919lOF.mjs";export{AppContainerSpawnUnsupportedError,assertAppContainerSpawnSupported};

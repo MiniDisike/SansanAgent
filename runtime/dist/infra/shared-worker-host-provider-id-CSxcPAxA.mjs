@@ -1,0 +1,1 @@
+import{i as e,n as t}from"./shared-worker-host-string-coerce-BUINxeMN.mjs";t();function normalizeProviderId(t){return e(t)}export{normalizeProviderId as t};

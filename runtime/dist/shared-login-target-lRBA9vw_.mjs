@@ -1,0 +1,3 @@
+import{n as LEGACY_IMPLICIT_AGENT_ID}from"./session-key-DzmNIMKW.mjs";import{i as listAgentIds}from"./agent-roster-LSDgFzy5.mjs";import"./agent-scope-config-CaZHdirn.mjs";import{t as resolveSharedMainAuthAgentDir}from"./shared-main-dir-Dn57sQdU.mjs";
+//!src/agents/auth-profiles/shared-login-target.ts
+function resolveSharedMainAuthLoginTarget(e,t){if(typeof t!==`string`||t.trim().toLowerCase()!==`main`||e.agents?.defaults?.authInheritance?.agentId?.trim()!==`main`||listAgentIds(e).includes(`main`))return;return{agentId:LEGACY_IMPLICIT_AGENT_ID,agentDir:resolveSharedMainAuthAgentDir()}}export{resolveSharedMainAuthLoginTarget as t};

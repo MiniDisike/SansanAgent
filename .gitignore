@@ -1,0 +1,12 @@
+# 首次运行 setup 时自动下载的依赖（体积 273 MB，可重生）
+node_modules/
+
+# 本机运行时状态：含网关 token、credentials.sqlite、数据库与日志，切勿提交
+# 注意必须锚定到根目录：runtime/dist/state/ 是产品代码，不能误伤
+/state/
+
+# 日志与临时文件
+*.log
+*.tmp
+Thumbs.db
+.DS_Store

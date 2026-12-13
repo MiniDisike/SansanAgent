@@ -1,0 +1,3 @@
+import{n as readTtsPrefs}from"../tts-config-Bmi2LU_D.mjs";import{r as writePrivateTextFileAtomicSync}from"../private-file-store-CSXlPe7l.mjs";import{n as serveWorkerTasks}from"../worker-task-server-Ci5DnMM2.mjs";import{d as normalizeTtsPersonaId}from"../tts-settings-D6dcigWE.mjs";
+//!src/tts/tts-settings-write.worker.ts
+serveWorkerTasks(({prefsPath:e,stateDir:t,patch:n})=>{const r=readTtsPrefs(e,{forUpdate:true});const i={...r.tts,...n};if(n.auto!==void 0)delete i.enabled;if(Object.hasOwn(n,`persona`))i.persona=normalizeTtsPersonaId(n.persona)??null;r.tts=i;writePrivateTextFileAtomicSync(e,JSON.stringify(r,null,2),t)});export{};

@@ -1,0 +1,3 @@
+import{a as hasGatewayClientCap,t as GATEWAY_CLIENT_CAPS}from"./client-info-CO3ka9tN.mjs";
+//!src/gateway/question-client-presentation.ts
+function questionForClient(e,t){if(!e.message||hasGatewayClientCap(t,GATEWAY_CLIENT_CAPS.QUESTION_FORM_MESSAGE))return e;const{message:n,questions:r,...i}=e;const a=[];for(const e of r)a.push(e.question===n?e:{...e,question:`${n}\n\n${e.question}`});return{...i,questions:a}}export{questionForClient as t};

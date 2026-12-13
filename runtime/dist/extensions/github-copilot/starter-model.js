@@ -1,0 +1,1 @@
+import{t as resolveCopilotStarterModel}from"../../starter-model--PHtP9ql.mjs";export{resolveCopilotStarterModel};

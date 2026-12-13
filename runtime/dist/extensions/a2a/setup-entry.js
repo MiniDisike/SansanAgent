@@ -1,0 +1,3 @@
+import{fileURLToPath}from"node:url";import{defineBundledChannelSetupEntry}from"../../plugin-sdk/channel-entry-contract.js";
+//!extensions/a2a/setup-entry.ts
+var setup_entry_default=defineBundledChannelSetupEntry({importMetaUrl:import.meta.url,plugin:{specifier:fileURLToPath(new URL(`.setup/setup-plugin-api-BSheGxmP.mjs`,import.meta.url).href),exportName:`a2aChannelSetupPlugin`},runtime:{specifier:fileURLToPath(new URL(`.setup/api-CkCx4uOq.mjs`,import.meta.url).href),exportName:`setA2aChannelRuntime`}});export{setup_entry_default as default};

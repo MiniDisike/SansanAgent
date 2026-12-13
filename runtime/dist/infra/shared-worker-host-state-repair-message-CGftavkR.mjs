@@ -1,0 +1,1 @@
+import{tn as e}from"./shared-worker-host-sqlite-worker-database-admission-relay-CH4cPt07.mjs";import"./shared-worker-host-sqlite-schema-contract-CEFHEFXb.mjs";e();function formatDoctorStateRepairFailure(e,t){return`Doctor cannot repair this state: ${e}. ${t}`}export{formatDoctorStateRepairFailure as t};

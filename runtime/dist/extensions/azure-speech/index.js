@@ -1,0 +1,3 @@
+import{t as definePluginEntry}from"../../plugin-entry-C3uDJ5bN.mjs";import{t as buildAzureSpeechProvider}from"../../speech-provider-DRRhv_2A.mjs";
+//!extensions/azure-speech/index.ts
+var azure_speech_default=definePluginEntry({id:`azure-speech`,name:`Azure Speech`,description:`Bundled Azure Speech provider`,register(e){e.registerSpeechProvider(buildAzureSpeechProvider())}});export{azure_speech_default as default};

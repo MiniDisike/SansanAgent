@@ -1,0 +1,1 @@
+import{n as formatRuntimeCapabilities,r as observeRuntimeProfileCapability,t as collectRuntimeCapabilities}from"./runtime-capabilities-DWp_qmv5.mjs";export{collectRuntimeCapabilities,formatRuntimeCapabilities};

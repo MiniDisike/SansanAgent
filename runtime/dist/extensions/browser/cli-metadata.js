@@ -1,0 +1,1 @@
+import{n as registerBrowserCliMetadata,t as cli_metadata_default}from"../../cli-metadata-CYAboGgJ.mjs";export{cli_metadata_default as default,registerBrowserCliMetadata};

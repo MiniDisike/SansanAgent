@@ -1,0 +1,1 @@
+import{t as githubCopilotMemoryEmbeddingProviderAdapter}from"../../embeddings-DtjuBuoS.mjs";export{githubCopilotMemoryEmbeddingProviderAdapter};

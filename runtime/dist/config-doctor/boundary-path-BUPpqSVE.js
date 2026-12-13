@@ -1,0 +1,3 @@
+import{t as runInDetachedAsyncContext}from"./detached-async-context-M3ss60KO.js";import"@openclaw/fs-safe/path";import path from"node:path";import{resolvePathViaExistingAncestorSync}from"@openclaw/fs-safe/advanced";
+//!src/infra/boundary-path.ts
+function resolvePathViaExistingAncestorSync$1(e){return runInDetachedAsyncContext(()=>resolvePathViaExistingAncestorSync(e))}export{resolvePathViaExistingAncestorSync$1 as t};

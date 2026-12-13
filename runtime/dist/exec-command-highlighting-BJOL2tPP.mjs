@@ -1,0 +1,3 @@
+import{n as normalizeAgentId}from"./agent-id-Cby_zQq2.mjs";import"./session-key-DzmNIMKW.mjs";import{i as resolveAgentConfig}from"./agent-scope-config-CaZHdirn.mjs";
+//!src/config/exec-command-highlighting.ts
+function resolveExecCommandHighlighting(e){const t=e.config??{};const n=t.tools?.exec?.commandHighlighting;const r=e.agentId?normalizeAgentId(e.agentId):null;return(r?resolveAgentConfig(t,r)?.tools?.exec?.commandHighlighting:void 0)??n??false}export{resolveExecCommandHighlighting as t};

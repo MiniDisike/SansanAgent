@@ -1,0 +1,1 @@
+import{t as buildMinimaxSpeechProvider}from"../../speech-provider-factory-M9OAP4S2.mjs";export{buildMinimaxSpeechProvider};

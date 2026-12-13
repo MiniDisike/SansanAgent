@@ -1,0 +1,1 @@
+import{t as e}from"./plugin-preparation-subsystem-CMw3WXM7.mjs";const t=e(`worker/delivery`);function reportSlowWorkerDelivery(e){t.warn(`slow SQLite worker delivery`,e)}export{reportSlowWorkerDelivery};

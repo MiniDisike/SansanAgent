@@ -1,0 +1,1 @@
+export{t as applyWorkspacePatch,n as createWorkspacePatch,r as readWorkspacePatch,i as recoverWorkerWorkspaceReconciliation}from"./shared-worker-host-placement-workspace-journal-BDSyuzsA.mjs";

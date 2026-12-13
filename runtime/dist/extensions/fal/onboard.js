@@ -1,0 +1,1 @@
+import{t as applyFalConfig}from"../../onboard-DVtB8Kny.mjs";export{applyFalConfig};

@@ -1,0 +1,6 @@
+product: SansanCodeAgent
+kind: agent app (unzip and run)
+runtimeSnapshot: 2026.12.8
+originBranch: cursor/sansan-roles-routing-393f
+originCommit: 8b16dbc
+note: 打开的是 SansanCodeAgent。Gateway 运行时内嵌在本目录 runtime/，不是单独的龙虾安装，也不是插件包。

@@ -1,0 +1,1 @@
+import{a as modelEntryWithRuntimePolicy,i as migrateExplicitDefaultModelAllowPolicy,n as collectLegacyDefaultModelAllowRefs,r as maybeOfferModelAllowlistWildcards,t as checkModelAllowlistWildcardsPending}from"./legacy-runtime-model-policy-BUUWf2ti.mjs";export{checkModelAllowlistWildcardsPending,maybeOfferModelAllowlistWildcards};

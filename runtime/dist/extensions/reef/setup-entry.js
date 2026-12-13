@@ -1,0 +1,3 @@
+import{fileURLToPath}from"node:url";import{defineBundledChannelSetupEntry}from"../../plugin-sdk/channel-entry-contract.js";
+//!extensions/reef/setup-entry.ts
+var setup_entry_default=defineBundledChannelSetupEntry({importMetaUrl:import.meta.url,plugin:{specifier:fileURLToPath(new URL(`.setup/channel-plugin-api-hRhBLlzU.mjs`,import.meta.url).href),exportName:`reefPlugin`},runtime:{specifier:fileURLToPath(new URL(`.setup/runtime-api-C4UNdpi4.mjs`,import.meta.url).href),exportName:`setReefRuntime`}});export{setup_entry_default as default};

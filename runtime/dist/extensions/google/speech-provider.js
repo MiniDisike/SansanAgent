@@ -1,0 +1,1 @@
+import{t as buildGoogleSpeechProvider}from"../../speech-provider-soD5nzEF.mjs";export{buildGoogleSpeechProvider};

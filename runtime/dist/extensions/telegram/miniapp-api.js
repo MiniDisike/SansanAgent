@@ -1,0 +1,1 @@
+import{t as registerTelegramMiniApp}from"../../miniapp-api-CKTVUy_g.mjs";export{registerTelegramMiniApp};

@@ -1,0 +1,3 @@
+import{S as resolveIsConfigReadOnly}from"./paths-BUy2mGZ8.mjs";import{t as ADMIN_SCOPE}from"./operator-scopes-DZIM325V.mjs";import{n as resolveStickyModelSelectionPolicy}from"./sticky-model-selection-C91gX4ro.mjs";
+//!src/gateway/server-methods/session-model-selection-policy.ts
+function resolveGatewayModelSelectionPolicy(e){return resolveStickyModelSelectionPolicy({canPersistConfig:e.callerScopes.includes(`operator.admin`)&&!resolveIsConfigReadOnly(process.env),cfg:e.cfg})}export{resolveGatewayModelSelectionPolicy as t};

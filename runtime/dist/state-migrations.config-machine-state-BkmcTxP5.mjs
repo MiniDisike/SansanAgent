@@ -1,0 +1,1 @@
+import{n as migrateLegacyConfigMachineState,t as hasLegacyConfigMachineState}from"./state-migrations.config-machine-state-DGt55c2F.mjs";export{hasLegacyConfigMachineState,migrateLegacyConfigMachineState};

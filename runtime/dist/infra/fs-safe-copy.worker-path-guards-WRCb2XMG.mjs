@@ -1,0 +1,1 @@
+export{a as isPathInside}from"./fs-safe-copy.worker-path-lgpbMLWP.mjs";import"./fs-safe-copy.worker-path-guards-ChZl9oc9.mjs";

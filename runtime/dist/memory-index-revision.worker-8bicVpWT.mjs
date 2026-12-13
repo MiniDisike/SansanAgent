@@ -1,0 +1,3 @@
+import{i as executeSqliteQuerySync,s as getNodeSqliteKysely}from"./kysely-sync-CAgo2Yv-.mjs";import"./sqlite-worker-runtime-CPY_kY8k.mjs";
+//!extensions/memory-core/src/memory-index-revision.worker.ts
+function advanceMemoryIndexRevision(e){executeSqliteQuerySync(e,getNodeSqliteKysely(e).updateTable(`memory_index_state`).set(e=>({revision:e(`revision`,`+`,1)})).where(`id`,`=`,1))}export{advanceMemoryIndexRevision as t};

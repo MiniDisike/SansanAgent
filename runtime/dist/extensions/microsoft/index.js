@@ -1,0 +1,3 @@
+import{t as definePluginEntry}from"../../plugin-entry-C3uDJ5bN.mjs";import{t as buildMicrosoftSpeechProvider}from"../../speech-provider-DZ_VQLYY.mjs";
+//!extensions/microsoft/index.ts
+var microsoft_default=definePluginEntry({id:`microsoft`,name:`Microsoft Speech`,description:`Bundled Microsoft speech provider`,register(e){e.registerSpeechProvider(buildMicrosoftSpeechProvider())}});export{microsoft_default as default};

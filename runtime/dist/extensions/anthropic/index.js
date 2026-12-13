@@ -1,0 +1,3 @@
+import{t as definePluginEntry}from"../../plugin-entry-C3uDJ5bN.mjs";import{n as registerAnthropicPlugin}from"../../register.runtime-D4MkGv5U.mjs";
+//!extensions/anthropic/index.ts
+var anthropic_default=definePluginEntry({id:`anthropic`,name:`Anthropic`,description:`Anthropic models, Claude CLI, and native Claude session catalog`,register:registerAnthropicPlugin});export{anthropic_default as default};

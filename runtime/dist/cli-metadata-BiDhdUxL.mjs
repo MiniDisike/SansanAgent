@@ -1,0 +1,3 @@
+import{t as definePluginEntry}from"./plugin-entry-C3uDJ5bN.mjs";import"./core-CzXlA8EZ.mjs";
+//!extensions/reef/cli-metadata.ts
+function registerReefCliMetadata(e){e.registerCli(async({program:e})=>{const{registerReefCli:t}=await import(`./cli-zXf55y6R.mjs`);t({program:e})},{descriptors:[{name:`reef`,description:`Register on a Reef relay and manage guarded claw-to-claw friendships`,hasSubcommands:true}]})}var cli_metadata_default=definePluginEntry({id:`reef`,name:`Reef`,description:`Guarded end-to-end encrypted claw channel`,register:registerReefCliMetadata});export{registerReefCliMetadata as n,cli_metadata_default as t};

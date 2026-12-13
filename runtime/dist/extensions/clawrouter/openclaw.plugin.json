@@ -1,0 +1,173 @@
+{
+  "id": "clawrouter",
+  "capabilityCatalogEntry": "./capability-catalog.js",
+  "categories": [
+    "models"
+  ],
+  "activation": {
+    "onStartup": false,
+    "onConfigPaths": [
+      "models.providers.clawrouter"
+    ]
+  },
+  "enabledByDefault": true,
+  "managesOwnAvailability": true,
+  "providers": [
+    "clawrouter"
+  ],
+  "mediaUnderstandingProviderMetadata": {
+    "clawrouter": {
+      "capabilities": [
+        "audio"
+      ],
+      "defaultModels": {
+        "audio": "gpt-4o-transcribe"
+      }
+    }
+  },
+  "contracts": {
+    "embeddingProviders": [
+      "clawrouter"
+    ],
+    "webSearchProviders": [
+      "clawrouter"
+    ],
+    "mediaUnderstandingProviders": [
+      "clawrouter"
+    ],
+    "imageGenerationProviders": [
+      "clawrouter"
+    ],
+    "speechProviders": [
+      "clawrouter"
+    ],
+    "usageProviders": [
+      "clawrouter"
+    ],
+    "decisionProviders": [
+      "clawrouter"
+    ]
+  },
+  "imageGenerationProviderMetadata": {
+    "clawrouter": {
+      "authSignals": [
+        {
+          "provider": "clawrouter"
+        }
+      ]
+    }
+  },
+  "setup": {
+    "providers": [
+      {
+        "id": "clawrouter",
+        "envVars": [
+          "CLAWROUTER_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "clawrouter",
+      "method": "api-key",
+      "choiceId": "clawrouter-api-key",
+      "choiceLabel": "ClawRouter proxy key",
+      "choiceHint": "Approved models through one managed key",
+      "groupId": "clawrouter",
+      "groupLabel": "ClawRouter",
+      "groupHint": "Managed model access and quotas",
+      "optionKey": "clawrouterApiKey",
+      "cliFlag": "--clawrouter-api-key",
+      "cliOption": "--clawrouter-api-key <key>",
+      "cliDescription": "ClawRouter proxy key"
+    }
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "uiCapabilities": [
+    "page",
+    "navigation"
+  ],
+  "controlUi": {
+    "entry": "dist/control-ui/f8a4a7b632cbd4480a3e6eda687f7b51d700f079bd6ff2b8a97c40d36c7f2e70/index.js",
+    "styles": [
+      "dist/control-ui/f8a4a7b632cbd4480a3e6eda687f7b51d700f079bd6ff2b8a97c40d36c7f2e70/index.css"
+    ]
+  },
+  "modelCatalog": {
+    "configuredEndpointDiscovery": [
+      "clawrouter"
+    ],
+    "discovery": {
+      "clawrouter": "runtime"
+    },
+    "runtimeAugment": true,
+    "providers": {
+      "clawrouter": {
+        "baseUrl": "https://clawrouter.openclaw.ai/v1",
+        "api": "openai-responses",
+        "defaultUtilityModels": {
+          "anthropic": "anthropic/claude-haiku-5-5",
+          "openai": "openai/gpt-6-luna"
+        },
+        "models": [
+          {
+            "id": "openai/gpt-6-luna",
+            "name": "GPT-6 Luna via ClawRouter",
+            "compat": {
+              "codeMode": "capable"
+            },
+            "inference": {
+              "chat": false,
+              "decision": {
+                "protocol": "openai-decisions",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "reasoning": {
+                  "modes": [
+                    "auto"
+                  ]
+                },
+                "questions": {
+                  "boolean": {
+                    "probabilities": "boolean",
+                    "abstention": false
+                  },
+                  "choice": {
+                    "probabilities": "categorical",
+                    "abstention": false,
+                    "minOptions": 2,
+                    "maxOptions": 255
+                  },
+                  "score": {
+                    "probabilities": "categorical",
+                    "abstention": false
+                  }
+                },
+                "confidence": "provider-specific",
+                "limits": {
+                  "maxQuestions": 400,
+                  "image": {
+                    "maxBytes": 4194304,
+                    "mimeTypes": [
+                      "image/png",
+                      "image/jpeg",
+                      "image/webp"
+                    ],
+                    "remoteUrls": false
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

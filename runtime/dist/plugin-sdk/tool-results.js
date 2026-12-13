@@ -1,0 +1,1 @@
+import{n as jsonResult,o as textResult}from"../tool-results-DRpg2Hcf.mjs";                                     export{jsonResult,textResult};

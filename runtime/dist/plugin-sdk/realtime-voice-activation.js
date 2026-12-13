@@ -1,0 +1,1 @@
+import{r as normalizeRealtimeVoiceActivationNamePrefix,t as isSupportedRealtimeVoiceActivationName}from"../activation-name-BRNVVKzr.mjs";export{isSupportedRealtimeVoiceActivationName,normalizeRealtimeVoiceActivationNamePrefix};

@@ -1,0 +1,1 @@
+import{t as registerBrowserRoutes}from"./routes-D_qLXIIK.mjs";export{registerBrowserRoutes};

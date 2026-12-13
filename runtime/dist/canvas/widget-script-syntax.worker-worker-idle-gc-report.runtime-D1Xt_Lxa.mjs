@@ -1,0 +1,1 @@
+import{t as e}from"./widget-script-syntax.worker-subsystem-Sp8FLdUT.mjs";const t=e(`worker/idle-gc`);function reportSlowIdleWorkerGc(e){t.warn(`slow idle worker garbage collection`,e)}export{reportSlowIdleWorkerGc};

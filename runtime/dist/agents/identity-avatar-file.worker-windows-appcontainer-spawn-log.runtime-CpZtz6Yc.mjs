@@ -1,0 +1,1 @@
+import{t as e}from"./identity-avatar-file.worker-subsystem-BUVK5ciH.mjs";function logAppContainerTokenProbeFailure(t){e(`process`).debug(`AppContainer token probe failed; allowing spawn`,{error:String(t)})}export{logAppContainerTokenProbeFailure};

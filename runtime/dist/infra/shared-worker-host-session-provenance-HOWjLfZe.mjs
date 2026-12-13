@@ -1,0 +1,1 @@
+import{K as e,W as t}from"./shared-worker-host-sqlite-worker-request-class-BCiuSK5e.mjs";e();function classifySessionMessageOrigin(e,n){return e.role===`assistant`?t(e.__openclaw)?.turnTainted===!0?`untrusted`:n===`owner`?`agent`:n:t(e.provenance)?.kind===`internal_system`?`system`:t(e.__openclaw)?.senderIsOwner===!0?`owner`:`untrusted`}export{classifySessionMessageOrigin as t};

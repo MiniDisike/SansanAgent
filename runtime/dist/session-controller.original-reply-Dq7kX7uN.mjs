@@ -1,0 +1,2 @@
+//!src/sessions/session-controller.original-reply.ts
+const steered=/* @__PURE__ */ new WeakSet;function noteSteeredReplyInput(e){steered.add(e)}function markOriginalSourceReplyDelivered(e){if(steered.has(e))return false;e.markSourceReplyDelivered();return true}export{noteSteeredReplyInput as n,markOriginalSourceReplyDelivered as t};

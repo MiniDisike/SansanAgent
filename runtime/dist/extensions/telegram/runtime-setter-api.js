@@ -1,0 +1,1 @@
+import{r as setTelegramRuntime}from"../../runtime-CGsFWIED.mjs";export{setTelegramRuntime};

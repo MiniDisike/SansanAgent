@@ -1,0 +1,3 @@
+import{i as listAgentIds}from"./agent-roster-LSDgFzy5.mjs";import{p as resolveAgentWorkspaceDir}from"./agent-scope-config-CaZHdirn.mjs";import"./agent-scope-CDX6QMaO.mjs";
+//!src/flows/doctor-workspace-suggestion-scopes.ts
+function resolveDoctorWorkspaceSuggestionScopes(e){const t=listAgentIds(e);const n=t.length>1;return t.map(t=>({agentId:t,workspaceDir:resolveAgentWorkspaceDir(e,t),labelAgent:n}))}export{resolveDoctorWorkspaceSuggestionScopes as t};

@@ -1,0 +1,1 @@
+import{S as e,T as t,f as n,t as r,y as i}from"./shared-worker-host-zod-Dq0-tW_N.mjs";r();const a=i({version:n(1),id:t()});e([a,a.extend({version:n(2)})]);export{a as t};

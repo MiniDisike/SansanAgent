@@ -1,0 +1,1 @@
+import{n as e}from"./shared-worker-host-session-accessor.sqlite-export-read-CHwlyLpg.mjs";import{n as t}from"./shared-worker-host-session-reset-recall-aT-eTrtT.mjs";function readSessionResetRecallCutoffInProcess(n){let r=e(n,{projection:`reset-boundary`});return r?t(r.events):{state:`invalid`}}export{readSessionResetRecallCutoffInProcess};

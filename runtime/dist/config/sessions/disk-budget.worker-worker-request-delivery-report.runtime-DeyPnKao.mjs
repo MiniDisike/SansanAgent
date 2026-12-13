@@ -1,0 +1,1 @@
+import{t as e}from"./disk-budget.worker-subsystem-B3gdb6MT.mjs";const t=e(`worker/delivery`);function reportSlowWorkerDelivery(e){t.warn(`slow SQLite worker delivery`,e)}export{reportSlowWorkerDelivery};

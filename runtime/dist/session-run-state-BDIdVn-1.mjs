@@ -1,0 +1,2 @@
+//!src/shared/session-run-state.ts
+function isSessionRunStateActive(e){if(e.status&&e.status!==`queued`&&e.status!==`running`)return false;if(typeof e.hasActiveRun===`boolean`)return e.hasActiveRun;return e.status===`queued`||e.status===`running`}export{isSessionRunStateActive as t};

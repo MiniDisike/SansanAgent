@@ -1,0 +1,2 @@
+//!src/gateway/worker-environments/store-errors.ts
+function unreadableWorkerEnvironmentMessage(e){return`Worker environment ${e.environmentId} can't be read. ${e.reason} Ask your Gateway administrator to repair its saved data before retrying.`}var WorkerEnvironmentInventoryClosedError=class extends Error{constructor(){super(`Worker environment inventory has closed`);this.name=`WorkerEnvironmentInventoryClosedError`}};export{unreadableWorkerEnvironmentMessage as n,WorkerEnvironmentInventoryClosedError as t};

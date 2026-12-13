@@ -1,0 +1,6 @@
+//!src/plugin-sdk/control-ui-session-link.ts
+function createSessionHeaderLink(e){return(t,n)=>{const r=document.createElement(`a`);r.className=`plugin-session-header-link`;r.target=`_blank`;r.rel=`noopener noreferrer`;r.dataset.linkReaderExternal=``;let i=false;const dispose=()=>{i=true;r.removeAttribute(`href`);r.remove()};const update=n=>{if(i)return;const a=n.presented&&!n.signal.aborted&&n.props.session?e(n.props.session):void 0;const o=a?URL.parse(a.url):null;if(!a||!o||o.protocol!==`https:`&&o.protocol!==`http:`){r.removeAttribute(`href`);r.remove();return}r.href=o.href;r.textContent=`${a.label} ↗`;if(r.parentNode!==t)t.append(r)};n.signal.addEventListener(`abort`,dispose,{once:true});update(n);return{update,dispose(){n.signal.removeEventListener(`abort`,dispose);dispose()}}}}
+//!src/plugin-sdk/control-ui-translation.ts
+function lookup(e,t){let n=e;for(const e of t.split(`.`))n=n&&typeof n===`object`?n[e]:void 0;return n}function translateControlUiMessage(e,t,n,r){const i=lookup(e(t),n)??lookup(e(`en`),n);return typeof i===`string`?i.replace(/\{(\w+)\}/g,(e,t)=>r?.[t]??`{${t}}`):n}
+//!src/plugin-sdk/control-ui.ts
+function defineControlUiPlugin(e){return e}export{createSessionHeaderLink,defineControlUiPlugin,translateControlUiMessage};

@@ -1,0 +1,1 @@
+import{at as e}from"./shared-worker-host-sqlite-worker-request-class-BCiuSK5e.mjs";import{n as t,t as n}from"./shared-worker-host-subsystem-C4p0-CfK.mjs";function logAppContainerTokenProbeFailure(e){n(`process`).debug(`AppContainer token probe failed; allowing spawn`,{error:String(e)})}e((()=>{t()}))();export{logAppContainerTokenProbeFailure};

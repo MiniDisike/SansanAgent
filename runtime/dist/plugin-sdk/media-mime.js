@@ -1,0 +1,1 @@
+import{o as mediaKindFromMime}from"../constants-cCp4CBUF.mjs";import{a as getFileExtension,f as mimeTypeFromFilePath,i as extensionForMime,p as normalizeMimeType,r as detectMime}from"../mime-B7C7rSzU.mjs";import"../media-mime-Bb7mGc1y.mjs";export{detectMime,extensionForMime,getFileExtension,mediaKindFromMime,mimeTypeFromFilePath,normalizeMimeType};

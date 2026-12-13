@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sansan</title>
+    <style>
+      html[data-theme="light"] {
+        color-scheme: light;
+        --bg: #efece6;
+        --side: #f6f4ef;
+        --chat: #f4f2ec;
+        --paper: #fffdfb;
+        --panel: #ffffff;
+        --line: #e4dfd6;
+        --ink: #1d1a16;
+        --muted: #6f6a62;
+        --faint: #9a948b;
+        --user: #ece8e1;
+        --sel: #e5f3ea;
+        --kw: #6d28d9;
+        --st: #9d174d;
+        --cm: #8a847a;
+        --ty: #1d4e89;
+        --shadow: 0 8px 24px rgba(60, 48, 30, 0.06);
+      }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #161614;
+        --side: #1c1b18;
+        --chat: #181715;
+        --paper: #12110f;
+        --panel: #22211d;
+        --line: #2e2c27;
+        --ink: #f3efe8;
+        --muted: #b1aaa0;
+        --faint: #8a847a;
+        --user: #2a2824;
+        --sel: #1e3328;
+        --kw: #c4b5fd;
+        --st: #fda4af;
+        --cm: #8a847a;
+        --ty: #93c5fd;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        font: 13px/1.45 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        overflow: auto;
+      }
+      button, input { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      .app {
+        height: 100%;
+        min-width: 1080px;
+        display: grid;
+        grid-template-columns: 228px minmax(360px, 1fr) minmax(420px, 46%) 44px 58px;
+      }
+      .app.nodoc { grid-template-columns: 228px minmax(0, 1fr) 44px 58px; }
+      .app.nodoc .doc { display: none; }
+
+      .side {
+        background: var(--side);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .side-h {
+        display: flex; align-items: center; gap: 6px;
+        padding: 14px 12px 6px; font-weight: 600; font-size: 14px;
+      }
+      .side-h button, .iconbtn {
+        border: 0; background: transparent; color: var(--muted); border-radius: 8px; padding: 2px 6px;
+      }
+      .iconbtn:hover, .side-h button:hover { background: var(--user); }
+      .wins { flex: 1; overflow: auto; padding: 2px 8px 8px; }
+      .srow {
+        display: grid;
+        grid-template-columns: 16px minmax(0, 1fr) 18px;
+        align-items: center;
+        column-gap: 8px;
+        height: 32px;
+        padding: 0 8px 0 10px;
+        border-radius: 8px;
+        user-select: none;
+      }
+      .srow.child { padding-left: 30px; }
+      .srow.member { height: 28px; font-size: 12px; }
+      .srow.member .name { font-size: 12px; }
+      .srow[data-kind] { cursor: grab; }
+      .srow.dragging { opacity: 0.45; pointer-events: none; }
+      .srow.drop-ok { outline: 2px solid var(--ink); outline-offset: -2px; }
+      .droppad { height: 22px; margin: 2px 8px 6px; border-radius: 8px; }
+      .wins.drop-blank .droppad { background: var(--sel); }
+      .folderline {
+        display: flex; align-items: center; gap: 6px;
+        min-height: 18px; margin: -2px 8px 2px 32px;
+        color: var(--faint); font-size: 11px;
+      }
+      .folderline button {
+        border: 0; background: transparent; color: var(--muted); padding: 0 4px; font-size: 11px;
+      }
+      .ghost {
+        position: fixed; z-index: 30; pointer-events: none;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+        padding: 4px 8px; box-shadow: var(--shadow); font-size: 12px;
+      }
+      .srow:hover { background: color-mix(in srgb, var(--user) 80%, transparent); }
+      .srow.on, .srow.on:hover { background: var(--sel); }
+      .srow .name {
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500;
+      }
+      .srow.child .name { font-weight: 400; }
+      .srow.on .name { font-weight: 600; }
+      .srow.dim .name { color: var(--faint); font-weight: 400; }
+      .srow.dim.on .name { color: var(--muted); }
+      .strip {
+        display: inline-block; width: 5px; height: 20px; border: 0; padding: 0;
+        border-radius: 1px; justify-self: center; flex: none; vertical-align: middle;
+      }
+      .slot { width: 15px; height: 15px; }
+      .name-edit {
+        width: 100%; min-width: 0; border: 0; background: transparent; outline: none;
+        font: inherit; font-weight: 600; padding: 0; color: inherit; user-select: text;
+      }
+      .act {
+        border: 0; background: transparent; color: var(--faint);
+        width: 18px; height: 18px; padding: 0; display: grid; place-items: center;
+      }
+      .chip.dim { color: var(--muted); }
+      .chip.dim b { font-weight: 500; }
+      .sprout {
+        margin-top: 4px; border: 0; background: transparent; color: var(--faint);
+        font-size: 12px; padding: 0;
+      }
+      .sprout:hover { color: var(--ink); }
+      .newwin {
+        margin: 8px 12px 14px; align-self: flex-start;
+        border: 0; background: var(--panel); border-radius: 999px;
+        padding: 7px 14px; box-shadow: var(--shadow); color: var(--muted);
+      }
+      .picker {
+        position: fixed; z-index: 5; display: grid; grid-template-columns: repeat(4, 12px);
+        gap: 6px; padding: 8px; background: var(--panel); border: 1px solid var(--line);
+        border-radius: 10px; box-shadow: var(--shadow);
+      }
+      .picker button { width: 8px; height: 22px; border-radius: 1px; border: 0; justify-self: center; }
+
+      .chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--chat); }
+      .tabs {
+        display: flex; align-items: center; gap: 6px; padding: 10px 12px 0;
+      }
+      .chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--panel); border-radius: 999px; padding: 6px 10px;
+        box-shadow: var(--shadow);
+      }
+      .chip .x {
+        border: 0; background: transparent; color: var(--faint);
+        width: 16px; height: 16px; padding: 0; box-shadow: none;
+      }
+      .plus {
+        border: 0; background: var(--panel); color: var(--muted); border-radius: 99px; width: 26px; height: 26px;
+        box-shadow: var(--shadow);
+      }
+      .thread { flex: 1; overflow: auto; padding: 18px 22px 8px; display: flex; flex-direction: column; gap: 14px; }
+      .bubble { max-width: 78%; }
+      .bubble.user { align-self: flex-end; display: flex; gap: 8px; align-items: flex-end; }
+      .bubble.agent { align-self: flex-start; display: flex; gap: 8px; }
+      .avatar {
+        width: 28px; height: 28px; border-radius: 99px; flex: none;
+        display: grid; place-items: center; background: var(--panel); color: var(--muted); font-size: 12px;
+      }
+      .text {
+        margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--panel); box-shadow: var(--shadow);
+      }
+      .bubble.user .text { background: var(--user); box-shadow: none; }
+      .card {
+        margin-top: 8px; display: flex; justify-content: space-between; gap: 12px;
+        border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--paper);
+      }
+      .card b { font-weight: 600; }
+      .card span { color: var(--faint); font-size: 12px; }
+      .composer {
+        margin: 8px 16px 14px; display: flex; gap: 8px; align-items: center;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 6px 6px 14px;
+      }
+      .clip { border: 0; background: transparent; color: var(--faint); padding: 0 2px; }
+      .dispatch {
+        border: 0; background: transparent; color: var(--muted); max-width: 112px; outline: none;
+      }
+      .composer input { flex: 1; border: 0; background: transparent; outline: none; }
+      .send {
+        width: 32px; height: 32px; border: 0; border-radius: 99px; background: var(--ink); color: var(--paper);
+      }
+
+      .doc { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--paper); border-left: 1px solid var(--line); }
+      .doc-h {
+        display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .doc-h .name { font-weight: 600; }
+      .roundsel {
+        border: 1px solid var(--line); background: var(--panel); border-radius: 8px;
+        padding: 3px 6px; max-width: 150px;
+      }
+      .confirm {
+        border: 1px solid var(--line); background: var(--panel); border-radius: 999px;
+        padding: 4px 12px; font-weight: 700;
+      }
+      .confirm:disabled { opacity: 0.4; cursor: not-allowed; }
+      .confirm.ready { background: var(--ink); color: var(--paper); }
+      .hint { padding: 8px 14px; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line); }
+      .hint.pre { white-space: pre-wrap; }
+      .hint strong { color: var(--ink); font-weight: 650; }
+      .hint.pre { white-space: pre-wrap; }
+      .hint.warn { color: #9f1239; }
+      html[data-theme="dark"] .hint.warn { color: #fda4af; }
+      .code { flex: 1; overflow: auto; padding: 8px 0 24px; min-height: 0; }
+      #noteBtn.on, #projectBtn.on { background: var(--user); color: var(--ink); }
+      .note-pop { border-bottom: 1px solid var(--line); }
+      .note-tabs { display: flex; align-items: center; gap: 4px; padding: 8px 12px 0; }
+      .ntab {
+        border: 0; background: transparent; color: var(--muted);
+        border-radius: 8px; padding: 4px 10px; font-weight: 650;
+      }
+      .ntab.on { background: var(--panel); color: var(--ink); }
+      .note-base .ntab.on { color: #1d4e89; }
+      .note-work .ntab.on { color: #8a5a12; }
+      .note-alert .ntab.on { color: #9f1239; }
+      .note-tabs .ai {
+        margin-left: auto; font-weight: 650; font-size: 12px;
+        border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 10px;
+      }
+      .note-pop.ai-off .ai { border-color: #e11d48; color: #9f1239; }
+      .note-sheet {
+        margin: 8px 12px 12px; border-radius: 10px; padding: 10px 12px; min-height: 72px;
+      }
+      .note-base .note-sheet { background: #e8f0fb; border-left: 4px solid #1d4e89; }
+      .note-work .note-sheet { background: #f8f0dc; border-left: 4px solid #b45309; }
+      .note-alert .note-sheet { background: #ffe4e0; border: 2px solid #e11d48; }
+      .note-body { white-space: pre-wrap; user-select: text; outline: none; }
+      .note-alert .note-body { font-size: 15px; font-weight: 700; min-height: 1.4em; }
+      .note-sheet .stamp { font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+      .note-rule { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+      .row.deny { background: color-mix(in srgb, #e11d48 8%, transparent); }
+      .note-body[contenteditable="true"]:empty:before {
+        content: attr(data-placeholder); color: var(--faint); font-weight: 650;
+      }
+      .fileitem {
+        display: block; width: calc(100% - 24px); margin: 2px 12px; text-align: left;
+        border: 0; background: transparent; border-radius: 8px; padding: 6px 8px;
+      }
+      .fileitem.on, .fileitem:hover { background: var(--sel); }
+      html[data-theme="dark"] .note-base .note-sheet { background: #17233a; border-left: 4px solid #7ea2d6; }
+      html[data-theme="dark"] .note-work .note-sheet { background: #2a2416; border-left: 4px solid #e6c27a; }
+      html[data-theme="dark"] .note-alert .note-sheet { background: #3b1718; border: 2px solid #fb7185; }
+      .banner { margin: 8px 12px; padding: 8px 10px; border-radius: 8px; background: var(--user); color: var(--muted); font-size: 12px; }
+      .seghead {
+        display: flex; align-items: center; gap: 8px;
+        margin: 10px 12px 2px 16px; font-size: 12px; color: var(--muted);
+      }
+      .seghead .segstat { margin-right: auto; }
+      .seghead button {
+        border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 10px;
+      }
+      .seghead button:disabled { opacity: 0.4; cursor: not-allowed; }
+      .mini { width: 5px; height: 14px; display: inline-block; border-radius: 1px; flex: none; }
+      .row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; min-height: 22px; align-items: center; }
+      .row.hot {
+        box-shadow: inset 3px 0 0 var(--hot, transparent);
+        background: color-mix(in srgb, var(--hot) 12%, transparent);
+      }
+      .gutter {
+        display: flex; justify-content: flex-end; padding-right: 10px;
+        font: 12px/22px "Cascadia Code", Consolas, monospace; color: var(--faint); user-select: none;
+      }
+      .num { min-width: 1.6em; text-align: right; font-weight: 650; }
+      .fn {
+        margin-right: 10px; border: 1px solid var(--line); background: var(--panel);
+        border-radius: 999px; padding: 0 8px; height: 20px; font-size: 11px; color: var(--ink);
+      }
+      .src { font: 13px/22px "Cascadia Code", Consolas, monospace; white-space: pre; padding-right: 16px; }
+      .kw { color: var(--kw); }
+      .st { color: var(--st); }
+      .cm { color: var(--cm); }
+      .ty { color: var(--ty); }
+      .prose { padding: 16px 18px; white-space: pre-wrap; color: var(--muted); }
+      .form { padding: 14px 16px; }
+      .form h3 { margin: 0 0 8px; font-size: 14px; }
+      .frow { display: grid; grid-template-columns: 52px 1fr; gap: 8px; margin: 6px 0; }
+      .frow span, .want, .gave {
+        border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--panel);
+      }
+      .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+      .seam {
+        background: var(--bg); border-left: 1px solid var(--line);
+        display: flex; flex-direction: column; gap: 6px; padding: 10px 0; align-items: stretch;
+      }
+      .vtab {
+        border: 0; margin-left: 6px; border-radius: 8px 0 0 8px;
+        background: color-mix(in srgb, var(--line) 65%, var(--bg));
+        color: var(--muted); writing-mode: vertical-rl; padding: 12px 6px; letter-spacing: 0.08em;
+      }
+      .vtab.on { background: var(--paper); color: var(--ink); font-weight: 650; }
+
+      .rail {
+        background: var(--side); border-left: 1px solid var(--line);
+        display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0;
+      }
+      .rail button {
+        width: 48px; border: 0; background: transparent; color: var(--muted);
+        border-radius: 10px; padding: 8px 0 6px; display: grid; justify-items: center; gap: 4px;
+      }
+      .rail button.on, .rail button:hover { background: var(--panel); color: var(--ink); }
+      .rail svg { width: 16px; height: 16px; }
+      .rail span { writing-mode: vertical-rl; letter-spacing: 0.12em; font-size: 11px; }
+      .pop {
+        position: fixed; right: 66px; bottom: 16px; z-index: 6; width: 180px;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: var(--shadow); padding: 10px;
+      }
+      .pop.named { right: auto; left: 12px; top: 46px; bottom: auto; }
+      .pop button, .pop input { width: 100%; margin-top: 6px; border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 6px 8px; }
+      .filelist { padding: 4px 16px 16px; color: var(--muted); }
+      .filelist ul { margin: 8px 0; padding-left: 18px; }
+      .findhit { background: color-mix(in srgb, #d97706 22%, transparent); }
+    </style>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <aside class="side">
+        <div class="side-h">
+          <button type="button" id="foldProj" aria-label="折叠项目">▾</button>
+          <span id="projName">hello</span>
+          <span style="flex:1"></span>
+          <button class="iconbtn" type="button" id="moreBtn" aria-label="当前窗口">···</button>
+        </div>
+        <div class="wins" id="wins"></div>
+        <button class="newwin" type="button" id="addWin" title="只新建一扇没有组的窗口">新建窗口</button>
+        <input id="dirPick" type="file" webkitdirectory multiple hidden />
+      </aside>
+
+      <section class="chat">
+        <div class="tabs">
+          <div class="chip" id="chip"></div>
+          <button class="plus" type="button" id="addTab" aria-label="加一扇窗口">+</button>
+        </div>
+        <div class="thread" id="thread"></div>
+        <form class="composer" id="composer">
+          <button class="clip" type="button" id="clip" aria-label="引用当前文件">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 12.5l6.2-6.2a3 3 0 014.2 4.2l-7.6 7.6a4.2 4.2 0 01-6-6L12 5"/></svg>
+          </button>
+          <select id="dispatchTo" class="dispatch" aria-label="派给同组的另一扇" hidden></select>
+          <input id="say" placeholder="发送消息，或 @ 引用文件" autocomplete="off" />
+          <button class="send" type="submit" aria-label="发送">↑</button>
+        </form>
+      </section>
+
+      <section class="doc" id="doc">
+        <div class="doc-h">
+          <span class="name" id="docName">src/hello.ts</span>
+          <select id="roundPick" class="roundsel" hidden aria-label="上一轮记录"></select>
+          <span style="flex:1"></span>
+          <button class="iconbtn" type="button" id="openBtn">打开</button>
+          <button class="iconbtn" type="button" id="projectBtn" hidden title="在原文和投影之间切换">投影</button>
+          <button class="iconbtn" type="button" id="noteBtn" hidden>注释</button>
+          <button class="iconbtn" type="button" id="addFnBtn">新功能</button>
+          <button class="confirm" type="button" id="confirmBtn" disabled>确认</button>
+          <button class="iconbtn" type="button" id="findBtn">查找</button>
+          <button class="iconbtn" type="button" id="closeDoc">收起</button>
+        </div>
+        <div class="note-pop" id="notePop" hidden>
+          <div class="note-tabs" id="noteTabs"></div>
+          <div class="note-sheet" id="noteBox"></div>
+        </div>
+        <div class="hint" id="hint"></div>
+        <div id="docBody"></div>
+      </section>
+
+      <div class="seam" id="seam"></div>
+      <nav class="rail" aria-label="最右侧按钮">
+        <button type="button" data-rail="doc" title="展开或收起文档"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v4h4"/></svg><span>文档</span></button>
+        <button type="button" data-rail="file" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg><span>文件</span></button>
+        <button type="button" data-rail="form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span>表单</span></button>
+        <button type="button" data-rail="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v14H4z"/><path d="M4 10h16M12 10v9"/></svg><span>对账</span></button>
+        <button type="button" data-rail="export" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M5 19h14"/></svg><span>导出</span></button>
+        <button type="button" data-rail="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span>查找</span></button>
+        <button type="button" data-rail="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>设置</span></button>
+      </nav>
+    </div>
+    <div class="picker" id="picker" hidden></div>
+    <div class="pop" id="findPop" hidden>
+      <div>在打开的文件里找</div>
+      <input id="findQ" placeholder="关键字" />
+    </div>
+    <div class="pop named" id="namePop" hidden>
+      <div>窗口名称</div>
+      <input id="nameQ" />
+      <button type="button" id="nameOk">保存</button>
+    </div>
+    <div class="pop" id="setPop" hidden>
+      <div>界面</div>
+      <button type="button" data-theme="light">浅色</button>
+      <button type="button" data-theme="dark">深色</button>
+      <div style="margin-top:8px;color:var(--muted);font-size:12px">每扇窗口左边是一条竖的色条。右键改颜色。点已选中的名字可以改名。组员比调度和单独窗口小一号。支线没有色条。</div>
+    </div>
+
+    <script>globalThis.SansanNotes = (() => {
+const BASE_MARK = "@sansan-base";
+const ALERT_MARK = "@sansan-alert";
+
+function emptyRecord() {
+  return {
+    policy: { base: "allow", work: "allow", alert: "allow" },
+    roundOpen: false,
+    human: { base: [], alert: [] },
+    own: [],
+  };
+}
+
+function normalizeRecord(raw) {
+  const base = emptyRecord();
+  const src = raw && typeof raw === "object" ? raw : {};
+  const policy = src.policy && typeof src.policy === "object" ? src.policy : {};
+  for (const kind of ["base", "work", "alert"]) {
+    base.policy[kind] = policy[kind] === "allow" ? "allow" : policy[kind] === "forbid" ? "forbid" : base.policy[kind];
+  }
+  base.roundOpen = src.roundOpen === true;
+  const human = src.human && typeof src.human === "object" ? src.human : {};
+  base.human.base = Array.isArray(human.base) ? human.base.map(String) : [];
+  base.human.alert = Array.isArray(human.alert) ? human.alert.map(String) : [];
+  base.own = Array.isArray(src.own)
+    ? src.own
+        .filter((item) => item && typeof item.text === "string" && typeof item.agent === "string")
+        .map((item) => ({ agent: item.agent, text: item.text }))
+    : [];
+  return base;
+}
+
+function closeRound(record) {
+  const next = normalizeRecord(record);
+  return {
+    policy: next.policy,
+    roundOpen: false,
+    human: next.human,
+    own: [],
+  };
+}
+
+function advance(state, ch) {
+  if (ch === "\n") {
+    state.line += 1;
+    state.col = 0;
+    return;
+  }
+  state.col += 1;
+}
+
+function spanOf(raw, startLine, endLine, startCol, endCol, form) {
+  let body;
+  if (form === "line") body = raw.slice(2).trim();
+  else if (form === "hash") body = raw.slice(1).trim();
+  else if (form === "html") body = raw.slice(4, raw.endsWith("-->") ? -3 : undefined).trim();
+  else body = raw.slice(2, raw.endsWith("*/") ? -2 : undefined).trim();
+  return { raw, body, startLine, endLine, startCol, endCol, form };
+}
+
+function languageOf(fileName) {
+  const name = fileName == null || fileName === "" ? ".ts" : String(fileName);
+  const base = name.replace(/\\/g, "/").split("/").pop().toLowerCase();
+  if (base.endsWith(".py") || base.endsWith(".pyw")) return "python";
+  if (base.endsWith(".html") || base.endsWith(".xml") || base.endsWith(".svg")) return "markup";
+  return "code";
+}
+
+function scanCode(src) {
+  const spans = [];
+  const state = { line: 1, col: 0 };
+  let i = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === '"' || ch === "'" || ch === "`") {
+      const quote = ch;
+      i += 1;
+      advance(state, ch);
+      while (i < src.length) {
+        const cur = src[i];
+        i += 1;
+        advance(state, cur);
+        if (cur === "\\") {
+          if (i < src.length) {
+            advance(state, src[i]);
+            i += 1;
+          }
+          continue;
+        }
+        if (cur === quote) break;
+      }
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "/") {
+      const startLine = state.line;
+      const startCol = state.col;
+      const from = i;
+      i += 2;
+      advance(state, "/");
+      advance(state, "/");
+      while (i < src.length && src[i] !== "\n") {
+        advance(state, src[i]);
+        i += 1;
+      }
+      spans.push(spanOf(src.slice(from, i), startLine, state.line, startCol, state.col, "line"));
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "*") {
+      const startLine = state.line;
+      const startCol = state.col;
+      const from = i;
+      i += 2;
+      advance(state, "/");
+      advance(state, "*");
+      while (i < src.length && !(src[i] === "*" && src[i + 1] === "/")) {
+        advance(state, src[i]);
+        i += 1;
+      }
+      if (i < src.length) {
+        advance(state, src[i]);
+        advance(state, src[i + 1]);
+        i += 2;
+      }
+      spans.push(spanOf(src.slice(from, i), startLine, state.line, startCol, state.col, "block"));
+      continue;
+    }
+    advance(state, ch);
+    i += 1;
+  }
+  return spans;
+}
+
+function pythonStringEnd(src, i) {
+  const two = src.slice(i, i + 2).toLowerCase();
+  const one = src.slice(i, i + 1).toLowerCase();
+  let prefix = 0;
+  if ((two === "fr" || two === "rf" || two === "br" || two === "rb") && (src[i + 2] === '"' || src[i + 2] === "'")) {
+    if (i > 0 && /[A-Za-z0-9_]/.test(src[i - 1])) return -1;
+    prefix = 2;
+  } else if ((one === "r" || one === "u" || one === "f" || one === "b") && (src[i + 1] === '"' || src[i + 1] === "'")) {
+    if (i > 0 && /[A-Za-z0-9_]/.test(src[i - 1])) return -1;
+    prefix = 1;
+  }
+  const quoteAt = i + prefix;
+  const quote = src[quoteAt];
+  if (quote !== '"' && quote !== "'") return -1;
+  const triple = src[quoteAt + 1] === quote && src[quoteAt + 2] === quote;
+  let j = triple ? quoteAt + 3 : quoteAt + 1;
+  while (j < src.length) {
+    if (src[j] === "\\") {
+      j += j + 1 < src.length ? 2 : 1;
+      continue;
+    }
+    if (!triple && src[j] === "\n") return j;
+    if (triple && src[j] === quote && src[j + 1] === quote && src[j + 2] === quote) return j + 3;
+    if (!triple && src[j] === quote) return j + 1;
+    j += 1;
+  }
+  return src.length;
+}
+
+function scanPython(src) {
+  const spans = [];
+  const state = { line: 1, col: 0 };
+  let i = 0;
+  while (i < src.length) {
+    const end = pythonStringEnd(src, i);
+    if (end > i) {
+      while (i < end) {
+        advance(state, src[i]);
+        i += 1;
+      }
+      continue;
+    }
+    if (src[i] === "#") {
+      const startLine = state.line;
+      const startCol = state.col;
+      const from = i;
+      while (i < src.length && src[i] !== "\n") {
+        advance(state, src[i]);
+        i += 1;
+      }
+      spans.push(spanOf(src.slice(from, i), startLine, state.line, startCol, state.col, "hash"));
+      continue;
+    }
+    advance(state, src[i]);
+    i += 1;
+  }
+  return spans;
+}
+
+function scanMarkup(src) {
+  const spans = [];
+  const state = { line: 1, col: 0 };
+  let i = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      i += 1;
+      advance(state, ch);
+      while (i < src.length) {
+        const cur = src[i];
+        i += 1;
+        advance(state, cur);
+        if (cur === quote) break;
+      }
+      continue;
+    }
+    if (ch === "<" && src.startsWith("<!--", i)) {
+      const startLine = state.line;
+      const startCol = state.col;
+      const from = i;
+      i += 4;
+      advance(state, "<");
+      advance(state, "!");
+      advance(state, "-");
+      advance(state, "-");
+      while (i < src.length && !src.startsWith("-->", i)) {
+        advance(state, src[i]);
+        i += 1;
+      }
+      if (i < src.length) {
+        advance(state, "-");
+        advance(state, "-");
+        advance(state, ">");
+        i += 3;
+      }
+      spans.push(spanOf(src.slice(from, i), startLine, state.line, startCol, state.col, "html"));
+      continue;
+    }
+    advance(state, ch);
+    i += 1;
+  }
+  return spans;
+}
+
+function scanComments(text, fileName) {
+  const src = String(text).replace(/\r\n/g, "\n");
+  const language = languageOf(fileName);
+  if (language === "python") return scanPython(src);
+  if (language === "markup") return scanMarkup(src);
+  return scanCode(src);
+}
+
+function classify(span, record) {
+  if (span.raw.includes(BASE_MARK) && record.human.base.some((sentence) => sentence && span.body.includes(sentence))) {
+    return "base";
+  }
+  if (span.raw.includes(ALERT_MARK) && record.human.alert.some((sentence) => sentence && span.body.includes(sentence))) {
+    return "alert";
+  }
+  return "work";
+}
+
+function policyOf(record, kind) {
+  return record.policy[kind] === "allow" ? "allow" : "forbid";
+}
+
+function stateWord(record, kind) {
+  return policyOf(record, kind) === "allow" ? "允许" : "禁止";
+}
+
+function visibleSpan(span, record, agent) {
+  const own = span.kind === "work" && record.roundOpen && record.own.some((item) => item.agent === agent && item.text === span.body);
+  const visible = policyOf(record, span.kind) === "allow" || own;
+  return { ...span, own, visible };
+}
+
+function preamble(record, spans) {
+  const ownLines = spans.filter((span) => span.own && span.visible).map((span) => span.startLine);
+  const ownText = ownLines.length ? ownLines.join("、") : "无";
+  const tail = (kind) => (stateWord(record, kind) === "禁止" ? "禁止时该种的全部行都不在下面的投影里。" : "允许时该种的全部行都在下面的投影里。");
+  return [
+    "SANSAN-NOTES",
+    "下面是人类文档的读投影。每一行以 L行号| 开头，行号是人类文档里的行号。禁止阅读的注释行没有放进这段文字。",
+    "三种注释各有一个开关。开关管这一份文件里该种的全部。",
+    `基础注释：人类命令。软件只把账本里登记过的 @sansan-base 认作基础注释。你写下的 // 或 /* */ 会归到施工注释，写上 @sansan-base 也不会变成人类命令。当前：${stateWord(record, "base")}。${tail("base")}`,
+    `施工注释：注释符号 // 和 /* */ 一律归入这一类，包括不遵守约定仍然写下的注释。当前：${stateWord(record, "work")}。${tail("work")}你本轮自己写下的施工注释，在本轮结束前仍会返回；本轮结束后服从这个开关。本轮仍返回的行：${ownText}。`,
+    `强提醒：账本里登记过的 @sansan-alert。当前：${stateWord(record, "alert")}。${tail("alert")}`,
+  ].join("\n");
+}
+
+function classifyText(text, record, fileName) {
+  const safe = normalizeRecord(record);
+  return scanComments(text, fileName).map((span) => ({ ...span, kind: classify(span, safe) }));
+}
+
+function projectText(text, record, agent, fileName) {
+  const safe = normalizeRecord(record);
+  const src = String(text).replace(/\r\n/g, "\n");
+  const spans = scanComments(src, fileName).map((span) => visibleSpan({ ...span, kind: classify(span, safe) }, safe, agent || ""));
+  const hidden = spans.filter((span) => !span.visible);
+  const lines = src.split("\n");
+  const out = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const lineNo = index + 1;
+    let line = lines[index];
+    const cuts = [];
+    for (const span of hidden) {
+      if (span.endLine < lineNo || span.startLine > lineNo) continue;
+      const from = span.startLine === lineNo ? span.startCol : 0;
+      const to = span.endLine === lineNo ? span.endCol : line.length;
+      cuts.push({ from, to });
+    }
+    cuts.sort((a, b) => b.from - a.from);
+    for (const cut of cuts) line = line.slice(0, cut.from) + line.slice(cut.to);
+    if (cuts.length && line.trim() === "") continue;
+    out.push(`L${lineNo}|${line}`);
+  }
+  return `${preamble(safe, spans)}\n${out.join("\n")}\n`;
+}
+
+function ledgerForAgent(record) {
+  const safe = normalizeRecord(record);
+  return [
+    "SANSAN-NOTES",
+    "这是注释账本。账本里的句子不会通过读工具返回。",
+    `基础注释：${stateWord(safe, "base")}。登记 ${safe.human.base.length} 条。人类命令，记号 @sansan-base。`,
+    `施工注释：${stateWord(safe, "work")}。本轮未结束：${safe.roundOpen ? "是" : "否"}。本轮自己写的条数：${safe.own.length}。普通 // 和 /* */ 都归这一类。`,
+    `强提醒：${stateWord(safe, "alert")}。登记 ${safe.human.alert.length} 条。记号 @sansan-alert。`,
+  ].join("\n");
+}
+
+function ownFromDiff(before, after, record, agent, fileName) {
+  const safe = normalizeRecord(record);
+  if (!safe.roundOpen) return [];
+  const prev = new Set(scanComments(before, fileName).map((span) => span.body));
+  const added = [];
+  for (const span of scanComments(after, fileName)) {
+    if (prev.has(span.body)) continue;
+    if (classify(span, safe) !== "work") continue;
+    if (safe.own.some((item) => item.agent === agent && item.text === span.body)) continue;
+    added.push({ agent, text: span.body });
+  }
+  return added;
+}
+
+function stripProjectionText(text) {
+  const src = String(text);
+  const normalized = src.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const lines = normalized.split("\n");
+  if (!lines.some((line) => /^L\d+\|/.test(line))) return src;
+  const kept = [];
+  for (const line of lines) {
+    if (line === "SANSAN-NOTES") continue;
+    if (line.startsWith("下面是人类文档的读投影")) continue;
+    if (line.startsWith("三种注释各有一个开关")) continue;
+    if (line.startsWith("基础注释：")) continue;
+    if (line.startsWith("施工注释：")) continue;
+    if (line.startsWith("强提醒：")) continue;
+    const marked = /^L\d+\|(.*)$/.exec(line);
+    kept.push(marked ? marked[1] : line);
+  }
+  return kept.join("\n");
+}
+
+function sentencesOf(body, mark) {
+  const lines = String(body).split("\n").map((line) => line.trim()).filter((line) => line !== "");
+  const found = [];
+  const marked = lines.some((line) => line === mark || line.startsWith(mark + " "));
+  if (!marked) return found;
+  for (const line of lines) {
+    if (line === mark) continue;
+    if (line.startsWith(mark + " ")) {
+      const sentence = line.slice(mark.length).trim();
+      if (sentence && !found.includes(sentence)) found.push(sentence);
+      continue;
+    }
+    if (!line.startsWith("@sansan-") && !found.includes(line)) found.push(line);
+  }
+  return found;
+}
+
+function seedLedgerFromSource(text, record, fileName) {
+  const next = normalizeRecord(record);
+  const spans = scanComments(text, fileName);
+  if (next.human.base.length === 0) {
+    const found = [];
+    for (const span of spans) {
+      if (!span.raw.includes(BASE_MARK)) continue;
+      for (const sentence of sentencesOf(span.body, BASE_MARK)) {
+        if (!found.includes(sentence)) found.push(sentence);
+      }
+    }
+    next.human.base = found;
+  }
+  if (next.human.alert.length === 0) {
+    const found = [];
+    for (const span of spans) {
+      if (!span.raw.includes(ALERT_MARK)) continue;
+      for (const sentence of sentencesOf(span.body, ALERT_MARK)) {
+        if (!found.includes(sentence)) found.push(sentence);
+      }
+    }
+    next.human.alert = found;
+  }
+  return next;
+}
+
+return { emptyRecord, normalizeRecord, closeRound, classifyText, projectText, ledgerForAgent, ownFromDiff, stripProjectionText, seedLedgerFromSource };
+})();
+
+"use strict";
+const PALETTE = ["#1f8a4c", "#d97706", "#0f766e", "#3b6fd6", "#9d174d", "#7c3aed", "#b45309", "#0369a1"];
+const SEAMS = {
+  form: [
+    { id: "must", label: "必读" },
+    { id: "rule", label: "规矩" },
+  ],
+  ledger: [
+    { id: "need", label: "需求" },
+    { id: "result", label: "结果" },
+  ],
+};
+const NAMES = {
+  must: "表单 · 必读",
+  rule: "表单 · 规矩",
+  need: "对账 · 需求",
+  result: "对账 · 结果",
+};
+
+function assignFn(file) {
+  const max = file.segments.reduce((m, s) => Math.max(m, s.fn || 0), 0);
+  const n = max + 1;
+  file.nextFn = n + 1;
+  return n;
+}
+
+function addSegment(file, seg) {
+  seg.fn = assignFn(file);
+  file.segments.push(seg);
+  return seg;
+}
+
+function blankNotes() {
+  return {
+    base: { text: "", ai: true, lit: false },
+    work: { text: "", ai: true, lit: false },
+    alert: { text: "", ai: true, lit: false },
+  };
+}
+
+function helloNotes() {
+  const n = blankNotes();
+  n.base.text = "这份文件把问候和告别分成两段。功能号是一段的身份证，由程序自动赋，不是行标。";
+  n.work.text = "这一轮只给点过「开始写」的那一段排内部行标。段外仍是动手前的文件行标。";
+  n.alert.text = "还有人在写的时候不能确认。确认之后才按顺序重排文件行标。";
+  return n;
+}
+
+function readmeNotes() {
+  const n = blankNotes();
+  n.base.text = "README 只说明 hello 这一组怎么打开，不写 greet 的实现。";
+  n.work.text = "施工时不要把 README 的句子写进 hello.ts。";
+  n.alert.text = "改 README 时看这一份自己的提醒，不要套用 hello.ts。";
+  return n;
+}
+
+function ensureFileNotes(g, key) {
+  if (!g.fileNotes) g.fileNotes = {};
+  if (!g.fileNotes[key]) {
+    const n = blankNotes();
+    n.base.text = key + " 的基础注释。给后面的 AI 看这份文件怎么组织。";
+    n.work.text = "";
+    n.alert.text = "";
+    g.fileNotes[key] = n;
+  }
+  return g.fileNotes[key];
+}
+
+function createHello() {
+  const file = { view: "", rounds: [], nextFn: 1, lines: [], segments: [] };
+  const greet = { id: "greet", fn: 0, title: "greet", status: "idle", writerId: "", writerName: "", writerColor: "", anchor: 0 };
+  const farewell = { id: "farewell", fn: 0, title: "farewell", status: "idle", writerId: "", writerName: "", writerColor: "", anchor: 0 };
+  addSegment(file, greet);
+  addSegment(file, farewell);
+  const raw = [
+    ["// @sansan-base 这份文件把问候和告别分成两段。功能号是一段的身份证，由程序自动赋，不是行标。", "", "base"],
+    ["// 这一轮只给点过「开始写」的那一段排内部行标。段外仍是动手前的文件行标。", "", "work"],
+    ["// @sansan-alert 还有人在写的时候不能确认。确认之后才按顺序重排文件行标。", "", "alert"],
+    ["/** Placeholder for later occupancy writes. Two specialists should be able to", "", "work"],
+    [" * occupy separate functions in this file without last-write-wins clobber. */", "", "work"],
+    ["", ""],
+    ["export function greet(name: string): string {", "greet"],
+    ['  const who = name.trim() || "朋友";', "greet"],
+    ['  if (!who) return "hello";', "greet"],
+    ["  return `hello, ${who}`;", "greet"],
+    ["}", "greet"],
+    ["", ""],
+    ["export function farewell(name: string): string {", "farewell"],
+    ["  const who = name.trim();", "farewell"],
+    ['  if (!who) return "goodbye";', "farewell"],
+    ["  return `goodbye, ${who}`;", "farewell"],
+    ["}", "farewell"],
+    ["", ""],
+  ];
+  file.lines = raw.map((pair, i) => ({ text: pair[0], seg: pair[1], kind: pair[2] || "", file: i + 1 }));
+  return file;
+}
+
+let groups = [
+  {
+    id: "g-hello",
+    open: true,
+    folderName: "hello",
+    note: "",
+    picked: [],
+    pickedCount: 0,
+    leader: { id: "coord", name: "总调度", color: "#1f8a4c" },
+    windows: [
+      { id: "greet", name: "greet", open: true, color: "#d97706" },
+      { id: "farewell", name: "farewell", open: true, color: "#0f766e" },
+      { id: "review", name: "审查", open: true, color: "#3b6fd6" },
+    ],
+    fileNotes: { "src/hello.ts": helloNotes(), "README.md": readmeNotes() },
+    openPath: "",
+    file: createHello(),
+  },
+];
+let solos = [];
+let branches = [];
+const threads = {
+  coord: [],
+  greet: [{ role: "agent", text: "我在 hello 这一组。功能 1 是 greet。" }],
+  farewell: [{ role: "agent", text: "我在 hello 这一组。功能 2 是 farewell。和 greet 同时写时，内部行标各从 1 数。" }],
+  review: [{ role: "agent", text: "我在 hello 这一组。别的组的对话和文件不会送到这边。" }],
+};
+let current = "coord";
+let docOpen = true;
+let seam = "file";
+let active = "hello";
+let findQ = "";
+let noteOpen = false;
+let noteTab = "base";
+let projOpen = true;
+let pickerFor = null;
+let soloNote = "";
+let pickFor = "";
+let pickIntent = "";
+let made = 0;
+let press = null;
+let dragId = null;
+let blockClick = false;
+let ghost = null;
+
+const $ = (id) => document.getElementById(id);
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function safeColor(c) {
+  return /^#[0-9a-fA-F]{6}$/.test(c || "") ? c : "#1f8a4c";
+}
+
+function hi(text) {
+  const trimmed = text.trimStart();
+  if (trimmed.startsWith("/*") || trimmed.startsWith("*") || trimmed.startsWith("//")) {
+    return `<span class="cm">${esc(text)}</span>`;
+  }
+  let html = "";
+  let i = 0;
+  while (i < text.length) {
+    const rest = text.slice(i);
+    if (rest.startsWith("/*")) {
+      const end = rest.indexOf("*/");
+      const n = end < 0 ? rest.length : end + 2;
+      html += `<span class="cm">${esc(rest.slice(0, n))}</span>`;
+      i += n;
+      continue;
+    }
+    const str = rest.match(/^(`(?:\\.|[^`])*`|"(?:\\.|[^"])*"|'(?:\\.|[^'])*')/);
+    if (str) {
+      html += `<span class="st">${esc(str[0])}</span>`;
+      i += str[0].length;
+      continue;
+    }
+    const word = rest.match(/^[A-Za-z_]\w*/);
+    if (word) {
+      const w = word[0];
+      const kw = ["export", "function", "const", "return", "if"].includes(w);
+      const ty = w === "string";
+      html += kw ? `<span class="kw">${w}</span>` : ty ? `<span class="ty">${w}</span>` : esc(w);
+      i += w.length;
+      continue;
+    }
+    html += esc(text[i]);
+    i += 1;
+  }
+  return html;
+}
+
+function locate(id) {
+  for (const g of groups) {
+    if (g.leader.id === id) return { kind: "leader", group: g };
+    const w = g.windows.find((x) => x.id === id);
+    if (w) return { kind: "window", group: g, window: w };
+  }
+  const s = solos.find((x) => x.id === id);
+  if (s) return { kind: "solo", window: s, group: null };
+  const b = branches.find((x) => x.id === id);
+  if (!b) return null;
+  const parent = locate(b.fromId);
+  return { kind: "branch", branch: b, group: parent ? parent.group : null };
+}
+
+function groupOfCurrent() {
+  const loc = locate(current);
+  return loc ? loc.group : null;
+}
+
+function setNote(text) {
+  const g = groupOfCurrent();
+  if (g) g.note = text;
+  else soloNote = text;
+}
+
+function currentNote() {
+  const g = groupOfCurrent();
+  return g ? g.note || "" : soloNote;
+}
+
+function windowIdOf(id) {
+  const loc = locate(id);
+  if (!loc) return "";
+  if (loc.kind === "window" || loc.kind === "solo") return loc.window.id;
+  if (loc.kind === "branch") return windowIdOf(loc.branch.fromId);
+  return "";
+}
+
+function nodeName(id) {
+  const loc = locate(id);
+  if (!loc) return "";
+  if (loc.kind === "leader") return loc.group.leader.name;
+  if (loc.kind === "window" || loc.kind === "solo") return loc.window.name;
+  return loc.branch.name;
+}
+
+function writerVisual(id) {
+  const loc = locate(id);
+  if (!loc) return { id: id, name: "写作者", color: "#1f8a4c" };
+  if (loc.kind === "leader") return { id: loc.group.leader.id, name: loc.group.leader.name, color: loc.group.leader.color };
+  if (loc.kind === "window" || loc.kind === "solo") return { id: loc.window.id, name: loc.window.name, color: loc.window.color };
+  return writerVisual(loc.branch.fromId);
+}
+
+function sameWriter(seg) {
+  if (!seg.writerId) return false;
+  if (current === seg.writerId) return true;
+  if (!locate(seg.writerId)) return true;
+  return windowIdOf(current) === seg.writerId;
+}
+
+function syncRoster(g) {
+  const names = g.windows.map((w) => w.name);
+  const text = names.length ? "当前组员：" + names.join("、") + "。" : "当前没有组员。";
+  if (!threads[g.leader.id]) threads[g.leader.id] = [];
+  const list = threads[g.leader.id];
+  const hit = list.find((m) => m.roster);
+  if (hit) hit.text = text;
+  else list.unshift({ role: "agent", roster: true, text: text });
+}
+
+function afterRename(id) {
+  const loc = locate(id);
+  if (loc && loc.group) syncRoster(loc.group);
+}
+
+function dropSoloIntro(id) {
+  const list = threads[id];
+  if (!list) return;
+  const i = list.findIndex((m) => m.text && m.text.indexOf("这是单独窗口") === 0);
+  if (i >= 0) list.splice(i, 1);
+}
+
+function matesOf(id) {
+  const loc = locate(id);
+  if (!loc || !loc.group) return [];
+  const g = loc.group;
+  const all = [{ id: g.leader.id, name: g.leader.name }].concat(g.windows.map((w) => ({ id: w.id, name: w.name })));
+  return all.filter((x) => x.id !== id);
+}
+
+function seatCount() {
+  let n = solos.length;
+  for (const g of groups) n += 1 + g.windows.length;
+  return n;
+}
+
+function gate(file) {
+  const writing = file.segments.filter((s) => s.status === "writing");
+  const done = file.segments.filter((s) => s.status === "done");
+  if (writing.length) {
+    const who = writing.map((s) => s.writerName + " · 功能 " + s.fn).join("、");
+    return { ok: false, text: "确认不可按。还没写完：" + who + "。" };
+  }
+  if (!done.length) {
+    return { ok: false, text: "打开时是顺序文件行标。点某一段的「开始写」，这一段才从 1 显示内部行标。写完并标成完成之后才能确认。" };
+  }
+  return { ok: true, text: "已开始的段都标成完成了。按下确认，文件行标按顺序更新，内部行标收回，功能号不变。" };
+}
+
+function applyConfirm(file) {
+  const lines = file.lines.map((line) => {
+    const seg = line.seg ? file.segments.find((s) => s.id === line.seg) : null;
+    const live = seg && (seg.status === "writing" || seg.status === "done");
+    let internal = null;
+    if (live) internal = file.lines.filter((l) => l.seg === seg.id).indexOf(line) + 1;
+    const first = seg && file.lines.find((l) => l.seg === seg.id) === line;
+    return {
+      text: line.text,
+      file: line.file,
+      internal: internal,
+      color: live ? seg.writerColor : "",
+      fn: first ? seg.fn : 0,
+      seg: line.seg || "",
+      kind: line.kind || "",
+    };
+  });
+  file.rounds.push({ lines: lines });
+  file.lines.forEach((line, i) => {
+    line.file = i + 1;
+  });
+  file.segments.forEach((s) => {
+    s.status = "idle";
+    s.writerId = "";
+    s.writerName = "";
+    s.writerColor = "";
+    s.anchor = 0;
+  });
+  file.view = "";
+}
+
+function helloGroup() {
+  return groups.find((g) => g.id === "g-hello") || null;
+}
+
+function notesApi() {
+  const api = globalThis.SansanNotes;
+  return api && typeof api === "object" ? api : null;
+}
+
+function extName(fileName) {
+  const parts = String(fileName || "").toLowerCase().split(".");
+  if (parts.length < 2) return "";
+  return parts[parts.length - 1];
+}
+
+function markerLine(fileName, kind, sentence) {
+  const ext = extName(fileName);
+  const mark = kind === "alert" ? "@sansan-alert" : "@sansan-base";
+  if (ext === "py") return "# " + mark + " " + sentence;
+  if (ext === "html" || ext === "htm") return "<!-- " + mark + " " + sentence + " -->";
+  if (ext === "ts" || ext === "js" || ext === "rs" || ext === "jsx" || ext === "tsx" || ext === "mjs" || ext === "cjs") {
+    return "// " + mark + " " + sentence;
+  }
+  return "";
+}
+
+function splitSource(text) {
+  const norm = String(text).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  if (norm === "") return { lines: [], ended: false };
+  const ended = norm.endsWith("\n");
+  const body = ended ? norm.slice(0, -1) : norm;
+  return { lines: body.split("\n"), ended: ended };
+}
+
+function joinSource(lines, ended) {
+  if (!lines.length) return ended ? "\n" : "";
+  return lines.join("\n") + (ended ? "\n" : "");
+}
+
+function countList(list) {
+  const map = new Map();
+  for (let i = 0; i < list.length; i += 1) map.set(list[i], (map.get(list[i]) || 0) + 1);
+  return map;
+}
+
+function extraItems(source, other) {
+  const a = countList(source);
+  const b = countList(other);
+  const out = [];
+  a.forEach((count, sentence) => {
+    const extra = count - (b.get(sentence) || 0);
+    for (let i = 0; i < extra; i += 1) out.push(sentence);
+  });
+  return out;
+}
+
+function syncRealNote(real, kind, raw) {
+  if (kind !== "base" && kind !== "alert") return;
+  if (!real.record || typeof real.record !== "object") return;
+  if (!real.record.human || typeof real.record.human !== "object") real.record.human = { base: [], alert: [] };
+  const sentences = String(raw || "").replace(/\u00a0/g, " ").replace(/\r\n/g, "\n").split("\n").map((line) => line.trim()).filter((line) => line !== "");
+  const prev = Array.isArray(real.record.human[kind]) ? real.record.human[kind].map((item) => String(item)) : [];
+  real.record.human[kind] = sentences.slice();
+  const removed = extraItems(prev, sentences);
+  const added = extraItems(sentences, prev);
+  if (!removed.length && !added.length) return;
+  const parsed = splitSource(real.text);
+  const lines = parsed.lines;
+  for (let i = 0; i < removed.length; i += 1) {
+    const wrapped = markerLine(real.name, kind, removed[i]);
+    if (!wrapped) continue;
+    const index = lines.findIndex((line) => line.trim() === wrapped);
+    if (index >= 0) lines.splice(index, 1);
+  }
+  for (let i = 0; i < added.length; i += 1) {
+    const wrapped = markerLine(real.name, kind, added[i]);
+    if (!wrapped) continue;
+    if (!lines.some((line) => line.trim() === wrapped)) lines.push(wrapped);
+  }
+  real.text = joinSource(lines, parsed.ended || added.length > 0);
+}
+
+function plainRow(text, num, denied) {
+  const q = findQ.trim();
+  const hit = q && String(text).includes(q) ? " findhit" : "";
+  const denyCls = denied ? " deny" : "";
+  const denyTitle = denied ? ' title="人类可以看，AI禁读"' : "";
+  return `<div class="row${hit}${denyCls}"${denyTitle}><span class="gutter"><span class="num">${esc(String(num))}</span></span><span class="src">${hi(text)}</span></div>`;
+}
+
+function deniedLineSet(real) {
+  const set = new Set();
+  const api = notesApi();
+  if (!api || typeof api.classifyText !== "function" || !real) return set;
+  let spans = [];
+  try {
+    spans = api.classifyText(real.text, real.record, real.name);
+  } catch (err) {
+    return set;
+  }
+  if (!Array.isArray(spans)) return set;
+  const policy = real.record && real.record.policy;
+  const max = splitSource(real.text).lines.length;
+  for (let i = 0; i < spans.length; i += 1) {
+    const span = spans[i];
+    if (!span || !policy || policy[span.kind] !== "forbid") continue;
+    let a = Number(span.startLine != null ? span.startLine : span.line);
+    let b = Number(span.endLine != null ? span.endLine : a);
+    if (!Number.isFinite(a)) continue;
+    if (!Number.isFinite(b)) b = a;
+    if (b < a) {
+      const swap = a;
+      a = b;
+      b = swap;
+    }
+    if (a < 1) a = 1;
+    if (b > max) b = max;
+    for (let n = a; n <= b; n += 1) set.add(n);
+  }
+  return set;
+}
+
+function splitProjection(projected) {
+  const lines = String(projected || "").replace(/\r\n/g, "\n").split("\n");
+  let cut = lines.length;
+  const body = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (/^L\d+\|/.test(lines[i])) {
+      cut = i;
+      break;
+    }
+  }
+  for (let i = cut; i < lines.length; i += 1) {
+    const matched = lines[i].match(/^L(\d+)\|(.*)$/);
+    if (!matched) continue;
+    body.push({ line: Number(matched[1]), text: matched[2] });
+  }
+  return { head: lines.slice(0, cut).join("\n").trim(), body: body };
+}
+
+function withReadOnly(g, text) {
+  const sentence = "这个浏览器只能看，不能写回";
+  if (!g || !g.browserReadOnly) return text;
+  if (String(text || "").indexOf(sentence) >= 0) return text;
+  return text ? text + sentence : sentence;
+}
+
+function describeReal(g) {
+  const real = g.realDoc;
+  const fallback = withReadOnly(g, currentNote() || (real.name + " 的全文。行号是这份源文件的行号。"));
+  if (!real.projecting) {
+    const denied = deniedLineSet(real);
+    const lines = splitSource(real.text).lines;
+    const html = lines.map((text, index) => plainRow(text, index + 1, denied.has(index + 1))).join("");
+    return { html: html, hintClass: "hint", hintText: fallback };
+  }
+  const api = notesApi();
+  let projected = "";
+  if (api && typeof api.projectText === "function") {
+    try {
+      projected = api.projectText(real.text, real.record, "writer-a", real.name);
+    } catch (err) {
+      projected = "";
+    }
+  }
+  if (typeof projected !== "string") projected = "";
+  const parts = splitProjection(projected);
+  const html = parts.body.map((row) => plainRow(row.text, row.line, false)).join("");
+  const lead = parts.head ? parts.head + "\n" : "";
+  return { html: html, hintClass: "hint pre", hintText: withReadOnly(g, lead + "这是读投影，不会写回源文件。") };
+}
+
+function refillRealCode(g) {
+  const inner = $("codeInner");
+  if (!inner || !g || !g.realDoc || g.browsing) return;
+  const painted = describeReal(g);
+  inner.innerHTML = painted.html;
+  if (g.realDoc.projecting) {
+    const hint = $("hint");
+    hint.className = painted.hintClass;
+    hint.textContent = painted.hintText;
+  }
+}
+
+function fileListHtml(g) {
+  const items = (g.picked || []).map((entry) => {
+    const path = entry.path || entry.name || "";
+    const on = g.openPath === path ? " on" : "";
+    return `<button class="fileitem${on}" type="button" data-open-file="${esc(path)}">${esc(path)}</button>`;
+  }).join("");
+  const count = g.pickedCount || (g.picked || []).length;
+  return `<div class="filelist"><p>文件夹 ${esc(g.folderName || "")}，共 ${count} 个文件。点文件名打开这份源文件的全文。注释只挂在打开的这一份上。</p>${items || "<p>没有读到文件名</p>"}</div>`;
+}
+
+function keepRel(rel) {
+  const parts = String(rel || "").split(/[/\\]/).filter(Boolean);
+  if (parts.some((part) => part === "node_modules")) return false;
+  return parts.length - 2 < 4;
+}
+
+async function walkDir(dir, prefix, depth, into) {
+  if (!dir || depth > 4) return;
+  let iter;
+  try {
+    iter = dir.entries();
+  } catch (err) {
+    return;
+  }
+  try {
+    for await (const pair of iter) {
+      const name = pair[0];
+      const handle = pair[1];
+      if (!name || name === "node_modules") continue;
+      if (handle && handle.kind === "directory") {
+        if (depth < 4) await walkDir(handle, prefix + name + "/", depth + 1, into);
+        continue;
+      }
+      if (!handle || handle.kind !== "file") continue;
+      into.push({ name: name, path: prefix + name, handle: handle, dirHandle: dir, file: null });
+    }
+  } catch (err) {
+    return;
+  }
+}
+
+function useFileInput(g) {
+  g.browserReadOnly = true;
+  pickIntent = "open";
+  pickFor = g.id;
+  setNote("这个浏览器只能看，不能写回");
+  render();
+  const input = $("dirPick");
+  input.value = "";
+  input.click();
+}
+
+async function openProjectFolder() {
+  const g = groupOfCurrent();
+  if (!g) {
+    setNote("这是单独窗口，没有组，不能打开文件夹。");
+    render();
+    return;
+  }
+  if (typeof window.showDirectoryPicker !== "function") {
+    useFileInput(g);
+    return;
+  }
+  let dirHandle = null;
+  try {
+    dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+    if (err && err.name === "SecurityError") {
+      useFileInput(g);
+      return;
+    }
+    setNote("没有打开可写的目录。");
+    render();
+    return;
+  }
+  await adoptDirectory(g, dirHandle);
+}
+
+async function adoptDirectory(g, dirHandle) {
+  const into = [];
+  await walkDir(dirHandle, "", 1, into);
+  g.dirHandle = dirHandle;
+  g.browserReadOnly = false;
+  g.folderName = dirHandle.name || g.folderName;
+  g.openPath = "";
+  g.realDoc = null;
+  g.browsing = true;
+  g.pool = into;
+  g.picked = into.filter((item) => !/\.sansan-notes\.json$/i.test(item.name));
+  g.pickedCount = g.picked.length;
+  seam = "file";
+  active = g.id === "g-hello" ? "hello" : "files";
+  docOpen = true;
+  setNote("");
+  render();
+}
+
+async function readItemText(item) {
+  if (item.handle && typeof item.handle.getFile === "function") {
+    const file = await item.handle.getFile();
+    return await file.text();
+  }
+  if (item.file && typeof item.file.text === "function") return await item.file.text();
+  return null;
+}
+
+async function ledgerTextOf(g, item) {
+  const ledgerName = item.name + ".sansan-notes.json";
+  if (item.dirHandle && typeof item.dirHandle.getFileHandle === "function") {
+    try {
+      const handle = await item.dirHandle.getFileHandle(ledgerName);
+      const file = await handle.getFile();
+      return await file.text();
+    } catch (err) {
+      return null;
+    }
+  }
+  const want = item.path + ".sansan-notes.json";
+  const sib = (g.pool || []).find((entry) => entry.path === want);
+  if (!sib) return null;
+  if (sib.file) return await sib.file.text();
+  if (sib.handle && typeof sib.handle.getFile === "function") return await (await sib.handle.getFile()).text();
+  return null;
+}
+
+async function loadRealRecord(g, item, text) {
+  const api = notesApi();
+  let raw = null;
+  try {
+    raw = await ledgerTextOf(g, item);
+  } catch (err) {
+    raw = null;
+  }
+  if (raw != null && String(raw).trim() !== "") {
+    try {
+      return api.normalizeRecord(JSON.parse(raw));
+    } catch (err) { /* 账本读不成就从源文件登记 */ }
+  }
+  let record = api.emptyRecord();
+  record.roundOpen = true;
+  const seeded = api.seedLedgerFromSource(text, record, item.name);
+  if (seeded && typeof seeded === "object" && !Array.isArray(seeded)) return seeded;
+  return record;
+}
+
+async function openListedFile(path) {
+  const g = groupOfCurrent();
+  if (!g) return;
+  const item = (g.picked || []).find((entry) => (entry.path || entry.name) === path);
+  if (!item) return;
+  const api = notesApi();
+  if (!api || typeof api.emptyRecord !== "function" || typeof api.seedLedgerFromSource !== "function" || typeof api.normalizeRecord !== "function") {
+    setNote("注释读闸还没有装上。");
+    render();
+    return;
+  }
+  let text = null;
+  try {
+    text = await readItemText(item);
+  } catch (err) {
+    text = null;
+  }
+  if (typeof text !== "string") {
+    setNote("没有读到这份文件的全文。");
+    render();
+    return;
+  }
+  let record;
+  try {
+    record = await loadRealRecord(g, item, text);
+  } catch (err) {
+    setNote("账本没有读成。");
+    render();
+    return;
+  }
+  g.realDoc = {
+    name: item.name,
+    text: text,
+    record: record,
+    handle: item.handle || null,
+    dirHandle: item.dirHandle || null,
+    projecting: false,
+  };
+  g.openPath = item.path || item.name;
+  g.browsing = false;
+  seam = "file";
+  docOpen = true;
+  if (g.id !== "g-hello") active = "files";
+  setNote("");
+  render();
+}
+
+async function writeReal(real) {
+  if (!real.handle || typeof real.handle.createWritable !== "function" || !real.dirHandle || typeof real.dirHandle.getFileHandle !== "function") return "none";
+  try {
+    const writable = await real.handle.createWritable();
+    await writable.write(real.text);
+    await writable.close();
+  } catch (err) {
+    return "none";
+  }
+  try {
+    const ledgerHandle = await real.dirHandle.getFileHandle(real.name + ".sansan-notes.json", { create: true });
+    const ledgerWritable = await ledgerHandle.createWritable();
+    await ledgerWritable.write(JSON.stringify(real.record, null, 2) + "\n");
+    await ledgerWritable.close();
+  } catch (err) {
+    return "source";
+  }
+  return "full";
+}
+
+async function confirmReal(g) {
+  const real = g.realDoc;
+  const api = notesApi();
+  if (!api || typeof api.closeRound !== "function" || typeof api.stripProjectionText !== "function") {
+    setNote("注释读闸还没有装上。没有写回源文件。");
+    render();
+    return;
+  }
+  const closed = api.closeRound(real.record);
+  if (closed && typeof closed === "object" && !Array.isArray(closed)) real.record = closed;
+  const stripped = api.stripProjectionText(real.text);
+  if (typeof stripped === "string" && !/L\d+\|/.test(stripped)) real.text = stripped;
+  real.projecting = false;
+  if (/L\d+\|/.test(real.text)) {
+    setNote("只改了页面上的文本。");
+    render();
+    return;
+  }
+  let wrote = "none";
+  try {
+    wrote = await writeReal(real);
+  } catch (err) {
+    wrote = "none";
+  }
+  if (wrote === "full") setNote("已确认。这一轮已结束，源文件和同目录的账本已写回。");
+  else if (wrote === "source") setNote("源文件已写回。账本没有写上。");
+  else setNote("只改了页面上的文本。");
+  seam = "file";
+  docOpen = true;
+  render();
+}
+
+async function confirmFile(fromExport) {
+  flushNote();
+  const g = groupOfCurrent();
+  if (g && g.realDoc && !g.browsing) {
+    await confirmReal(g);
+    return;
+  }
+  if (g && g.browsing) {
+    setNote("先点开一份文件。确认写回的是打开的那一份。");
+    docOpen = true;
+    render();
+    return;
+  }
+  docOpen = true;
+  if (!g || g.id !== "g-hello" || !g.file) {
+    setNote("这一组没有待确认的文件行标。导出和确认是同一道门，不会改别的组的行标。");
+    render();
+    return;
+  }
+  seam = "file";
+  active = "hello";
+  g.file.view = "";
+  const st = gate(g.file);
+  if (!st.ok) {
+    setNote((fromExport ? "导出走确认门，没有改行标。" : "") + st.text);
+    render();
+    return;
+  }
+  const before = g.file.segments.map((s) => s.fn);
+  applyConfirm(g.file);
+  const after = g.file.segments.map((s) => s.fn);
+  setNote("已确认。文件行标已按顺序更新，内部行标已收回，功能号仍是 " + after.join("、") + "。本轮作者还能读的施工注释到此结束，之后服从施工注释的开关。上一轮记录可以在文档头打开。");
+  if (before.join() !== after.join()) setNote("功能号被改动了，这不应该发生。");
+  render();
+}
+
+function addFeature() {
+  const g = groupOfCurrent();
+  if (!g || g.id !== "g-hello" || !g.file) {
+    setNote("新功能加在当前组的文件上。这一组还没有 hello.ts。");
+    render();
+    return;
+  }
+  const file = g.file;
+  file.view = "";
+  const seg = addSegment(file, {
+    id: "part-" + Math.random().toString(36).slice(2, 6),
+    fn: 0,
+    title: "",
+    status: "idle",
+    writerId: "",
+    writerName: "",
+    writerColor: "",
+    anchor: 0,
+  });
+  seg.title = "part" + seg.fn;
+  const body = [
+    "export function part" + seg.fn + "(): string {",
+    '  return "part ' + seg.fn + '";',
+    "}",
+  ];
+  if (file.lines.length && file.lines[file.lines.length - 1].text === "" && !file.lines[file.lines.length - 1].seg) {
+    file.lines.pop();
+  }
+  const cursor = file.lines.reduce((m, l) => Math.max(m, l.file || 0), 0);
+  body.forEach((text, i) => {
+    file.lines.push({ text, seg: seg.id, file: cursor + 1 + i });
+  });
+  file.lines.push({ text: "", seg: "", file: cursor + body.length + 1 });
+  setNote("已加上功能 " + seg.fn + "。这个号是现有功能号里的最大值加 1，不是行标。");
+  seam = "file";
+  active = "hello";
+  docOpen = true;
+  render();
+}
+
+function startWrite(segId) {
+  const g = groupOfCurrent();
+  if (!g || g.id !== "g-hello" || !g.file) return;
+  const seg = g.file.segments.find((s) => s.id === segId);
+  if (!seg || seg.status !== "idle") return;
+  const vis = writerVisual(current);
+  const first = g.file.lines.find((l) => l.seg === segId);
+  seg.status = "writing";
+  seg.writerId = vis.id;
+  seg.writerName = vis.name;
+  seg.writerColor = vis.color;
+  seg.anchor = first ? first.file : 1;
+  setNote("");
+  g.file.view = "";
+  seam = "file";
+  active = "hello";
+  docOpen = true;
+  render();
+}
+
+function markDone(segId) {
+  const g = groupOfCurrent();
+  if (!g || !g.file) return;
+  const seg = g.file.segments.find((s) => s.id === segId);
+  if (!seg || seg.status !== "writing" || !sameWriter(seg)) return;
+  seg.status = "done";
+  setNote("");
+  render();
+}
+
+function fileTabsForCurrent() {
+  const g = groupOfCurrent();
+  if (!g || !g.folderName) return [{ id: "empty", label: "未选" }];
+  if (g.id === "g-hello") return [{ id: "hello", label: "hello.ts" }, { id: "readme", label: "README" }];
+  return [{ id: "files", label: g.folderName }];
+}
+
+function ensureActive() {
+  if (seam !== "file") return;
+  const tabs = fileTabsForCurrent();
+  if (!tabs.some((t) => t.id === active)) active = tabs[0].id;
+}
+
+function docTitle() {
+  const g = groupOfCurrent();
+  if (seam !== "file") return NAMES[active] || "";
+  if (g && g.realDoc && !g.browsing) return g.realDoc.name;
+  if (g && g.browsing) return g.folderName || "文件";
+  if (!g || !g.folderName) return "没有项目文件夹";
+  if (g.id === "g-hello" && active === "readme") return "README.md";
+  if (g.id === "g-hello") {
+    const view = g.file && g.file.view !== "" ? Number(g.file.view) : -1;
+    if (view >= 0) return "src/hello.ts · 第 " + (view + 1) + " 轮记录";
+    return "src/hello.ts";
+  }
+  if (g.openPath) return g.openPath;
+  return g.folderName;
+}
+
+function openedFileKey() {
+  const g = groupOfCurrent();
+  if (!g || !docOpen || seam !== "file") return "";
+  if (g.realDoc && !g.browsing) return g.realDoc.name;
+  if (g.browsing || !g.folderName) return "";
+  if (g.id === "g-hello") {
+    if (active === "hello") return "src/hello.ts";
+    if (active === "readme") return "README.md";
+    return "";
+  }
+  return g.openPath || "";
+}
+
+function currentFolderLabel() {
+  const g = groupOfCurrent();
+  if (!g) return "单独窗口";
+  return g.folderName || "未选文件夹";
+}
+
+function strip(id, color) {
+  return `<button class="strip" type="button" data-color="${esc(id)}" style="background:${safeColor(color)}" aria-label="右键改颜色"></button>`;
+}
+
+function flatBranches(id) {
+  return branches.filter((b) => b.fromId === id).map((b) => dimRow(b) + flatBranches(b.id)).join("");
+}
+
+function dimRow(b) {
+  return `<div class="srow child dim${b.id === current ? " on" : ""}" data-win="${esc(b.id)}"><span class="slot"></span><span class="name" data-name="${esc(b.id)}">${esc(b.name)}</span><button class="act" type="button" data-close="${esc(b.id)}" aria-label="关闭">×</button></div>`;
+}
+
+function windowRow(w) {
+  return `<div class="srow child member${w.id === current ? " on" : ""}" data-kind="member" data-win="${esc(w.id)}">${strip(w.id, w.color)}<span class="name" data-name="${esc(w.id)}">${esc(w.name)}</span><button class="act" type="button" data-close="${esc(w.id)}" aria-label="关闭">×</button></div>`;
+}
+
+function soloRow(w) {
+  const on = w.id === current ? " on" : "";
+  return `<div class="srow${on}" data-kind="solo" data-win="${esc(w.id)}">${strip(w.id, w.color)}<span class="name" data-name="${esc(w.id)}">${esc(w.name)}</span><button class="act" type="button" data-close="${esc(w.id)}" aria-label="关闭">×</button></div>` + flatBranches(w.id);
+}
+
+function folderLine(g) {
+  if (g.folderName) {
+    return `<div class="folderline" data-drop="${esc(g.leader.id)}"><span>${esc(g.folderName)}</span><button type="button" data-pick="${esc(g.id)}">更换</button></div>`;
+  }
+  return `<div class="folderline" data-drop="${esc(g.leader.id)}"><button type="button" data-pick="${esc(g.id)}">选择文件夹</button></div>`;
+}
+
+function renderGroup(g) {
+  const lead = g.leader;
+  const on = lead.id === current ? " on" : "";
+  const act = lead.id === current
+    ? `<button class="act" type="button" data-close="${esc(lead.id)}" aria-label="关闭这一组">×</button>`
+    : `<button class="act" type="button" data-menu="${esc(lead.id)}" aria-label="这一组">···</button>`;
+  const kids = g.windows.map((w) => windowRow(w) + flatBranches(w.id)).join("") + flatBranches(lead.id);
+  return `<div class="srow${on}" data-win="${esc(lead.id)}" data-drop="${esc(lead.id)}">${strip(lead.id, lead.color)}<span class="name" data-name="${esc(lead.id)}">${esc(lead.name)}</span>${act}</div>${folderLine(g)}${kids}`;
+}
+
+function renderWins() {
+  const name = $("projName");
+  if (name) name.textContent = currentFolderLabel();
+  if (!projOpen) {
+    $("wins").innerHTML = "";
+    return;
+  }
+  $("wins").innerHTML = groups.map(renderGroup).join("") + solos.map(soloRow).join("") + '<div class="droppad"></div>';
+}
+
+function renderChip() {
+  const loc = locate(current);
+  const chip = $("chip");
+  if (!loc || !chip) return;
+  const close = `<button class="x" type="button" data-close="${esc(current)}" aria-label="关闭">×</button>`;
+  const label = loc.kind === "leader" ? loc.group.leader.name : loc.kind === "branch" ? loc.branch.name : loc.window.name;
+  const color = loc.kind === "leader" ? loc.group.leader.color : loc.kind === "branch" ? "" : loc.window.color;
+  chip.className = loc.kind === "branch" ? "chip dim" : "chip";
+  const mark = color ? `<i class="strip" style="background:${safeColor(color)}"></i>` : "";
+  chip.innerHTML = `${mark}<b data-name="${esc(current)}">${esc(label)}</b>${close}`;
+}
+
+function renderThread() {
+  const list = threads[current] || [];
+  $("thread").innerHTML = list.map((m, i) => {
+    const sprout = `<button class="sprout" type="button" data-sprout="${i}">开一支线</button>`;
+    const body = m.from ? "由 " + m.from + " 派来：" + m.text : m.text;
+    if (m.role === "user") {
+      return `<div class="bubble user"><div><p class="text">${esc(body)}</p>${sprout}</div><div class="avatar">你</div></div>`;
+    }
+    return `<div class="bubble agent"><div class="avatar">✦</div><div><p class="text">${esc(body)}</p>${sprout}</div></div>`;
+  }).join("");
+  $("thread").scrollTop = $("thread").scrollHeight;
+}
+
+function renderDispatch() {
+  const sel = $("dispatchTo");
+  if (!sel) return;
+  const mates = matesOf(current);
+  if (!mates.length) {
+    sel.hidden = true;
+    sel.innerHTML = "";
+    return;
+  }
+  const prev = sel.value;
+  sel.hidden = false;
+  sel.innerHTML = '<option value="">发给本窗</option>' + mates.map((m) => `<option value="${esc(m.id)}">派给 ${esc(m.name)}</option>`).join("");
+  if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+}
+
+function renderSeam() {
+  const tabs = seam === "file" ? fileTabsForCurrent() : (SEAMS[seam] || []);
+  $("seam").innerHTML = tabs.map((t) => `<button class="vtab${t.id === active ? " on" : ""}" type="button" data-tab="${esc(t.id)}">${esc(t.label)}</button>`).join("");
+  document.querySelectorAll("[data-rail]").forEach((b) => {
+    const kind = b.dataset.rail;
+    const on = (kind === seam && docOpen && kind !== "export" && kind !== "find" && kind !== "set") || (kind === "doc" && docOpen);
+    b.classList.toggle("on", on);
+  });
+}
+
+function segHead(seg) {
+  const canStart = seg.status === "idle";
+  const canDone = seg.status === "writing" && sameWriter(seg);
+  let stat = "未开始";
+  if (seg.status === "writing") stat = "正在写 · " + seg.writerName + " · 文件行 " + seg.anchor + " 起，内部从 1";
+  if (seg.status === "done") stat = "已完成 · " + seg.writerName + " · 等确认";
+  const bar = seg.writerColor ? `<i class="mini" style="background:${safeColor(seg.writerColor)}"></i>` : "";
+  return `<div class="seghead">${bar}<span>${esc(seg.title)}</span><span class="segstat">${esc(stat)}</span><button type="button" data-start="${esc(seg.id)}"${canStart ? "" : " disabled"}>开始写</button><button type="button" data-done="${esc(seg.id)}"${canDone ? "" : " disabled"}>标成完成</button></div>`;
+}
+
+function lineKindDenied(line) {
+  if (!line || !line.kind) return false;
+  const g = groupOfCurrent();
+  const key = openedFileKey();
+  const pack = g && key && g.fileNotes && g.fileNotes[key];
+  return Boolean(pack && pack[line.kind] && pack[line.kind].ai === false);
+}
+
+function rowHtml(line, ctx) {
+  const q = findQ.trim();
+  let num = "";
+  let color = "";
+  let fn = 0;
+  if (!ctx.live) {
+    if (line.internal) {
+      num = String(line.internal);
+      color = line.color || "";
+    } else if (line.file != null) num = String(line.file);
+    fn = line.fn || 0;
+  } else {
+    const seg = line.seg ? ctx.segments.find((s) => s.id === line.seg) : null;
+    const hot = seg && (seg.status === "writing" || seg.status === "done");
+    if (hot) {
+      num = String(ctx.lines.filter((l) => l.seg === seg.id).indexOf(line) + 1);
+      color = seg.writerColor || "";
+    } else num = String(line.file);
+    if (seg && ctx.lines.find((l) => l.seg === seg.id) === line) fn = seg.fn;
+  }
+  const hotCls = color ? " hot" : "";
+  const style = color ? ` style="--hot:${safeColor(color)}"` : "";
+  const numStyle = color ? ` style="color:${safeColor(color)}"` : "";
+  const hit = q && line.text.includes(q) ? " findhit" : "";
+  const denied = lineKindDenied(line);
+  const denyCls = denied ? " deny" : "";
+  const denyTitle = denied ? ' title="人类可以看，AI禁读"' : "";
+  const fnBtn = fn ? `<button class="fn" type="button" data-fn="${fn}">功能 ${fn}</button>` : "";
+  return `<div class="row${hotCls}${hit}${denyCls}"${style}${denyTitle}><span class="gutter"><span class="num"${numStyle}>${esc(num)}</span></span><span class="src">${hi(line.text)}</span>${fnBtn}</div>`;
+}
+
+function codeRowsHtml() {
+  const g = groupOfCurrent();
+  if (!g || g.id !== "g-hello" || !g.file) return "";
+  const file = g.file;
+  const viewing = file.view !== "" && file.rounds[Number(file.view)];
+  if (viewing) return viewing.lines.map((line) => rowHtml(line, { live: false })).join("");
+  let html = "";
+  const seen = {};
+  for (const line of file.lines) {
+    if (line.seg && !seen[line.seg]) {
+      seen[line.seg] = true;
+      const seg = file.segments.find((s) => s.id === line.seg);
+      if (seg) html += segHead(seg);
+    }
+    html += rowHtml(line, { lines: file.lines, segments: file.segments, live: true });
+  }
+  return html;
+}
+
+function renderRealNote(g, real) {
+  const pop = $("notePop");
+  const record = real.record || {};
+  const forbidden = record.policy && record.policy[noteTab] === "forbid";
+  pop.hidden = false;
+  pop.className = "note-pop note-" + noteTab + (forbidden ? " ai-off" : " ai-on");
+  const tabs = [["base", "基础注释"], ["work", "施工注释"], ["alert", "强提醒"]];
+  $("noteTabs").innerHTML = tabs.map(([id, label]) => `<button type="button" class="ntab${id === noteTab ? " on" : ""}" data-ntab="${id}">${label}</button>`).join("")
+    + `<button type="button" class="ai" data-nai="1" title="管这一份文件里的这一种全部">${forbidden ? "禁止" : "允许"}</button>`;
+  const stamp = forbidden ? `<div class="stamp">人类可以看，AI禁读</div>` : "";
+  const rule = noteTab === "base"
+    ? "人类命令。软件把这些句子登记在源文件旁边的账本里，并标上 @sansan-base。模型写下的 // 和 /* */ 全部归施工注释，写上这个记号也不算基础注释。允许或禁止管这一份文件里的全部基础注释。"
+    : noteTab === "work"
+      ? "文件里的 // 和 /* */ 都归这一类，模型不遵守约定写下来的也归这里。作者本轮自己写的，确认之前仍能读到；确认之后服从这个开关。允许或禁止管全部施工注释。"
+      : "必须遵守的提示。软件标上 @sansan-alert，登记在同一本账本里。允许或禁止管这一份文件里的全部强提醒。";
+  let body;
+  if (noteTab === "work") {
+    body = `<div class="note-body">施工注释留在源文件里。禁止时人仍能看见，行上标题是「人类可以看，AI禁读」。</div>`;
+  } else {
+    const list = record.human && Array.isArray(record.human[noteTab]) ? record.human[noteTab] : [];
+    const text = list.map((sentence) => String(sentence)).join("\n");
+    const placeholder = noteTab === "alert" ? "写必须遵守的提示" : "写人类交给后面 AI 的命令";
+    body = `<div class="note-body" contenteditable="true" data-edit="${noteTab}" data-real="1" data-group="${esc(g.id)}" data-file="${esc(real.name)}" data-placeholder="${placeholder}" spellcheck="false">${esc(text)}</div>`;
+  }
+  $("noteBox").innerHTML = stamp + `<div class="note-rule">${esc(rule)}</div>` + body;
+}
+
+function renderNotePanel() {
+  const btn = $("noteBtn");
+  const pop = $("notePop");
+  const g = groupOfCurrent();
+  const real = g && g.realDoc && !g.browsing && seam === "file" && docOpen ? g.realDoc : null;
+  const key = real ? real.name : openedFileKey();
+  if (!key) {
+    btn.hidden = true;
+    pop.hidden = true;
+    return;
+  }
+  btn.hidden = false;
+  btn.classList.toggle("on", noteOpen);
+  if (!noteOpen) {
+    pop.hidden = true;
+    return;
+  }
+  if (real) {
+    renderRealNote(g, real);
+    return;
+  }
+  const pack = ensureFileNotes(g, key);
+  const note = pack[noteTab] || pack.base;
+  pop.hidden = false;
+  pop.className = "note-pop note-" + noteTab + (note.ai ? " ai-on" : " ai-off");
+  const tabs = [["base", "基础注释"], ["work", "施工注释"], ["alert", "强提醒"]];
+  $("noteTabs").innerHTML = tabs.map(([id, label]) => `<button type="button" class="ntab${id === noteTab ? " on" : ""}" data-ntab="${id}">${label}</button>`).join("")
+    + `<button type="button" class="ai" data-nai="1" title="管这一份文件里的这一种全部">${note.ai ? "允许" : "禁止"}</button>`;
+  const stamp = note.ai ? "" : `<div class="stamp">人类可以看，AI禁读</div>`;
+  const rule = noteTab === "base"
+    ? "人类命令。软件把这些句子登记在源文件旁边的账本里，并标上 @sansan-base。模型写下的 // 和 /* */ 全部归施工注释，写上这个记号也不算基础注释。允许或禁止管这一份文件里的全部基础注释。"
+    : noteTab === "work"
+      ? "文件里的 // 和 /* */ 都归这一类，模型不遵守约定写下来的也归这里。作者本轮自己写的，确认之前仍能读到；确认之后服从这个开关。允许或禁止管全部施工注释。"
+      : "必须遵守的提示。软件标上 @sansan-alert，登记在同一本账本里。允许或禁止管这一份文件里的全部强提醒。";
+  const placeholder = noteTab === "alert" ? "写必须遵守的提示" : noteTab === "base" ? "写人类交给后面 AI 的命令" : "施工注释来自文件里的注释符号";
+  $("noteBox").innerHTML = stamp + `<div class="note-rule">${esc(rule)}</div>` + `<div class="note-body" contenteditable="true" data-edit="${noteTab}" data-file="${esc(key)}" data-placeholder="${placeholder}" spellcheck="false">${esc(note.text)}</div>`;
+}
+
+function formHtml() {
+  const g = groupOfCurrent();
+  const mine = g && g.id === "g-hello";
+  if (active === "must") {
+    const files = mine ? "src/hello.ts、README.md" : g && g.folderName ? g.folderName : "这一组还没有文件夹";
+    return `<div class="form"><h3>项目任务必读</h3><div class="frow"><span>文件</span><span>${esc(files)}</span></div><div class="frow"><span>笔记</span><span>只看当前这一组。</span></div></div>`;
+  }
+  if (active === "rule") {
+    return `<div class="form"><h3>公开规则</h3><div class="frow"><span>动作</span><span>开始写的那一段，内部行标从 1 数。段外保持动手前的文件行标。</span></div><div class="frow"><span>规则</span><span>还有人在写时不能确认。确认之后才按顺序更新文件行标，本轮施工注释也同时结束。</span></div><div class="frow"><span>规则</span><span>功能号不是行标。确认不改已有功能号。</span></div><div class="frow"><span>注释</span><span>基础注释是人类命令。施工注释是全部 // 和块注释。强提醒是必须遵守的提示。每一种在一份文件里一起允许或禁止。禁止时人还能看见，读工具不返回这些行。</span></div></div>`;
+  }
+  if (active === "need") {
+    return `<div class="form"><h3>需求</h3><div class="cols"><div class="want">你要的<br>两段可以同时写，各自从 1 数。段外不要跟着重排。</div><div class="gave">归宿<br>需求 · 行标</div></div></div>`;
+  }
+  return `<div class="form"><h3>结果</h3><div class="cols"><div class="want">你要的<br>确认之后文件行标按顺序更新，内部行标收回，并留下上一轮记录。</div><div class="gave">我给的<br>导出和确认走同一道门。还有人在写时不改行标。</div></div></div>`;
+}
+
+function renderDoc() {
+  $("app").classList.toggle("nodoc", !docOpen);
+  const g = groupOfCurrent();
+  const file = g && g.id === "g-hello" ? g.file : null;
+  const realReady = !!(g && g.realDoc && !g.browsing);
+  const showingReal = realReady && seam === "file";
+  $("docName").textContent = docTitle();
+  const hint = $("hint");
+  const btn = $("confirmBtn");
+  const pick = $("roundPick");
+  const proj = $("projectBtn");
+  if (proj) {
+    proj.hidden = !(g && g.realDoc);
+    proj.classList.toggle("on", !!(g && g.realDoc && g.realDoc.projecting && !g.browsing));
+  }
+  if (showingReal) {
+    pick.hidden = true;
+    pick.innerHTML = "";
+  } else if (file && file.rounds.length) {
+    pick.hidden = false;
+    const v = file.view;
+    pick.innerHTML = '<option value="">当前文件</option>' + file.rounds.map((r, i) => `<option value="${i}">第 ${i + 1} 轮记录</option>`).join("");
+    pick.value = v !== "" && file.rounds[Number(v)] ? String(v) : "";
+  } else if (pick) {
+    pick.hidden = true;
+    pick.innerHTML = "";
+  }
+  if (realReady) {
+    btn.disabled = false;
+    btn.classList.add("ready");
+    btn.title = "确认结束这一轮。能写就写回源文件，并把账本写到同目录。";
+  } else if (g && g.browsing && seam === "file") {
+    btn.disabled = true;
+    btn.classList.remove("ready");
+    btn.title = "先点开一份文件";
+  } else if (!file) {
+    btn.disabled = true;
+    btn.classList.remove("ready");
+    btn.title = "这一组没有待确认的文件行标";
+  } else {
+    const st = gate(file);
+    btn.disabled = !st.ok;
+    btn.classList.toggle("ready", st.ok);
+    btn.title = st.text;
+  }
+  const body = $("docBody");
+  if (seam !== "file") {
+    hint.hidden = true;
+    hint.className = "hint";
+    body.className = "";
+    body.innerHTML = formHtml();
+    return;
+  }
+  hint.hidden = false;
+  if (!g) {
+    hint.className = "hint";
+    hint.textContent = currentNote() || "这是单独窗口，没有组，也没有项目文件夹。";
+    body.className = "code";
+    body.innerHTML = '<div class="prose">这是单独窗口，没有组，也没有项目文件夹。\n\n拖到另一扇单独窗口上，落点成为调度，被拖的成为组员。拖到已有组的调度上，加入该组。\n\n这里不会显示别的组的 hello.ts。</div>';
+    return;
+  }
+  if (!g.folderName && !g.realDoc) {
+    hint.className = "hint";
+    hint.textContent = currentNote() || "这一组还没有项目文件夹。这里不会显示别的组的 hello.ts。";
+    body.className = "code";
+    body.innerHTML = '<div class="prose">这一组还没有项目文件夹。\n\n请在这一组的调度下面选择文件夹。没选之前，右侧不拿别的组的 hello.ts 来填。</div>';
+    return;
+  }
+  if (g.browsing) {
+    hint.className = "hint";
+    hint.textContent = withReadOnly(g, currentNote() || ("文件夹 " + (g.folderName || "") + "。这一组只列出自己打开的目录。"));
+    body.className = "code";
+    body.innerHTML = fileListHtml(g);
+    return;
+  }
+  if (showingReal) {
+    const painted = describeReal(g);
+    hint.className = painted.hintClass;
+    hint.textContent = painted.hintText;
+    body.className = "code";
+    body.innerHTML = '<div id="codeInner">' + painted.html + "</div>";
+    return;
+  }
+  if (!file) {
+    hint.className = "hint";
+    hint.textContent = withReadOnly(g, currentNote() || ("文件夹 " + g.folderName + "。这一组不打开别的组的演示文件。"));
+    body.className = "code";
+    body.innerHTML = fileListHtml(g);
+    return;
+  }
+  if (active === "readme") {
+    hint.hidden = true;
+    hint.className = "hint";
+    body.className = "code";
+    body.innerHTML = '<div class="prose"># hello\n只有 hello 这一组能打开这份演示。\n\nhello.ts 停着的时候，每一行按顺序有文件行标。</div>';
+    return;
+  }
+  const st = gate(file);
+  const writing = file.segments.some((s) => s.status === "writing");
+  hint.className = writing ? "hint warn" : "hint";
+  hint.textContent = currentNote() || st.text;
+  const viewing = file.view !== "" && file.rounds[Number(file.view)];
+  const head = viewing
+    ? `<div class="banner">这是上一轮记录（第 ${Number(file.view) + 1} 轮），不替换当前文件。当时的正文和内部行标都留在这里。</div>`
+    : "";
+  body.className = "code";
+  body.innerHTML = head + `<div id="codeInner">${codeRowsHtml()}</div>`;
+}
+
+function render() {
+  flushNote();
+  ensureActive();
+  renderWins();
+  renderChip();
+  renderThread();
+  renderDispatch();
+  renderSeam();
+  renderDoc();
+  renderNotePanel();
+}
+
+function flushNote() {
+  const el = document.querySelector("#noteBox [data-edit]");
+  if (!el) return;
+  if (el.dataset.real === "1") {
+    const owner = groups.find((item) => item.id === el.dataset.group);
+    if (owner && owner.realDoc) syncRealNote(owner.realDoc, el.dataset.edit, el.innerText);
+    return;
+  }
+  const g = groupOfCurrent();
+  const pack = g && g.fileNotes && g.fileNotes[el.dataset.file];
+  if (!pack || !pack[el.dataset.edit]) return;
+  pack[el.dataset.edit].text = String(el.innerText || "").replace(/\u00a0/g, " ").replace(/\n$/, "");
+}
+
+function pullSolo(id) {
+  const w = solos.find((s) => s.id === id);
+  solos = solos.filter((s) => s.id !== id);
+  return w;
+}
+
+function adopt(leaderId, memberId) {
+  const leaderLoc = locate(leaderId);
+  const memberLoc = locate(memberId);
+  if (!leaderLoc || !memberLoc || memberLoc.kind !== "solo") return;
+  const moved = pullSolo(memberId);
+  if (!moved) return;
+  let g = null;
+  if (leaderLoc.kind === "solo") {
+    const leader = pullSolo(leaderId);
+    if (!leader) {
+      solos.push(moved);
+      return;
+    }
+    g = {
+      id: "g-" + leader.id,
+      open: true,
+      folderName: "",
+      note: "",
+      picked: [],
+      pickedCount: 0,
+      leader: { id: leader.id, name: leader.name, color: leader.color },
+      windows: [{ id: moved.id, name: moved.name, color: moved.color, open: true }],
+      fileNotes: {},
+      openPath: "",
+      file: null,
+    };
+    groups.push(g);
+    dropSoloIntro(leader.id);
+  } else if (leaderLoc.kind === "leader") {
+    g = leaderLoc.group;
+    g.open = true;
+    g.windows.push({ id: moved.id, name: moved.name, color: moved.color, open: true });
+  } else {
+    solos.push(moved);
+    return;
+  }
+  dropSoloIntro(moved.id);
+  syncRoster(g);
+  current = g.leader.id;
+  setNote("");
+  render();
+}
+
+function toSolo(id) {
+  const loc = locate(id);
+  if (!loc || loc.kind !== "window") return;
+  const g = loc.group;
+  const w = loc.window;
+  g.windows = g.windows.filter((x) => x.id !== id);
+  solos.push({ id: w.id, name: w.name, color: w.color });
+  syncRoster(g);
+  current = g.leader.id;
+  setNote("");
+  render();
+}
+
+function addSolo() {
+  made += 1;
+  const id = "s-" + Math.random().toString(36).slice(2, 6);
+  solos.push({ id: id, name: "窗口 " + made, color: PALETTE[(made + 3) % PALETTE.length] });
+  threads[id] = [{ role: "agent", text: "这是单独窗口，还没有组。拖到另一扇或调度上，可以归拢成组。" }];
+  current = id;
+  setNote("");
+  render();
+}
+
+function addMember(g) {
+  made += 1;
+  const id = "w-" + Math.random().toString(36).slice(2, 6);
+  const w = {
+    id: id,
+    name: "窗口 " + (g.windows.length + 1),
+    open: true,
+    color: PALETTE[(made + 3) % PALETTE.length],
+  };
+  g.open = true;
+  g.windows.push(w);
+  threads[id] = [{ role: "agent", text: "这一扇在「" + g.leader.name + "」这一组。" }];
+  syncRoster(g);
+  current = id;
+  setNote("");
+  render();
+}
+
+function addFromPlus() {
+  const loc = locate(current);
+  if (loc && loc.group) addMember(loc.group);
+  else addSolo();
+}
+
+function dropFrom(id, bag) {
+  bag.add(id);
+  branches.filter((b) => b.fromId === id).forEach((b) => dropFrom(b.id, bag));
+}
+
+function closeNode(id) {
+  const loc = locate(id);
+  if (!loc) return;
+  const bag = new Set();
+  if (loc.kind === "leader") {
+    const others = solos.length + groups.filter((g) => g !== loc.group).reduce((n, g) => n + 1 + g.windows.length, 0);
+    if (others === 0) return;
+    dropFrom(loc.group.leader.id, bag);
+    loc.group.windows.forEach((w) => dropFrom(w.id, bag));
+    groups = groups.filter((g) => g !== loc.group);
+  } else if (loc.kind === "window") {
+    if (seatCount() <= 1) return;
+    dropFrom(id, bag);
+    loc.group.windows = loc.group.windows.filter((w) => w.id !== id);
+    syncRoster(loc.group);
+  } else if (loc.kind === "solo") {
+    if (seatCount() <= 1) return;
+    dropFrom(id, bag);
+    solos = solos.filter((w) => w.id !== id);
+  } else {
+    dropFrom(id, bag);
+  }
+  branches = branches.filter((b) => !bag.has(b.id));
+  if (!locate(current)) current = groups[0] ? groups[0].leader.id : solos[0] ? solos[0].id : "";
+  render();
+}
+
+function openBranch(index) {
+  const list = threads[current] || [];
+  const msg = list[index];
+  if (!msg) return;
+  const snippet = msg.text.replace(/\s+/g, " ").slice(0, 14);
+  const id = "br-" + Math.random().toString(36).slice(2, 6);
+  let walk = current;
+  while (walk) {
+    const loc = locate(walk);
+    if (!loc) break;
+    if (loc.group) loc.group.open = true;
+    if (loc.window && loc.kind === "window") loc.window.open = true;
+    walk = loc.kind === "branch" ? loc.branch.fromId : "";
+  }
+  branches.push({ id: id, fromId: current, name: snippet });
+  threads[id] = [{ role: "agent", text: "支线，从「" + msg.text.slice(0, 32) + "」分出来。这边没有颜色。" }];
+  current = id;
+  render();
+}
+
+function paint(id, color) {
+  const loc = locate(id);
+  if (!loc) return;
+  const next = safeColor(color);
+  if (loc.kind === "leader") loc.group.leader.color = next;
+  else if (loc.kind === "window" || loc.kind === "solo") loc.window.color = next;
+}
+
+function openPicker(id, x, y) {
+  pickerFor = id;
+  const picker = $("picker");
+  picker.hidden = false;
+  picker.style.left = Math.min(x, window.innerWidth - 90) + "px";
+  picker.style.top = y + 8 + "px";
+  picker.innerHTML = PALETTE.map((c) => `<button type="button" data-swatch="${c}" style="background:${c}" aria-label="${c}"></button>`).join("");
+}
+
+function beginRename(id, el) {
+  if (!el || el.tagName === "INPUT") return;
+  const input = document.createElement("input");
+  input.className = "name-edit";
+  input.value = nodeName(id);
+  el.replaceWith(input);
+  input.focus();
+  input.select();
+  const commit = () => {
+    if (!input.isConnected) return;
+    const name = input.value.trim();
+    if (name) {
+      const loc = locate(id);
+      if (loc && loc.kind === "leader") loc.group.leader.name = name;
+      else if (loc && (loc.kind === "window" || loc.kind === "solo")) loc.window.name = name;
+      else if (loc && loc.branch) loc.branch.name = name;
+      afterRename(id);
+    }
+    render();
+  };
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      input.blur();
+    }
+    if (ev.key === "Escape") {
+      input.value = nodeName(id);
+      input.blur();
+    }
+  });
+  input.addEventListener("blur", commit);
+  input.addEventListener("click", (ev) => ev.stopPropagation());
+}
+
+function saveName() {
+  const loc = locate(current);
+  const name = $("nameQ").value.trim();
+  if (!loc || !name) return;
+  if (loc.kind === "leader") loc.group.leader.name = name;
+  else if (loc.kind === "window" || loc.kind === "solo") loc.window.name = name;
+  else loc.branch.name = name;
+  afterRename(current);
+  $("namePop").hidden = true;
+  render();
+}
+
+function dropKind(fromId, targetId) {
+  if (!fromId || !targetId || fromId === targetId) return "";
+  const drag = locate(fromId);
+  const target = locate(targetId);
+  if (!drag || !target) return "";
+  if (drag.kind === "solo" && target.kind === "solo") return "pair";
+  if (drag.kind === "solo" && target.kind === "leader") return "join";
+  return "";
+}
+
+function clearDrop() {
+  document.querySelectorAll(".drop-ok, .dragging").forEach((n) => n.classList.remove("drop-ok", "dragging"));
+  const wins = $("wins");
+  if (wins) wins.classList.remove("drop-blank");
+  if (ghost) {
+    ghost.remove();
+    ghost = null;
+  }
+}
+
+function markDrop(el, x, y) {
+  document.querySelectorAll(".drop-ok").forEach((n) => n.classList.remove("drop-ok"));
+  $("wins").classList.remove("drop-blank");
+  if (!el || !dragId || !press) return;
+  const r = press.rect;
+  if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return;
+  const row = el.closest("[data-drop], [data-win]");
+  if (row) {
+    const targetId = row.dataset.drop || row.dataset.win;
+    if (dropKind(dragId, targetId)) row.classList.add("drop-ok");
+    return;
+  }
+  const loc = locate(dragId);
+  if (el.closest("#wins") && loc && loc.kind === "window") $("wins").classList.add("drop-blank");
+}
+
+function finishDrop(id, el) {
+  if (!el) return;
+  const row = el.closest("[data-drop], [data-win]");
+  if (row) {
+    const targetId = row.dataset.drop || row.dataset.win;
+    if (dropKind(id, targetId)) adopt(targetId, id);
+    return;
+  }
+  const loc = locate(id);
+  if (el.closest("#wins") && loc && loc.kind === "window") toSolo(id);
+}
+
+function endDrag(e, drop) {
+  if (!press || !e || e.pointerId !== press.pointer) return;
+  const started = press.started;
+  const id = press.id;
+  const rect = press.rect;
+  const under = drop ? document.elementFromPoint(e.clientX, e.clientY) : null;
+  const inSrc = !!(rect && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom);
+  press = null;
+  dragId = null;
+  clearDrop();
+  if (started && drop && under && !inSrc) finishDrop(id, under);
+  if (started) setTimeout(() => { blockClick = false; }, 160);
+}
+
+syncRoster(groups[0]);
+
+$("addWin").onclick = addSolo;
+$("addTab").onclick = addFromPlus;
+$("confirmBtn").onclick = () => confirmFile(false);
+$("addFnBtn").onclick = addFeature;
+$("openBtn").onclick = () => { openProjectFolder(); };
+$("projectBtn").onclick = () => {
+  const g = groupOfCurrent();
+  if (!g || !g.realDoc) return;
+  g.browsing = false;
+  g.realDoc.projecting = !g.realDoc.projecting;
+  seam = "file";
+  docOpen = true;
+  render();
+};
+$("noteBtn").onclick = () => {
+  if (!openedFileKey()) return;
+  noteOpen = !noteOpen;
+  render();
+};
+$("foldProj").onclick = () => {
+  projOpen = !projOpen;
+  $("foldProj").textContent = projOpen ? "▾" : "▸";
+  renderWins();
+};
+$("closeDoc").onclick = () => {
+  docOpen = false;
+  render();
+};
+$("findBtn").onclick = () => {
+  $("findPop").hidden = !$("findPop").hidden;
+  $("setPop").hidden = true;
+  if (!$("findPop").hidden) $("findQ").focus();
+};
+$("moreBtn").onclick = () => {
+  $("findPop").hidden = true;
+  $("setPop").hidden = true;
+  $("namePop").hidden = !$("namePop").hidden;
+  if (!$("namePop").hidden) {
+    $("nameQ").value = nodeName(current);
+    $("nameQ").focus();
+    $("nameQ").select();
+  }
+};
+$("nameOk").onclick = saveName;
+$("nameQ").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    saveName();
+  }
+});
+$("clip").onclick = () => {
+  const name = docTitle() || "文件";
+  const box = $("say");
+  const ref = "@" + name + " ";
+  box.value = box.value.includes(ref) ? box.value : ref + box.value;
+  box.focus();
+};
+$("composer").onsubmit = (e) => {
+  e.preventDefault();
+  const text = $("say").value.trim();
+  if (!text) return;
+  if (!threads[current]) threads[current] = [];
+  const to = $("dispatchTo").value;
+  const hit = matesOf(current).find((m) => m.id === to);
+  if (hit) {
+    if (!threads[hit.id]) threads[hit.id] = [];
+    threads[hit.id].push({ role: "agent", text: text, from: nodeName(current) });
+    threads[current].push({ role: "user", text: "派给 " + hit.name + "：" + text });
+  } else {
+    threads[current].push({ role: "user", text: text });
+  }
+  $("say").value = "";
+  renderThread();
+};
+$("findQ").oninput = () => {
+  findQ = $("findQ").value;
+  const g = groupOfCurrent();
+  if (g && g.realDoc && !g.browsing) refillRealCode(g);
+  else {
+    const inner = $("codeInner");
+    if (inner) inner.innerHTML = codeRowsHtml();
+  }
+};
+$("roundPick").onchange = () => {
+  const g = helloGroup();
+  if (!g || !g.file) return;
+  g.file.view = $("roundPick").value;
+  setNote("");
+  render();
+};
+$("dirPick").addEventListener("change", () => {
+  const input = $("dirPick");
+  const list = [...input.files];
+  const intent = pickIntent;
+  const g = groups.find((x) => x.id === pickFor);
+  pickIntent = "";
+  input.value = "";
+  if (!g || !list.length) return;
+  const rel = list[0].webkitRelativePath || list[0].name;
+  g.folderName = rel.split(/[/\\]/)[0] || list[0].name;
+  g.openPath = "";
+  g.dirHandle = null;
+  g.realDoc = null;
+  g.pool = list.map((f) => ({
+    name: f.name,
+    path: f.webkitRelativePath || f.name,
+    file: f,
+    handle: null,
+    dirHandle: null,
+  }));
+  if (intent === "open") {
+    g.browserReadOnly = true;
+    g.browsing = true;
+    const kept = g.pool.filter((item) => keepRel(item.path) && !/\.sansan-notes\.json$/i.test(item.name));
+    g.picked = kept;
+    g.pickedCount = kept.length;
+    setNote("这个浏览器只能看，不能写回");
+  } else {
+    g.browserReadOnly = false;
+    g.browsing = false;
+    g.pickedCount = list.length;
+    g.picked = g.pool.slice(0, 40);
+    setNote("");
+  }
+  current = g.leader.id;
+  seam = "file";
+  active = g.id === "g-hello" ? "hello" : "files";
+  docOpen = true;
+  render();
+});
+
+document.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  if (e.target.closest("button, input, select, textarea, [contenteditable='true']")) return;
+  const row = e.target.closest("[data-kind]");
+  if (!row) return;
+  press = { id: row.dataset.win, x: e.clientX, y: e.clientY, started: false, pointer: e.pointerId, rect: row.getBoundingClientRect() };
+});
+
+document.addEventListener("pointermove", (e) => {
+  if (!press || e.pointerId !== press.pointer) return;
+  if (!press.started) {
+    if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 6) return;
+    press.started = true;
+    dragId = press.id;
+    blockClick = true;
+    const row = document.querySelector('[data-win="' + press.id + '"]');
+    if (row) row.classList.add("dragging");
+    try { document.body.setPointerCapture(e.pointerId); } catch (err) { /* already released */ }
+  }
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  markDrop(under, e.clientX, e.clientY);
+  if (!ghost) {
+    ghost = document.createElement("div");
+    ghost.className = "ghost";
+    document.body.appendChild(ghost);
+  }
+  ghost.textContent = nodeName(press.id);
+  ghost.style.left = (e.clientX + 10) + "px";
+  ghost.style.top = (e.clientY + 10) + "px";
+  e.preventDefault();
+});
+
+document.addEventListener("pointerup", (e) => endDrag(e, true));
+document.addEventListener("pointercancel", (e) => endDrag(e, false));
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !press) return;
+  const started = press.started;
+  press = null;
+  dragId = null;
+  clearDrop();
+  if (started) {
+    blockClick = true;
+    setTimeout(() => { blockClick = false; }, 160);
+  }
+});
+
+document.body.addEventListener("input", (e) => {
+  const el = e.target.closest ? e.target.closest("[data-edit]") : null;
+  if (!el) return;
+  if (el.dataset.real === "1") {
+    const owner = groups.find((item) => item.id === el.dataset.group);
+    if (owner && owner.realDoc) {
+      syncRealNote(owner.realDoc, el.dataset.edit, el.innerText);
+      if (groupOfCurrent() === owner) refillRealCode(owner);
+    }
+    return;
+  }
+  const g = groupOfCurrent();
+  const pack = g && g.fileNotes && g.fileNotes[el.dataset.file];
+  if (pack && pack[el.dataset.edit]) pack[el.dataset.edit].text = String(el.innerText || "").replace(/\n$/, "");
+});
+
+document.body.addEventListener("contextmenu", (e) => {
+  if (blockClick || (press && press.started)) {
+    e.preventDefault();
+    return;
+  }
+  const row = e.target.closest("[data-win]");
+  if (!row) return;
+  const loc = locate(row.dataset.win);
+  if (!loc || loc.kind === "branch") return;
+  e.preventDefault();
+  const id = loc.kind === "leader" ? loc.group.leader.id : loc.window.id;
+  openPicker(id, e.clientX, e.clientY);
+});
+
+document.body.addEventListener("click", (e) => {
+  if (blockClick) return;
+  const swatch = e.target.closest("[data-swatch]");
+  if (swatch && pickerFor) {
+    paint(pickerFor, swatch.dataset.swatch);
+    pickerFor = null;
+    $("picker").hidden = true;
+    render();
+    return;
+  }
+  if (!e.target.closest("#picker")) $("picker").hidden = true;
+  if (!e.target.closest("#namePop") && !e.target.closest("#moreBtn")) $("namePop").hidden = true;
+
+  const fn = e.target.closest("[data-fn]");
+  if (fn) {
+    const box = $("say");
+    box.value = "修改功能 " + fn.dataset.fn;
+    box.focus();
+    const end = box.value.length;
+    if (box.setSelectionRange) box.setSelectionRange(end, end);
+    return;
+  }
+  const startBtn = e.target.closest("[data-start]");
+  if (startBtn && !startBtn.disabled) {
+    startWrite(startBtn.dataset.start);
+    return;
+  }
+  const doneBtn = e.target.closest("[data-done]");
+  if (doneBtn && !doneBtn.disabled) {
+    markDone(doneBtn.dataset.done);
+    return;
+  }
+  const ntab = e.target.closest("[data-ntab]");
+  if (ntab) {
+    noteTab = ntab.dataset.ntab;
+    render();
+    return;
+  }
+  const nai = e.target.closest("[data-nai]");
+  if (nai) {
+    const g = groupOfCurrent();
+    if (g && g.realDoc && !g.browsing) {
+      const record = g.realDoc.record;
+      if (!record.policy || typeof record.policy !== "object") record.policy = { base: "allow", work: "allow", alert: "allow" };
+      record.policy[noteTab] = record.policy[noteTab] === "forbid" ? "allow" : "forbid";
+      render();
+      return;
+    }
+    const key = openedFileKey();
+    const pack = g && key && ensureFileNotes(g, key);
+    if (pack && pack[noteTab]) pack[noteTab].ai = !pack[noteTab].ai;
+    render();
+    return;
+  }
+  const opener = e.target.closest("[data-open-file]");
+  if (opener) {
+    openListedFile(opener.dataset.openFile);
+    return;
+  }
+  const pick = e.target.closest("[data-pick]");
+  if (pick) {
+    pickIntent = "sidebar";
+    pickFor = pick.dataset.pick;
+    const input = $("dirPick");
+    input.value = "";
+    input.click();
+    return;
+  }
+  const sproutBtn = e.target.closest("[data-sprout]");
+  if (sproutBtn) {
+    openBranch(Number(sproutBtn.dataset.sprout));
+    return;
+  }
+  const menu = e.target.closest("[data-menu]");
+  if (menu) {
+    current = menu.dataset.menu;
+    $("namePop").hidden = false;
+    $("nameQ").value = nodeName(current);
+    $("findPop").hidden = true;
+    $("setPop").hidden = true;
+    render();
+    $("namePop").hidden = false;
+    $("nameQ").focus();
+    $("nameQ").select();
+    return;
+  }
+  const closer = e.target.closest("[data-close]");
+  if (closer) {
+    e.stopPropagation();
+    closeNode(closer.dataset.close);
+    return;
+  }
+  const named = e.target.closest("[data-name]");
+  if (named && current === named.dataset.name && e.target.tagName !== "INPUT") {
+    beginRename(named.dataset.name, named);
+    return;
+  }
+  const win = e.target.closest("[data-win]");
+  if (win) {
+    current = win.dataset.win;
+    const top = windowIdOf(current);
+    if (top === "greet" || top === "farewell") {
+      seam = "file";
+      active = "hello";
+      docOpen = true;
+    }
+    render();
+    return;
+  }
+  const tab = e.target.closest("[data-tab]");
+  if (tab) {
+    active = tab.dataset.tab;
+    docOpen = true;
+    render();
+    return;
+  }
+  const rail = e.target.closest("[data-rail]");
+  if (!rail) return;
+  const kind = rail.dataset.rail;
+  $("findPop").hidden = true;
+  $("setPop").hidden = true;
+  if (kind === "doc") {
+    docOpen = !docOpen;
+    render();
+    return;
+  }
+  if (kind === "export") {
+    confirmFile(true);
+    return;
+  }
+  if (kind === "find") {
+    $("findPop").hidden = false;
+    docOpen = true;
+    if (groupOfCurrent() && groupOfCurrent().id === "g-hello") {
+      active = "hello";
+      seam = "file";
+    }
+    render();
+    $("findPop").hidden = false;
+    $("findQ").focus();
+    return;
+  }
+  if (kind === "set") {
+    $("setPop").hidden = false;
+    return;
+  }
+  seam = kind;
+  active = (SEAMS[kind] && SEAMS[kind][0].id) || active;
+  docOpen = true;
+  render();
+});
+
+document.querySelectorAll("[data-theme]").forEach((b) => {
+  b.onclick = () => {
+    document.documentElement.dataset.theme = b.dataset.theme;
+    try { localStorage.setItem("sansan-ui-theme", b.dataset.theme); } catch (err) { /* ignore */ }
+    $("setPop").hidden = true;
+  };
+});
+
+try {
+  const saved = localStorage.getItem("sansan-ui-theme");
+  if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+} catch (err) { /* ignore */ }
+
+render();
+    </script>
+  </body>
+</html>

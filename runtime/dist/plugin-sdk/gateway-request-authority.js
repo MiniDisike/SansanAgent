@@ -1,0 +1,1 @@
+import{t as getGatewayRequestAuthorityV1}from"../gateway-request-authority-B6MkMY2t.mjs";export{getGatewayRequestAuthorityV1};

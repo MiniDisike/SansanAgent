@@ -1,0 +1,1 @@
+import{t as resolveInstallableChannelPlugin}from"./channel-plugin-resolution-Dkjob_hV.mjs";export{resolveInstallableChannelPlugin};

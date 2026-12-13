@@ -1,0 +1,1 @@
+import{a as resolveActiveTalkProviderConfig}from"../talk-BAF9OaR2.mjs";import"../talk-config-runtime-Drr_SZMc.mjs";export{resolveActiveTalkProviderConfig};

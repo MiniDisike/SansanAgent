@@ -1,0 +1,3 @@
+import{a as WorkerTaskError}from"./src-IreCZKNz.mjs";import"./worker-task-pool-sZNFlVFJ.mjs";import{i as ErrorCodes}from"./missing-scope-error-BTfzD6En.mjs";import{p as errorShape}from"./error-codes-CVDQ5Ubw.mjs";
+//!src/gateway/worker-overload-error.ts
+function workerOverloadedErrorShape(e,t){return e instanceof WorkerTaskError&&e.code===`overloaded`?errorShape(ErrorCodes.UNAVAILABLE,`The Gateway is busy; retry shortly`,{details:{method:t},retryable:true,retryAfterMs:250}):void 0}export{workerOverloadedErrorShape as t};

@@ -1,0 +1,3 @@
+import{o as getPluginRuntimeGatewayRequestScope}from"./gateway-request-scope-Dkpfxqp2.mjs";import{l as getActivePluginRegistry}from"./runtime-BsMFaDiQ.mjs";
+//!src/channels/plugins/registry-loader.ts
+function createChannelRegistryLoader(e){return async t=>{const n=(getPluginRuntimeGatewayRequestScope()?.pluginRegistry??getActivePluginRegistry())?.channels.find(e=>e.plugin.id===t);return n?e(n):void 0}}export{createChannelRegistryLoader as t};

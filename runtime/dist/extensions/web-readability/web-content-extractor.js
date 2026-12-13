@@ -1,0 +1,3 @@
+import{r as createLazyRuntimeModule}from"../../lazy-runtime-Ds6M7vp4.mjs";
+//!extensions/web-readability/web-content-extractor.ts
+const loadWorker=createLazyRuntimeModule(()=>import(`./web-content-extractor-worker.runtime.js`));function createReadabilityWebContentExtractor(){return{id:`readability`,label:`Readability`,autoDetectOrder:10,extract:async e=>(await loadWorker()).extractInWorker(e)}}export{createReadabilityWebContentExtractor};

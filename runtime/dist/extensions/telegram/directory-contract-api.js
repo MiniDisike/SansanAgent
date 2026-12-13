@@ -1,0 +1,1 @@
+import{n as listTelegramDirectoryPeersFromConfig,t as listTelegramDirectoryGroupsFromConfig}from"../../directory-config-BWQgdov7.mjs";export{listTelegramDirectoryGroupsFromConfig,listTelegramDirectoryPeersFromConfig};

@@ -1,0 +1,3 @@
+import{t as createPluginRuntimeProcessEntrypoint}from"../../runtime-process-manifest-B6G0k7p4.mjs";import{a as resolveRuntimeWorkerUrl}from"../../runtime-worker-url-Dj5JzIwJ.mjs";import{t as WorkerTaskPool}from"../../worker-task-pool-sZNFlVFJ.mjs";import"../../process-runtime-C7z3dtnb.mjs";
+//!extensions/web-readability/web-content-extractor-worker.runtime.ts
+const pool=new WorkerTaskPool({workerUrl:resolveRuntimeWorkerUrl(createPluginRuntimeProcessEntrypoint(`webReadability`,import.meta.url)),workerClass:`compute`,sharedCompute:true});function extractInWorker(e){return pool.run(e,{inputBytes:e.html.length*2})}export{extractInWorker};

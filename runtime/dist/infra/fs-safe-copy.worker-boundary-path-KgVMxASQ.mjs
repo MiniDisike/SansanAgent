@@ -1,0 +1,1 @@
+import{h as e}from"./fs-safe-copy.worker-atomic-io-dxoQ5ZT7.mjs";import{t}from"./fs-safe-copy.worker-detached-async-context-NfFmjmuX.mjs";import"node:path";function resolvePathViaExistingAncestorSync(n){return t(()=>e(n))}export{resolvePathViaExistingAncestorSync as t};

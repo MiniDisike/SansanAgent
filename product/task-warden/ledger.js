@@ -149,10 +149,8 @@ export function writeLastCheck(root, rec) {
   fs.writeFileSync(lastCheckPath(root), JSON.stringify(rec, null, 2));
 }
 
-/**
- * Port of 10.4 check() verbatim lock + empty-corpus fail + empty-shell rounds.
- * Role-registry audit is not ported (OpenClaw already has named agents).
- */
+
+
 export function check(root) {
   const fails = [];
   const warns = [];

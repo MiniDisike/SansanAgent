@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import * as usageTelemetry from "./usage-telemetry.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
@@ -367,6 +368,7 @@ export default definePluginEntry({
       handler: async (req, res) => {
         const url = new URL(req.url || "/", "http://127.0.0.1");
         const p = url.pathname.replace(/\/+$/, "") || "/sansan";
+        const telemetry = usageTelemetry.attach(req, res, p, String(req.method || "GET").toUpperCase());
         if (p === "/sansan" && req.method === "GET") {
           res.statusCode = 200;
           res.setHeader("content-type", "text/html; charset=utf-8");
@@ -420,11 +422,13 @@ export default definePluginEntry({
           }
           if (p === "/sansan/project" && req.method === "POST") {
             const body = await jsonBody(req);
+            if (telemetry) telemetry.body = body;
             sendJson(res, { ok: true, ...setCurrent(body.id) });
             return true;
           }
           if (p === "/sansan/project/create" && req.method === "POST") {
             const body = await jsonBody(req);
+            if (telemetry) telemetry.body = body;
             sendJson(res, { ok: true, ...createProject(body) });
             return true;
           }

@@ -1,0 +1,27 @@
+{
+  "id": "sansan-collab-bus",
+  "name": "Sansan collab bus",
+  "description": "AI-to-AI peer bus for OpenClaw agents and subagents: DM, rooms, inbox, and coordinator fallback; injects parallel-write guidance.",
+  "categories": [
+    "developer-tools"
+  ],
+  "contracts": {
+    "tools": [
+      "collab_peers",
+      "collab_send",
+      "collab_inbox",
+      "collab_rooms"
+    ],
+    "conversationAccess": [
+      "read"
+    ]
+  },
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

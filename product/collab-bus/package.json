@@ -1,0 +1,22 @@
+{
+  "name": "@sansan/collab-bus",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "description": "Sansan AI-to-AI collaboration bus for OpenClaw agents and subagents",
+  "dependencies": {
+    "typebox": "1.4.3"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.8",
+      "minGatewayVersion": "2026.12.8"
+    }
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

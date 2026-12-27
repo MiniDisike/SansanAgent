@@ -1,0 +1,161 @@
+/* Sansan 总调度台 · 信号灯体系
+   识别语言：嵌入式晶体管仪表灯 + 柔光玻璃信号灯。
+   纪律：低调不刺眼；灯亮的是同色系浅一档，不是白光；只有可视区内播放动画。 */
+
+/* ── 顶栏晶体管仪表灯面板 ─────────────────────────────── */
+.lamps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 30px;
+  padding: 0 11px 0 9px;
+  border-radius: 8px;
+  background: linear-gradient(var(--lamp-panel-1), var(--lamp-panel-2) 55%, color-mix(in srgb, var(--lamp-panel-2) 80%, var(--lamp-panel-1)));
+  box-shadow: inset 0 1.5px 2.5px rgba(40, 28, 10, .3), inset 0 0 0 .5px rgba(40, 28, 10, .28), inset 0 -1px 0 rgba(255, 255, 255, .35), 0 1px 0 rgba(255, 255, 255, .85);
+}
+html.dk .lamps {
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, .65), inset 0 0 0 .5px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .05);
+}
+.lamp { display: flex; align-items: center; gap: 6px; position: relative; }
+.bz {
+  width: 18px; height: 18px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; position: relative;
+  background:
+    repeating-conic-gradient(rgba(40, 30, 20, .16) 0 5deg, rgba(255, 255, 255, .08) 5deg 10deg),
+    radial-gradient(circle at 35% 28%, var(--lamp-bz-1) 0%, var(--lamp-bz-2) 45%, var(--lamp-bz-3) 80%, var(--lamp-bz-4) 100%);
+  box-shadow: 0 1.5px 1.5px var(--lamp-bz-shadow), 0 0 0 .5px rgba(30, 20, 10, .4), inset 0 .5px 0 rgba(255, 255, 255, .7), 0 0 9px var(--spill);
+}
+html.dk .bz {
+  box-shadow: 0 1.5px 1.5px var(--lamp-bz-shadow), 0 0 0 .5px rgba(0, 0, 0, .7), inset 0 .5px 0 rgba(255, 255, 255, .35), 0 0 9px var(--spill);
+}
+.dome {
+  width: 12px; height: 12px; border-radius: 50%; position: relative;
+  background: radial-gradient(circle at 50% 58%, var(--hot) 0%, var(--mid) 30%, var(--deep) 72%, #0b0906 100%);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .35), inset 0 1px 1px rgba(255, 255, 255, .18), 0 0 0 .5px rgba(0, 0, 0, .4), 0 0 4px var(--glow), 0 0 9px var(--spill);
+  animation: breathe 3.4s ease-in-out infinite;
+}
+.dome:before {
+  content: ""; position: absolute; inset: 2.5px 2.5px 2px; border-radius: 50%;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .12) 0 .6px, transparent .6px 1.4px);
+  opacity: .6;
+}
+.dome:after {
+  content: ""; position: absolute; left: 2px; top: 1.2px; width: 6px; height: 3.6px; border-radius: 50%;
+  background: linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, 0));
+  transform: rotate(-28deg);
+}
+.lamp.g { --hot: #d8f8e2; --mid: #5fd38c; --deep: #16603a; --glow: rgba(95, 211, 140, .45); --spill: rgba(95, 211, 140, .18); }
+.lamp.b { --hot: #dcefff; --mid: #5fb2f0; --deep: #174a8a; --glow: rgba(95, 178, 240, .45); --spill: rgba(95, 178, 240, .18); }
+.lamp.a { --hot: #ffefcd; --mid: #f0ae4e; --deep: #87470f; --glow: rgba(240, 174, 78, .45); --spill: rgba(240, 174, 78, .18); }
+.lamp.a .dome { animation: none; }
+.lamp.b .dome { animation-duration: 2.2s; }
+.lamp .lb {
+  font: 600 10px var(--sans); letter-spacing: .6px;
+  color: var(--lamp-label); text-shadow: 0 1px 0 rgba(255, 255, 255, .65);
+}
+html.dk .lamp .lb { text-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
+.lamp .nv {
+  font: 600 12px var(--mono); color: var(--lamp-num);
+  font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); min-width: 8px;
+}
+html.dk .lamp .nv { text-shadow: none; }
+.lamps .sep { width: 1px; height: 14px; background: rgba(40, 28, 10, .18); box-shadow: 1px 0 0 rgba(255, 255, 255, .55); }
+html.dk .lamps .sep { background: rgba(0, 0, 0, .55); box-shadow: 1px 0 0 rgba(255, 255, 255, .05); }
+
+@keyframes breathe {
+  0%, 100% { filter: brightness(.94); }
+  50% { filter: brightness(1.06); }
+}
+
+/* ── 开发模式红灯（顶栏工作区名后，无文字） ──────────── */
+.devdot {
+  width: 6px; height: 6px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 30%, #ff8f7d, #d8382a 60%, #a8261b);
+  box-shadow: 0 0 0 1.5px rgba(216, 56, 42, .14), 0 0 6px rgba(216, 56, 42, .55);
+}
+html.dk .devdot { box-shadow: 0 0 0 1.5px rgba(216, 56, 42, .2), 0 0 6px rgba(216, 56, 42, .55); }
+
+/* ── 小圆信号灯 .ml（8px 磨砂） ─────────────────────── */
+.ml, .bl { --mid: #bdb7ad; --lit: #dcd7cf; }
+.ml.done, .bl.done { --mid: #4fbf83; --lit: #9ee8bf; }
+.ml.warn, .bl.warn { --mid: #e9a64a; --lit: #ffd79a; }
+.ml.alert, .bl.alert { --mid: #e56a55; --lit: #ffb3a3; }
+.ml.info, .bl.info { --mid: #5ea6e6; --lit: #b5dcff; }
+html.dk .ml.off, html.dk .bl.off { --mid: #4a4d50; --lit: #6a6d70; }
+
+.ml {
+  width: 8px; height: 8px; border-radius: 50%;
+  display: inline-block; flex: none; position: relative; overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--lit) 75%, var(--mid)) 0%, var(--mid) 62%, color-mix(in srgb, var(--mid) 82%, #6b6458) 100%);
+  box-shadow: 0 0 0 .5px color-mix(in srgb, var(--mid) 45%, transparent), 0 0 4px color-mix(in srgb, var(--mid) 30%, transparent), 0 .5px 1px rgba(30, 20, 10, .12);
+}
+html.dk .ml { box-shadow: 0 0 0 .5px color-mix(in srgb, var(--mid) 40%, transparent), 0 0 5px color-mix(in srgb, var(--mid) 35%, transparent); }
+.ml:after {
+  content: ""; position: absolute; left: 12%; right: 12%; top: 4%; height: 44%;
+  border-radius: 50% / 60% 60% 40% 40%;
+  background: linear-gradient(rgba(255, 255, 255, .28), rgba(255, 255, 255, 0));
+}
+.ml.run:before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 60%, color-mix(in srgb, var(--lit) 70%, transparent) 82%, transparent 97%);
+  opacity: .75;
+  animation: rot 1.6s linear infinite;
+}
+.ml.alert.run { animation: lpulse 2s ease-in-out infinite; }
+.ml.off, .ml:not(.done):not(.warn):not(.alert):not(.info) { box-shadow: 0 0 0 .5px rgba(120, 110, 95, .25); }
+
+@keyframes rot { to { transform: rotate(360deg); } }
+@keyframes lpulse { 50% { filter: brightness(1.08); } }
+
+/* ── 竖向灯条 .bl（3.5px，无重线框） ─────────────────── */
+.bl {
+  width: 3.5px; border-radius: 999px; position: relative; overflow: hidden;
+  display: block; flex: none;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--mid) 88%, #6b6458) 0%,
+    var(--mid) 35%,
+    color-mix(in srgb, var(--lit) 55%, var(--mid)) 55%,
+    var(--mid) 75%,
+    color-mix(in srgb, var(--mid) 88%, #6b6458) 100%);
+  box-shadow: 0 0 0 .5px color-mix(in srgb, var(--mid) 30%, transparent), 0 0 5px color-mix(in srgb, var(--mid) 25%, transparent);
+}
+.bl:before {
+  content: ""; position: absolute; left: .9px; top: 2px; bottom: 2px; width: .8px; border-radius: 1px;
+  background: linear-gradient(rgba(255, 255, 255, .3), rgba(255, 255, 255, .08));
+}
+.bl.run:after {
+  content: ""; position: absolute; left: 0; right: 0; height: 48%; border-radius: 999px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--lit) 85%, transparent) 50%, transparent);
+  animation: barTraceUpDown 1.9s cubic-bezier(.45, .05, .55, .95) infinite alternate;
+}
+@keyframes barTraceUpDown {
+  0% { top: -48%; }
+  100% { top: 100%; }
+}
+
+/* ── 平凹色块灯（项目方块 / 插件图标） ───────────────── */
+.recess {
+  --mid: #4f86d6; --lit: #a9cbff;
+  width: 14px; height: 14px; border-radius: 4px; flex: none;
+  background: radial-gradient(70% 70% at 50% 50%, color-mix(in srgb, var(--lit) 60%, var(--mid)) 0%, var(--mid) 70%, color-mix(in srgb, var(--mid) 85%, #2a2520) 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .16), inset 0 0 0 .5px color-mix(in srgb, var(--mid) 60%, rgba(0, 0, 0, .2)), 0 1px 0 rgba(255, 255, 255, .45);
+}
+html.dk .recess { box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35), inset 0 0 0 .5px color-mix(in srgb, var(--mid) 50%, rgba(0, 0, 0, .4)), 0 1px 0 rgba(255, 255, 255, .06); }
+
+/* ── 动画纪律 ───────────────────────────────────────── */
+.f:not(.vis) .ml:before,
+.f:not(.vis) .bl:after { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dome { animation: none; }
+  .ml.run:before { animation: none; opacity: .35; }
+  .ml.alert.run { animation: none; }
+  .bl.run:after { animation: none; display: none; }
+  .track i.live:after,
+  .cell.w:after,
+  .prog i:after,
+  .tab.writing:after,
+  .vtab.writing:after,
+  .f.writing:before,
+  .f.writing:after { animation: none !important; }
+}

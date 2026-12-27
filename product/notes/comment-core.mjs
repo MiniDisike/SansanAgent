@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+import { PAD_MARK } from "../occupancy/lines.js";
 const BASE_MARK = "@sansan-base";
 const ALERT_MARK = "@sansan-alert";
 
@@ -285,6 +287,146 @@ export function classifyText(text, record, fileName) {
   return scanComments(text, fileName).map((span) => ({ ...span, kind: classify(span, safe) }));
 }
 
+// ---- 注释清单 / 提醒视图 / 完整视图 / 账本完整视图（补行回收与注释放行）----
+
+export function revOf(text) {
+  return crypto.createHash("sha256").update(String(text), "utf8").digest("hex").slice(0, 12);
+}
+
+function kindOfSpan(span, record) {
+  return span.body.trim() === PAD_MARK ? "pad" : classify(span, record);
+}
+
+function isFullLineSpan(span, lines) {
+  for (let n = span.startLine; n <= span.endLine; n += 1) {
+    const line = lines[n - 1] == null ? "" : lines[n - 1];
+    const from = n === span.startLine ? span.startCol : 0;
+    const to = n === span.endLine ? span.endCol : line.length;
+    if (line.slice(0, from).trim() !== "") return false;
+    if (line.slice(to).trim() !== "") return false;
+  }
+  return true;
+}
+
+
+
+export function listComments(text, record, fileName) {
+  const safe = normalizeRecord(record);
+  const src = String(text).replace(/\r\n/g, "\n");
+  const lines = src.split("\n");
+  const spans = scanComments(src, fileName).map((span) => ({ ...span, kind: kindOfSpan(span, safe), fullLine: isFullLineSpan(span, lines) }));
+  const groups = [];
+  for (const span of spans) {
+    const prev = groups[groups.length - 1];
+    if (prev && prev.fullLine && span.fullLine && span.startLine === prev.endLine + 1) {
+      prev.parts.push(span);
+      prev.endLine = span.endLine;
+      prev.endCol = span.endCol;
+      if (!prev.kinds.includes(span.kind)) prev.kinds.push(span.kind);
+      continue;
+    }
+    groups.push({ startLine: span.startLine, endLine: span.endLine, startCol: span.startCol, endCol: span.endCol, fullLine: span.fullLine, parts: [span], kinds: [span.kind] });
+  }
+  return groups.map((group, index) => ({
+    id: "c" + (index + 1),
+    startLine: group.startLine,
+    endLine: group.endLine,
+    startCol: group.startCol,
+    endCol: group.endCol,
+    fullLine: group.fullLine,
+    kind: group.kinds.length === 1 ? group.kinds[0] : "mixed",
+    kinds: group.kinds,
+    text: group.parts.map((part) => part.body).join("\n"),
+    parts: group.parts.map((part) => ({ startLine: part.startLine, endLine: part.endLine, startCol: part.startCol, endCol: part.endCol, kind: part.kind, fullLine: part.fullLine, body: part.body })),
+  }));
+}
+
+export function briefComments(comments) {
+  return (comments || []).map((c) => ({ id: c.id, startLine: c.startLine, endLine: c.endLine, kind: c.kind, kinds: c.kinds }));
+}
+
+function reminderOf(comment, ledger) {
+  if (comment.kinds.includes("pad")) {
+    return `[hidden-comment #${comment.id} lines ${comment.startLine}-${comment.endLine} kind=pad] 系统补行；可用 cleanup_pads 清理。`;
+  }
+  return `[hidden-comment #${comment.id} lines ${comment.startLine}-${comment.endLine} kind=${comment.kind}] 注释已隐藏；改码时 occupy 会返回完整注释，也可 read_comments 或直接访问注释文件 ${ledger}`;
+}
+
+/** 一般读代码的默认视图：代码照常返回，每段注释只给不含正文的提醒。 */
+export function reminderText(text, record, fileName, options = {}) {
+  const src = String(text).replace(/\r\n/g, "\n");
+  const comments = listComments(src, record, fileName);
+  const ledger = options.ledgerPath || `${fileName}.sansan-notes.json`;
+  const lines = src.split("\n");
+  const fullAt = new Map();
+  const trailingAt = new Map();
+  for (const comment of comments) {
+    if (comment.fullLine) {
+      fullAt.set(comment.startLine, comment);
+    } else {
+      const list = trailingAt.get(comment.endLine) || [];
+      list.push(comment);
+      trailingAt.set(comment.endLine, list);
+    }
+  }
+  const counts = { base: 0, work: 0, alert: 0, pad: 0 };
+  for (const comment of comments) for (const kind of comment.kinds) if (counts[kind] != null) counts[kind] += 1;
+  const head = [
+    "SANSAN-NOTES",
+    "下面是人类文档的读投影（提醒模式）。代码行以 L行号| 开头；注释正文不展开。",
+    `本文件隐藏注释 ${comments.length} 段：base ${counts.base}、work ${counts.work}、alert ${counts.alert}、pad ${counts.pad}。`,
+    `注释文件：${ledger}`,
+    '读完整注释：POST /other-ai/collab/read_comments {file, root, mode:"full"}；改码时 occupy 响应会带单元内完整注释；也可直接读注释文件（read_for_agent 传 comments:"full"，或 read_comments mode:"ledger"）。',
+  ];
+  const out = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const n = i + 1;
+    const whole = fullAt.get(n);
+    if (whole) {
+      out.push(reminderOf(whole, ledger));
+      i = whole.endLine - 1;
+      continue;
+    }
+    let line = lines[i];
+    const trailing = trailingAt.get(n) || [];
+    for (const comment of [...trailing].sort((a, b) => b.startCol - a.startCol)) {
+      if (comment.startLine === n && comment.endLine === n) line = line.slice(0, comment.startCol) + line.slice(comment.endCol);
+    }
+    line = `L${n}|${line}`;
+    for (const comment of trailing) line += ` [hidden-comment #${comment.id} kind=${comment.kind}]`;
+    out.push(line);
+  }
+  return `${head.join("\n")}\n${out.join("\n")}\n`;
+}
+
+/** 显式请求读注释时的完整视图：注释正文全部保留，并列出编号/行范围/类别。 */
+export function fullTextView(text, record, fileName, options = {}) {
+  const src = String(text).replace(/\r\n/g, "\n");
+  const comments = listComments(src, record, fileName);
+  const ledger = options.ledgerPath || `${fileName}.sansan-notes.json`;
+  const head = [
+    "SANSAN-NOTES",
+    `完整注释视图（显式请求）。注释文件：${ledger}`,
+    `注释 ${comments.length} 段：`,
+    ...comments.map((c) => `#${c.id} lines ${c.startLine}-${c.endLine} kind=${c.kind} ${JSON.stringify(c.text)}`),
+  ];
+  const body = src.split("\n").map((line, i) => `L${i + 1}|${line}`).join("\n");
+  return `${head.join("\n")}\n${body}\n`;
+}
+
+/** 直接访问注释文件：返回账本完整内容，并附源文件按当前内容扫描出的注释清单。 */
+export function ledgerDetailForAgent(record, options = {}) {
+  const safe = normalizeRecord(record);
+  const ledgerFile = options.ledgerFile || (options.sourceFile ? `${options.sourceFile}.sansan-notes.json` : "（未知注释文件）");
+  const comments = options.sourceText == null ? [] : listComments(options.sourceText, safe, options.fileName || "");
+  return [
+    "SANSAN-NOTES",
+    `注释账本（完整内容）。账本文件：${ledgerFile}`,
+    JSON.stringify(safe, null, 2),
+    "源文件注释清单（按当前内容扫描）：",
+    ...(comments.length ? comments.map((c) => `#${c.id} lines ${c.startLine}-${c.endLine} kind=${c.kind} ${JSON.stringify(c.text)}`) : ["（无注释）"]),
+  ].join("\n");
+}
 export function projectText(text, record, agent, fileName) {
   const safe = normalizeRecord(record);
   const src = String(text).replace(/\r\n/g, "\n");
@@ -348,6 +490,10 @@ export function stripProjectionText(text) {
     if (line.startsWith("基础注释：")) continue;
     if (line.startsWith("施工注释：")) continue;
     if (line.startsWith("强提醒：")) continue;
+    if (line.startsWith("[hidden-comment ")) continue;
+    if (line.startsWith("本文件隐藏注释")) continue;
+    if (line.startsWith("注释文件：")) continue;
+    if (line.startsWith("读完整注释：")) continue;
     const marked = /^L\d+\|(.*)$/.exec(line);
     kept.push(marked ? marked[1] : line);
   }

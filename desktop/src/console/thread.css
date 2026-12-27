@@ -1,0 +1,108 @@
+/* Sansan 总调度台 · 会话线程补充（消息流 / 工具 / 结果卡 / 输入区） */
+
+/* ── 头部补充 ─────────────────────────────────────── */
+.th-m #thElapsed { margin-left: auto; font: 400 11px var(--mono); color: var(--ink4); flex: none; }
+
+/* ── AI 消息：干净正文 + 步骤清单 ─────────────────── */
+.msg-a { display: flex; gap: 10px; margin-bottom: 18px; }
+.msg-a .aa {
+  width: 24px; height: 24px; border-radius: 8px; flex: none; margin-top: 1px;
+  display: grid; place-items: center;
+  font: 600 11px var(--sans); color: #fff;
+  background: linear-gradient(140deg, #8d74d6, #6a50b4);
+  box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .16), 0 1px 2px rgba(60, 40, 120, .18);
+}
+.msg-a .acol { flex: 1; min-width: 0; }
+.abub {
+  padding: 1px 0 0; background: none; box-shadow: none; border-radius: 0;
+  font-size: 13px; line-height: 1.68; color: var(--ink);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.abub.think { color: var(--ink3); }
+.abub.err {
+  color: var(--coral); padding: 9px 12px; border-radius: 10px;
+  background: color-mix(in srgb, var(--coral) 7%, var(--card));
+  box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--coral) 24%, transparent);
+}
+.abub + .step { margin-top: 14px; }
+.abub .md-pre {
+  margin: 8px 0; padding: 10px 12px; border-radius: 9px;
+  background: var(--card); box-shadow: var(--sh-1);
+  overflow: auto; font: 400 11.5px/1.65 var(--mono); white-space: pre;
+}
+html.dk .abub .md-pre { background: var(--card); box-shadow: 0 0 0 .5px var(--line); }
+.abub .md-code { padding: 1px 5px; border-radius: 5px; background: var(--well); font: 11.5px var(--mono); }
+.abub a { color: var(--cobalt); text-decoration: underline; text-underline-offset: 2px; }
+.abub b { font-weight: 600; }
+
+/* 用户气泡保留换行 */
+.msg-u .bub { white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg-u .bub .tm { display: block; font: 400 10.5px var(--mono); color: var(--ink4); margin-bottom: 3px; }
+
+/* ── 工具 ────────────────────────────────────────── */
+.tool .rs { color: var(--ink3); max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 11px var(--mono); flex: none; }
+
+/* ── 空状态 / 错误 ────────────────────────────────── */
+.th-empty { padding: 28px 8px; text-align: center; font-size: 12.5px; line-height: 1.6; color: var(--ink3); }
+.th-err {
+  margin: 2px 0 12px; padding: 9px 12px; border-radius: 9px;
+  font-size: 12px; line-height: 1.55; color: var(--coral);
+  background: var(--r-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ── 结果条 ──────────────────────────────────────── */
+.result.aborted { background: color-mix(in srgb, var(--amber) 9%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 24%, transparent); }
+.result.aborted svg.i { color: var(--amber); }
+.result.err { background: color-mix(in srgb, var(--coral) 9%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--coral) 24%, transparent); }
+.result.err svg.i { color: var(--coral); }
+.result .m .plus, .result .m .minus { margin-left: 5px; }
+
+/* ── 环境 / 变更列表 ───────────────────────────────── */
+.th-env, .th-diff {
+  border-radius: 11px; overflow: hidden;
+  background: var(--card);
+  box-shadow: var(--sh-1);
+}
+html.dk .th-env, html.dk .th-diff { box-shadow: 0 0 0 .5px var(--line), 0 1px 2px rgba(0, 0, 0, .22); }
+.th-env .er, .th-diff .dr {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 12px; font-size: 12.5px;
+}
+.th-env .er + .er, .th-diff .dr + .dr { border-top: 1px solid var(--line); }
+.th-env .er > span { width: 52px; flex: none; color: var(--ink3); font-size: 12px; }
+.th-env .er > b {
+  min-width: 0; font-weight: 500; font-size: 12px; color: var(--ink2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.th-diff .dr .lg { flex: none; min-width: 36px; color: var(--violet); font-size: 11px; font-weight: 500; }
+.th-diff .dr .ar { flex: 1; min-width: 0; color: var(--ink2); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th-diff .dr .n { flex: none; color: var(--ink4); font-size: 11px; }
+
+/* ── 输入区 ──────────────────────────────────────── */
+.comp .filechip { max-width: 132px; height: 24px; padding: 0 4px 0 8px; gap: 4px; }
+.comp .filechip .fn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comp .filechip .fx {
+  width: 15px; height: 15px; border-radius: 4px;
+  display: grid; place-items: center;
+  color: var(--ink3); font-size: 12px; line-height: 1;
+}
+.comp .filechip .fx:hover { background: var(--well-deep); color: var(--ink); }
+.send.stop, html:not(.dk) .send.stop {
+  color: #fff;
+  background: linear-gradient(#d96a55, #b8442f);
+  box-shadow: 0 1px 2px rgba(120, 30, 15, .32), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+/* ── 指派浮层 ────────────────────────────────────── */
+#thTargetPop { width: 236px; padding: 6px; border-radius: 12px; }
+#thTargetPop .trow {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%; height: 34px; padding: 0 10px; border-radius: 8px;
+  font-size: 12.5px; color: var(--ink2); text-align: left;
+  transition: background .12s, color .12s;
+}
+#thTargetPop .trow:hover { background: var(--well); color: var(--ink); }
+#thTargetPop .trow.on { background: var(--well); color: var(--ink); font-weight: 600; }
+#thTargetPop .trow i { width: 3px; height: 14px; border-radius: var(--r-pill); background: var(--c, var(--violet)); flex: none; }
+#thTargetPop .trow .k { margin-left: auto; font: 400 10.5px var(--mono); color: var(--ink4); font-weight: 400; }

@@ -1,8 +1,6 @@
 #!/usr/bin/env node
-/**
- * First-run: write SansanCodeAgent state config with this folder's absolute paths.
- * Product name is SansanCodeAgent. Do not treat this as a separate 龙虾 install.
- */
+
+
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,20 +18,25 @@ const workspace = path.join(home, "workspace");
 const occupancy = path.join(home, "product", "occupancy");
 const warden = path.join(home, "product", "task-warden");
 const roles = path.join(home, "product", "roles");
+const collabBus = path.join(home, "product", "collab-bus");
+const builtinSkills = path.join(home, "product", "skills");
 
 fs.mkdirSync(stateDir, { recursive: true });
 fs.mkdirSync(workspace, { recursive: true });
 
-function token() {
-  if (fs.existsSync(cfgPath)) {
-    try {
-      const prev = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
-      const t = prev?.gateway?.auth?.token;
-      if (typeof t === "string" && t.length >= 16) return t;
-    } catch {
-      /* replace */
-    }
+function readJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
   }
+}
+
+const prev = fs.existsSync(cfgPath) ? readJson(cfgPath) : null;
+
+function token() {
+  const t = prev?.gateway?.auth?.token;
+  if (typeof t === "string" && t.length >= 16) return t;
   return crypto.randomBytes(24).toString("hex");
 }
 
@@ -79,10 +82,11 @@ const cfg = {
   plugins: {
     entries: {
       occupancy: { enabled: true },
-      "task-warden": { enabled: true },
+      "task-warden": { enabled: true, hooks: { allowConversationAccess: true } },
       "sansan-roles": { enabled: true, hooks: { allowConversationAccess: true } },
+      "sansan-collab-bus": { enabled: true, hooks: { allowConversationAccess: true } },
     },
-    load: { paths: [occupancy, warden, roles] },
+    load: { paths: [occupancy, warden, roles, collabBus] },
   },
   talk: { agentId: "coordinator" },
   gateway: {
@@ -100,14 +104,19 @@ const cfg = {
       "write_unit",
       "commit_unit",
       "read_for_agent",
+      "seal_unit",
+      "takeover_unit",
       "warden_check",
+      "warden_claim",
+      "warden_require",
       "warden_record",
+      "verify_run",
+      "warden_review",
       "warden_present",
-      "warden_results",
       "warden_voice",
       "warden_handover",
+      "warden_brief",
       "patch_pipeline",
-      "warden_brain",
       "window_roster",
       "standing_forms",
       "append_form_row",
@@ -115,10 +124,29 @@ const cfg = {
       "open_role_picker",
       "assign_task",
       "window_report",
+      "collab_peers",
+      "collab_send",
+      "collab_inbox",
+      "collab_rooms",
     ],
   },
   meta: { lastTouchedVersion: "2026.12.8" },
 };
+
+const extensions = readJson(path.join(stateDir, "sansan-extensions.json"));
+if (extensions && typeof extensions === "object") {
+  for (const [id, p] of Object.entries(extensions.plugins || {})) {
+    if (!p || typeof p.path !== "string" || !fs.existsSync(p.path) || cfg.plugins.entries[id]) continue;
+    cfg.plugins.load.paths.push(p.path);
+    cfg.plugins.entries[id] = { enabled: p.enabled !== false };
+  }
+}
+const skillDirs = [
+  builtinSkills,
+  ...(Array.isArray(prev?.skills?.load?.extraDirs) ? prev.skills.load.extraDirs : []),
+  ...(Array.isArray(extensions?.skillDirs) ? extensions.skillDirs : []),
+].filter((d, i, all) => typeof d === "string" && d && all.indexOf(d) === i && fs.existsSync(d));
+if (skillDirs.length) cfg.skills = { load: { extraDirs: skillDirs } };
 
 fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
 const marker = path.join(stateDir, "SANSAN.txt");

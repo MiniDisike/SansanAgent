@@ -23,11 +23,8 @@ export function gatewayCall(method, params) {
   return { status: result.status, json, stderr: result.stderr };
 }
 
-/**
- * Do not call chat.inject synchronously from a Gateway method/HTTP handler:
- * that nested RPC deadlocks the loopback Gateway. Queue it after this turn
- * of the event loop so the current RPC can finish first.
- */
+
+
 const pending = [];
 let flushTimer = null;
 
@@ -106,10 +103,8 @@ export function composeReport({ from, targets, summary, reason }) {
     .join("\n");
 }
 
-/**
- * If report-to is set, inject into every target. If unset, do nothing
- * (model may choose via window_report).
- */
+
+
 export function deliverHardReport({ sessionKey, serial, summary, reason }) {
   const from = serial ? bySerial(serial) : sessionKey ? bySession(sessionKey) : null;
   if (!from) {

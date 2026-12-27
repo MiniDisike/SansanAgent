@@ -10,3 +10,17 @@ node_modules/
 *.tmp
 Thumbs.db
 .DS_Store
+
+# 桌面版（Electron）本地依赖、离线打包缓存、打包产物与测试截图（均可由 npm install / npm run pack / npm test 重建）
+/desktop/node_modules/
+/desktop/cache/
+/desktop/release/
+/desktop/test/screenshots/
+
+# ── 不进公开仓：施工记录、备份、协作过程数据（均可由本地重建或本就属过程产物）──
+/desktop/test/
+/backups/
+/.warden/
+/workspace/.warden/
+/docs/
+*.sansan-notes.json

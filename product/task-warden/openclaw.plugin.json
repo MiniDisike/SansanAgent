@@ -1,17 +1,26 @@
 {
   "id": "task-warden",
   "name": "Task warden",
-  "description": "Verbatim requirement lock, delivery/pre-exec gates, patch pipeline, handover keep-going. Does not replace occupancy writes.",
-  "categories": ["developer-tools"],
+  "description": "Sansan 工序内核：原话认领、需求 BOM、工单首件检验、联锁、对账、长期身份简报（软件化约束，非提示词）。",
+  "categories": [
+    "developer-tools"
+  ],
   "contracts": {
     "tools": [
       "warden_check",
+      "warden_claim",
+      "warden_require",
       "warden_record",
+      "verify_run",
+      "warden_review",
+      "patch_pipeline",
       "warden_present",
-      "warden_results",
-      "warden_voice",
       "warden_handover",
-      "patch_pipeline"
+      "warden_brief",
+      "warden_voice"
+    ],
+    "conversationAccess": [
+      "read"
     ]
   },
   "activation": {

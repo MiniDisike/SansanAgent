@@ -2,11 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
-/**
- * Static protocol last. Verbatim user sentences from c0bb7cd team-guard.mjs
- * (9.26V1), plus R32 quote from 7bc65b6 patch-pipeline.mjs header.
- * Models must not rewrite this file; host hashes it.
- */
+
+
 export const PROTOCOL_TEXT = `# 任务监督协议（主机哈希，模型不可改）
 
 这不是风格建议。闸在 Gateway 工具策略里。check 红了不许说完成；空 done 会被拒。

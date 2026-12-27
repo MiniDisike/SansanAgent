@@ -1,9 +1,9 @@
 {
   "name": "@sansan/task-warden",
-  "version": "0.1.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
-  "description": "SansanCodeAgent task-warden gates",
+  "description": "Sansan 工序内核：原话认领、需求 BOM、工单首件检验、联锁、对账、长期身份简报、外部 AI 协作",
   "dependencies": {
     "typebox": "1.4.3"
   },
@@ -15,5 +15,8 @@
       "pluginApi": ">=2026.12.8",
       "minGatewayVersion": "2026.12.8"
     }
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
   }
 }

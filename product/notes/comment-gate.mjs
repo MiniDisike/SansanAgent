@@ -2,25 +2,38 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  briefComments,
   closeRound,
   classifyText,
   emptyRecord,
+  fullTextView,
+  ledgerDetailForAgent,
   ledgerForAgent,
+  listComments,
   normalizeRecord,
   ownFromDiff,
   projectText,
+  reminderText,
+  revOf,
   seedLedgerFromSource,
   stripProjectionText,
 } from "./comment-core.mjs";
+import { PAD_MARK } from "../occupancy/lines.js";
 
 export {
+  briefComments,
   closeRound,
   classifyText,
   emptyRecord,
+  fullTextView,
+  ledgerDetailForAgent,
   ledgerForAgent,
+  listComments,
   normalizeRecord,
   ownFromDiff,
   projectText,
+  reminderText,
+  revOf,
   seedLedgerFromSource,
   stripProjectionText,
 };
@@ -105,7 +118,10 @@ export function loadRecord(file) {
 export function saveRecord(file, record) {
   const side = ledgerPath(file);
   fs.mkdirSync(path.dirname(side), { recursive: true });
-  fs.writeFileSync(side, JSON.stringify(normalizeRecord(record), null, 2));
+  const text = JSON.stringify(normalizeRecord(record), null, 2);
+  const tmp = `${side}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmp, text);
+  fs.renameSync(tmp, side);
 }
 
 export function absorbCommittedComments({ file, before, after, agent }) {
@@ -113,11 +129,36 @@ export function absorbCommittedComments({ file, before, after, agent }) {
   const had = fs.existsSync(ledgerPath(file));
   const record = had ? loadRecord(file) : { ...emptyRecord(), roundOpen: true };
   if (!record.roundOpen) return record;
-  const added = ownFromDiff(before, after, record, agent, path.basename(file));
+  // 系统补行不是施工注释，不记进账本 own。
+  const added = ownFromDiff(before, after, record, agent, path.basename(file)).filter((item) => String(item.text).trim() !== "⟪sansan:pad⟫");
   if (!added.length && !had) return record;
   record.own = record.own.concat(added);
   saveRecord(file, record);
   return record;
+}
+
+
+
+export function removeOwnFromLedger(file, spec) {
+  const side = ledgerPath(file);
+  if (!fs.existsSync(side)) return { removed: 0, remaining: 0, existed: false };
+  const record = loadRecord(file);
+  const before = record.own.length;
+  if (spec === "all") record.own = [];
+  else if (spec === "pads") record.own = record.own.filter((item) => String(item.text).trim() !== PAD_MARK);
+  else if (Array.isArray(spec)) {
+    const set = new Set(spec.map((x) => String(x)));
+    record.own = record.own.filter((item) => !set.has(item.text));
+  } else {
+    throw Object.assign(new Error('remove_own 必须是文本数组、"pads" 或 "all"'), {
+      code: "invalid_param",
+      details: { param: "ledger.remove_own", value: spec ?? null },
+      retryable: false,
+      nextActions: ['传 ["注释正文"]、"pads" 或 "all"'],
+    });
+  }
+  saveRecord(file, record);
+  return { removed: before - record.own.length, remaining: record.own.length, existed: true };
 }
 
 export function writeSample(file = samplePath) {
@@ -133,11 +174,16 @@ export function readForHuman(file = samplePath) {
 
 export function readForAgent(file = samplePath, options = {}) {
   const agent = options.agent || "";
+  const fileName = path.basename(file);
   if (file.endsWith(".sansan-notes.json")) {
     const source = file.slice(0, -".sansan-notes.json".length);
-    return `${ledgerForAgent(loadRecord(source))}\n`;
+    const sourceText = fs.existsSync(source) ? fs.readFileSync(source, "utf8") : "";
+    return `${ledgerDetailForAgent(loadRecord(source), { sourceFile: source, sourceText, fileName: path.basename(source), ledgerFile: file })}\n`;
   }
-  return projectText(readForHuman(file), loadRecord(file), agent, path.basename(file));
+  const text = readForHuman(file);
+  const record = loadRecord(file);
+  if (options.comments === "full") return fullTextView(text, record, fileName, { agent, ledgerPath: ledgerPath(file) });
+  return reminderText(text, record, fileName, { ledgerPath: ledgerPath(file) });
 }
 
 export function endRound(file = samplePath) {
@@ -234,6 +280,19 @@ export function checkSample(file = samplePath) {
   must(pyView.includes("脚手架句"), "python base sentence missing");
   must(pyView.includes("print(1)"), "python code missing");
   must(!pyView.includes("施工句"), "python work sentence leaked");
+  const defaultRead = readForAgent(file, { agent: "writer-a" });
+  for (const secret of HIDDEN_FROM_A) must(!defaultRead.includes(secret), "default read leaked " + secret);
+  const reminded = reminderText(human, record, fileName, { ledgerPath: ledgerPath(file) });
+  for (const secret of HIDDEN_FROM_A) must(!reminded.includes(secret), "reminder leaked " + secret);
+  must(reminded.includes("[hidden-comment #c"), "reminder missed markers");
+  must(reminded.includes("注释文件：" + ledgerPath(file)), "reminder missed ledger path");
+  const fullView = fullTextView(human, record, fileName, { ledgerPath: ledgerPath(file) });
+  for (const secret of HIDDEN_FROM_A) must(fullView.includes(secret), "full view lost " + secret);
+  const padView = reminderText("const x = 1;\n// ⟪sansan:pad⟫\n", record, fileName);
+  must(padView.includes("kind=pad"), "pad reminder missing");
+  must(!padView.includes("⟪sansan:pad⟫"), "pad reminder leaked body");
+  const detail = ledgerDetailForAgent(record, { sourceFile: file, sourceText: human, fileName });
+  must(detail.includes("本轮自写可见句"), "ledger detail missed own text");
   return { ok: problems.length === 0, problems, agent };
 }
 

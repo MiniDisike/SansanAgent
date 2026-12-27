@@ -6,7 +6,10 @@ import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import {
   occupy,
   writeUnit,
+  writePatch,
   commitUnit,
+  sealUnit,
+  takeoverUnit,
   snapshot,
   blockMutatingFs,
   resolveFile,
@@ -25,10 +28,19 @@ function toolResult(details) {
   };
 }
 
-function fail(message) {
+function fail(err) {
+  const message = err?.message || String(err);
+  const details = {
+    ok: false,
+    error: message,
+    ...(err?.code ? { code: err.code } : {}),
+    ...(err?.details || {}),
+    retryable: !!err?.retryable,
+    nextActions: Array.isArray(err?.nextActions) ? err.nextActions : [],
+  };
   return {
     content: [{ type: "text", text: message }],
-    details: { ok: false, error: message },
+    details,
     isError: true,
   };
 }
@@ -58,6 +70,9 @@ export default definePluginEntry({
                 start_anchor: Type.String({
                   description: "Unique substring at the start of the unit (e.g. export function greet().",
                 }),
+                end_anchor: Type.Optional(Type.String({
+                  description: "Optional unique substring on the last line of the unit; overrides automatic range detection.",
+                })),
                 lease_ms: Type.Optional(Type.Integer({ minimum: 1000 })),
               }),
               async execute(_id, params) {
@@ -67,12 +82,13 @@ export default definePluginEntry({
                       agent: agentOf(ctx, params),
                       file: params.file,
                       startAnchor: params.start_anchor,
+                      endAnchor: params.end_anchor,
                       leaseMs: params.lease_ms,
                       workspaceDir,
                     }),
                   );
                 } catch (err) {
-                  return fail(err.message);
+                  return fail(err);
                 }
               },
             },
@@ -95,7 +111,41 @@ export default definePluginEntry({
                     }),
                   );
                 } catch (err) {
-                  return fail(err.message);
+                  return fail(err);
+                }
+              },
+            },
+            {
+              name: "write_patch",
+              label: "Patch occupied unit",
+              description:
+                "Apply a unified diff or [{start, lines}] hunks to the occupied unit's draft using unit-local line numbers. Validates the result against the unit line budget. Does not commit to disk. 默认全有或全无：任一 hunk 被拒返回 patch.rejected 且草稿不变；只有显式 partial:true 才部分应用。大单元优先用 write_patch 小补丁（单次请求 JSON ≤64KB）。",
+              parameters: Type.Object({
+                unit_id: Type.String(),
+                patch: Type.Union([
+                  Type.String({ description: "Unified diff text with @@ -a,b +c,d @@ hunks." }),
+                  Type.Array(
+                    Type.Object({
+                      start: Type.Integer({ minimum: 0 }),
+                      lines: Type.Array(Type.String()),
+                      delete: Type.Optional(Type.Integer({ minimum: 0 })),
+                    }),
+                  ),
+                ]),
+                partial: Type.Optional(Type.Boolean({ description: "显式 true 时才允许只应用有效 hunk、其余被拒；默认 false（全有或全无）。" })),
+              }),
+              async execute(_id, params) {
+                try {
+                  return toolResult(
+                    writePatch({
+                      agent: agentOf(ctx, params),
+                      unitId: params.unit_id,
+                      patch: params.patch,
+                      partial: params.partial === true,
+                    }),
+                  );
+                } catch (err) {
+                  return fail(err);
                 }
               },
             },
@@ -103,9 +153,11 @@ export default definePluginEntry({
               name: "commit_unit",
               label: "Commit occupied unit",
               description:
-                "Splice the unit draft back into the shared file by re-finding the content-stable anchor, then release the lease.",
+                "Splice the unit draft back into the shared file by re-finding the content-stable anchor, then release the lease. 若单元片段在占位期间被协议外改动，返回 unit.stale 且不覆盖；带 overwrite:true 才明示覆盖。",
               parameters: Type.Object({
                 unit_id: Type.String(),
+                conserve: Type.Optional(Type.Boolean()),
+                overwrite: Type.Optional(Type.Boolean({ description: "显式 true 才允许覆盖盘外改动（unit.stale）；默认 false。" })),
               }),
               async execute(_id, params) {
                 try {
@@ -113,10 +165,47 @@ export default definePluginEntry({
                     commitUnit({
                       agent: agentOf(ctx, params),
                       unitId: params.unit_id,
+                      conserve: params.conserve,
+                      overwrite: params.overwrite === true,
                     }),
                   );
                 } catch (err) {
-                  return fail(err.message);
+                  return fail(err);
+                }
+              },
+            },
+            {
+              name: "seal_unit",
+              label: "Seal (locally confirm) unit",
+              description:
+                "局部确定/封板：把写单元提交并确定下来，整文件总行数不变（变短自动补占位注释行，变长且下方有并行单元时报 LINE_BUDGET_EXCEEDED 并给出协商办法）。可用 handover_to 指定接手的窗口/AI。盘外改动同样返回 unit.stale，overwrite:true 才明示覆盖。",
+              parameters: Type.Object({
+                unit_id: Type.String(),
+                handover_to: Type.Optional(Type.String()),
+                note: Type.Optional(Type.String()),
+                overwrite: Type.Optional(Type.Boolean({ description: "显式 true 才允许覆盖盘外改动（unit.stale）；默认 false。" })),
+              }),
+              async execute(_id, params) {
+                try {
+                  return toolResult(sealUnit({ agent: agentOf(ctx, params), unitId: params.unit_id, handoverTo: params.handover_to, note: params.note, overwrite: params.overwrite === true }));
+                } catch (err) {
+                  return fail(err);
+                }
+              },
+            },
+            {
+              name: "takeover_unit",
+              label: "Take over a sealed unit",
+              description: "接手已封板的模块：新开同锚点写单元，行预算 = 封板时的行数（继续守恒，别的窗口锚点不漂移）。",
+              parameters: Type.Object({
+                unit_id: Type.String(),
+                lease_ms: Type.Optional(Type.Integer({ minimum: 1000 })),
+              }),
+              async execute(_id, params) {
+                try {
+                  return toolResult(takeoverUnit({ agent: agentOf(ctx, params), unitId: params.unit_id, leaseMs: params.lease_ms }));
+                } catch (err) {
+                  return fail(err);
                 }
               },
             },
@@ -124,9 +213,10 @@ export default definePluginEntry({
               name: "read_for_agent",
               label: "Read file for agent",
               description:
-                "读一份文件的投影。屏幕上的文档仍是源文件；这里不返回被禁止的那一种注释行。基础注释、施工注释、强提醒各有一个开关，开关覆盖该文件里这一种的全部。基础注释是人类命令，只认账本里的 @sansan-base。你写的 // 和 /* */ 归施工注释。本轮你自己写的施工注释，在本轮结束前仍会返回。强提醒是账本里的 @sansan-alert。投影开头会写明这三种和当前的允许或禁止。",
+                "读一份文件的提醒视图（默认）：代码照常返回，注释正文不展开，只给编号/行范围/类别提醒和注释文件路径。改码时 occupy 响应会带单元内完整注释，也可传 comments:\"full\" 显式读全部注释，或直接读 <文件>.sansan-notes.json 账本。",
               parameters: Type.Object({
                 file: Type.String({ description: "Workspace-relative or absolute file path." }),
+                comments: Type.Optional(Type.Union([Type.Literal("reminder"), Type.Literal("full")], { description: "reminder（默认）只提醒；full 显式请求完整注释正文。" })),
               }),
               async execute(_id, params) {
                 try {
@@ -134,10 +224,10 @@ export default definePluginEntry({
                   return toolResult({
                     ok: true,
                     file,
-                    text: readForAgent(file, { agent: agentOf(ctx, params) }),
+                    text: readForAgent(file, { agent: agentOf(ctx, params), comments: params.comments }),
                   });
                 } catch (err) {
-                  return fail(err.message);
+                  return fail(err);
                 }
               },
             },
@@ -205,3 +295,4 @@ export default definePluginEntry({
     });
   },
 });
+

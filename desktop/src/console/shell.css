@@ -1,0 +1,137 @@
+/* Sansan 总调度台 · 外壳：顶栏 / 页面切换 / 状态栏 */
+
+.titlebar {
+  height: 48px; flex: none;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 0 0 16px;
+  position: relative;
+  background: color-mix(in srgb, var(--card) 46%, var(--side));
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .62);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+html.dk .titlebar {
+  background: color-mix(in srgb, var(--card) 55%, var(--win));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+.titlebar button, .titlebar .ws, .titlebar .cmdk, .titlebar .lamps { -webkit-app-region: no-drag; }
+
+.brand { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; letter-spacing: .01em; min-width: 242px; color: var(--ink); }
+.mark {
+  width: 22px; height: 22px; border-radius: 6.5px;
+  background:
+    radial-gradient(130% 130% at 32% 22%, rgba(255, 255, 255, .18), transparent 58%),
+    radial-gradient(120% 120% at 68% 112%, rgba(0, 0, 0, .18), transparent 62%),
+    conic-gradient(from 210deg, #3a6fd8 0%, #7d5fd4 22%, #2f9a72 50%, #c08f2e 76%, #3a6fd8 100%);
+  position: relative;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .2), inset 0 0 0 .5px rgba(255, 255, 255, .38), inset 0 -1px 2px rgba(0, 0, 0, .2);
+  flex: none;
+}
+.mark::after {
+  content: ""; position: absolute; inset: 5px; border-radius: 3px;
+  background: var(--paper);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .26), inset 0 -1px 0 rgba(255, 255, 255, .6);
+}
+html.dk .mark::after { background: var(--win); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), inset 0 -1px 0 rgba(255, 255, 255, .06); }
+.ws {
+  display: flex; align-items: center; gap: 5px;
+  height: 28px; padding: 0 8px; border-radius: 7px;
+  font-weight: 500; color: var(--ink2); font-size: 12.5px;
+  transition: background .15s, color .15s;
+}
+.ws:hover { background: var(--well); color: var(--ink); }
+.ws .devdot { position: static; margin: 0 0 0 6px; }
+
+.tb-r { margin-left: auto; display: flex; align-items: center; gap: 8px; height: 100%; }
+
+.cmdk {
+  display: flex; align-items: center; gap: 8px;
+  width: 224px; height: 30px; padding: 0 9px;
+  border-radius: 8px; color: var(--ink3); font-size: 12px;
+  white-space: nowrap; overflow: hidden;
+  transition: color .15s;
+}
+.cmdk:hover { color: var(--ink2); }
+.cmdk span { overflow: hidden; text-overflow: ellipsis; }
+.cmdk kbd {
+  margin-left: auto; font: 500 10.5px var(--mono); color: var(--ink3);
+  padding: 1px 5px; border-radius: 4px; background: var(--well-deep);
+}
+
+.wctl { display: flex; height: 100%; margin-left: 4px; }
+.wctl button { width: 44px; height: 100%; display: grid; place-items: center; color: var(--ink2); transition: background .15s, color .15s; }
+.wctl button:hover { background: var(--well); color: var(--ink); }
+html.dk .wctl button:hover { background: rgba(255, 255, 255, .06); }
+.wctl button.x:hover { background: #d8382a; color: #fff; }
+
+.body { flex: 1; display: flex; min-height: 0; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--paper); }
+.view { display: none; flex: 1; min-height: 0; }
+.view.on { display: flex; }
+
+/* ── 状态栏 ─────────────────────────────────────────── */
+.statusbar {
+  height: 28px; flex: none;
+  display: flex; align-items: center; gap: 18px;
+  padding: 0 14px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 42%, var(--side));
+  font: 400 11px var(--mono); color: var(--ink3);
+  letter-spacing: .01em;
+}
+html.dk .statusbar { background: color-mix(in srgb, var(--card) 42%, var(--win)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); }
+.statusbar .r { margin-left: auto; display: flex; gap: 18px; }
+.statusbar b { color: var(--ink2); font-weight: 500; }
+.mini-ag { display: flex; gap: 3px; }
+.mini-ag i { width: 12px; height: 3px; border-radius: 2px; background: var(--c); }
+
+/* 最近的外部改动：常驻前台，点击才跳转（不抢焦点） */
+.statusbar .st-act {
+  max-width: 42%; padding: 0 8px; height: 18px; line-height: 18px;
+  border-radius: 6px; cursor: pointer; user-select: none;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ink3); transition: background .12s, color .12s;
+}
+.statusbar .st-act:hover { background: var(--well); color: var(--ink2); }
+.statusbar .st-act.hot { color: var(--ink); }
+.statusbar .st-act.bad { color: var(--coral); }
+.statusbar .st-act[hidden] { display: none; }
+
+/* ── 浮层与提示 ─────────────────────────────────────── */
+.pop { position: absolute; z-index: 40; width: 392px; padding: 14px; border-radius: var(--r4); background: var(--veil); box-shadow: var(--sh-pop); opacity: 0; transform: translateY(-4px) scale(.98); pointer-events: none; transition: opacity .16s, transform .16s; }
+html.dk .pop { background: var(--card); }
+.pop.show { opacity: 1; transform: none; pointer-events: auto; }
+.pop h4 { font-size: 12.5px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 7px; color: var(--ink); }
+.ep { display: grid; grid-template-columns: 46px 1fr 24px; align-items: center; gap: 8px; padding: 7px 8px 7px 10px; border-radius: 8px; background: var(--well); margin-bottom: 6px; font-size: 11.5px; }
+.ep span { color: var(--ink3); font-weight: 500; font-size: 11px; }
+.ep code { font: 400 11px var(--mono); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.dk .ep { box-shadow: inset 0 1px 1px rgba(0, 0, 0, .3); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 38px; transform: translate(-50%, 16px);
+  padding: 9px 15px; border-radius: 10px;
+  background: rgba(35, 33, 29, .93); color: var(--ink-on-solid);
+  font-size: 12.5px; box-shadow: 0 12px 32px -10px rgba(0, 0, 0, .4);
+  opacity: 0; transition: opacity .22s, transform .22s; z-index: 99;
+  display: flex; align-items: center; gap: 8px;
+}
+html.dk .toast { background: rgba(236, 233, 226, .96); color: #1b1a17; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 模式选择浮层 */
+.mode-pop { position: fixed; z-index: 46; width: 236px; padding: 8px; }
+.mode-pop .tr:hover { background: var(--well); }
+.mode-pop .tr[data-mode] .ml { width: 7px; height: 7px; }
+
+/* 指令面板 / 工作区列表 */
+#cmdkPop { top: 56px !important; padding: 10px !important; }
+#cmdkPop .flt { height: 32px; margin-bottom: 8px; padding: 0 10px; }
+#cmdkPop #cmdkList { margin-top: 2px; }
+#cmdkList [data-pa] { transition: background .12s, color .12s; }
+#cmdkList [data-pa]:hover, #cmdkList [data-pa].sel { background: var(--well); color: var(--ink) !important; }
+#cmdkPop #cmdkX { width: 22px; height: 22px; font-size: 14px; margin-left: 2px; }
+#wsPop { width: 320px; padding: 8px; }
+#wsPop .tr:hover { background: var(--well); color: var(--ink) !important; }
+#wsPop h4 { padding: 4px 6px 2px; }
+#targetPop { padding: 8px; }

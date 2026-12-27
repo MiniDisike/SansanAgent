@@ -45,10 +45,8 @@ export function collectedCheckboxes(windows) {
   return assignments;
 }
 
-/**
- * Checkbox honor OR smart infer. Never creates 资料员+方向员 windows.
- * Assigns onto existing serials only.
- */
+
+
 export function planRoleStart({ task, windows, catalog }) {
   const wins = windows || [];
   const checked = collectedCheckboxes(wins);

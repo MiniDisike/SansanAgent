@@ -134,7 +134,7 @@ export function setCurrent(id) {
   return snapshot();
 }
 
-export function createProject({ id, name }) {
+export function createProject({ id, name, path: dirPath }) {
   const rid = String(id || "")
     .trim()
     .toLowerCase()
@@ -143,9 +143,18 @@ export function createProject({ id, name }) {
   if (!rid) throw new Error("project id required");
   const st = load();
   if (st.projects.some((p) => p.id === rid)) throw new Error(`project ${rid} already exists`);
-  const dir = path.join(PROJECTS_ROOT, rid);
-  ensureDir(dir);
-  fs.writeFileSync(path.join(dir, "README.md"), `# ${name || rid}\n`);
+  let dir;
+  if (dirPath !== undefined && dirPath !== null && String(dirPath).trim()) {
+    if (typeof dirPath !== "string") throw new Error("path must be a string");
+    dir = path.resolve(dirPath.trim());
+    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) throw new Error("path is not an existing directory: " + dir);
+    const dup = st.projects.find((p) => p.path && path.resolve(p.path).toLowerCase() === dir.toLowerCase());
+    if (dup) throw new Error("directory already registered as project " + dup.id + ": " + dir);
+  } else {
+    dir = path.join(PROJECTS_ROOT, rid);
+    ensureDir(dir);
+    fs.writeFileSync(path.join(dir, "README.md"), `# ${name || rid}\n`);
+  }
   st.projects.push({
     id: rid,
     name: String(name || rid).trim() || rid,
@@ -155,6 +164,7 @@ export function createProject({ id, name }) {
   save(st);
   return snapshot();
 }
+
 
 export function snapshot() {
   const st = load();

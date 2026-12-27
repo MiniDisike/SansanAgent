@@ -1,266 +1,103 @@
+// task-warden 插件入口（薄注册层）。所有裁决在 ./kernel（工序内核），钩子/工具适配在 ./adapter.js。
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
-import {
-  check,
-  record,
-  addVoice,
-  addResults,
-  addBrain,
-  judgePresent,
-  writeLastCheck,
-  loadSpec,
-  isDoneClaim,
-} from "./ledger.js";
-import { run as runPipeline, status as pipelineStatus } from "./pipeline.js";
-import {
-  writeHandover,
-  snapshotHandover,
-  maybeSteer,
-  markDirty,
-  failOpenLog,
-} from "./handover.js";
-import { ensureProtocol, protocolIntact, PROTOCOL_TEXT, protocolHash } from "./protocol.js";
-import { beforeToolDecision, afterToolObserve, isGateFile, resolveMaybe } from "./gates.js";
+import { createAdapter } from "./adapter.js";
+import { Denied, KERNEL_VERSION } from "./kernel/util.js";
+import { failOpenLog, snapshotHandover } from "./handover.js";
+import { MUTATING_TOOLS } from "./kernel/policy.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-
-const REQUIRED = [
-  "index.js",
-  "ledger.js",
-  "pipeline.js",
-  "handover.js",
-  "protocol.js",
-  "gates.js",
-  "openclaw.plugin.json",
-];
+const REQUIRED = ["index.js", "adapter.js", "handover.js", "openclaw.plugin.json", "kernel/kernel.js", "kernel/interlock.js", "kernel/reconcile.js", "kernel/profiles.js", "kernel/collab.js", "kernel/lines.js"];
 for (const f of REQUIRED) {
-  if (!fs.existsSync(path.join(here, f))) {
-    throw new Error(`task-warden boot fail: missing required module ${f}`);
-  }
+  if (!fs.existsSync(path.join(here, f))) throw new Error("task-warden boot fail: missing required module " + f);
+}
+const viewerHtml = fs.existsSync(path.join(here, "viewer.html")) ? fs.readFileSync(path.join(here, "viewer.html"), "utf8") : "<h1>task-warden</h1>";
+
+// 不用顶层 await（OpenClaw 用 require() 装载插件，ESM 顶层 await 会让整个插件装载失败）
+let rosterMod = null;
+import("../roles/roster.js")
+  .then((m) => {
+    rosterMod = m;
+  })
+  .catch(() => {
+    rosterMod = null;
+  });
+let formsMod = null;
+import("../roles/forms.js")
+  .then((m) => {
+    formsMod = m;
+  })
+  .catch(() => {
+    formsMod = null;
+  });
+const forms = {
+  current() {
+    if (!formsMod) return null;
+    const f = formsMod.loadForms();
+    const text = formsMod.formPromptText(f, { reason: "briefing", includeExtras: false });
+    return { hash: formsMod.contentHash(f), text };
+  },
+};
+const roster = { bySession: (key) => (rosterMod && typeof rosterMod.bySession === "function" ? rosterMod.bySession(key) : null) };
+
+const productDir = path.resolve(here, "..");
+const adapter = createAdapter({
+  pluginRoots: [productDir],
+  roster,
+  forms,
+  log: (m) => failOpenLog(m),
+});
+
+function ok(details) {
+  return { content: [{ type: "text", text: typeof details?.text === "string" ? details.text : JSON.stringify(details, null, 2) }], details };
+}
+function fail(err) {
+  const msg = err instanceof Denied ? err.reasons.join("\n") + (err.nextActions?.length ? "\n可照抄：" + err.nextActions.join(" ｜ ") : "") : String(err?.message || err);
+  return { content: [{ type: "text", text: msg }], details: { ok: false, code: err?.code, error: msg }, isError: true };
 }
 
-const viewerHtml = fs.readFileSync(path.join(here, "viewer.html"), "utf8");
-
-function toolResult(details) {
-  return {
-    content: [{ type: "text", text: JSON.stringify(details, null, 2) }],
-    details,
-  };
-}
-
-function fail(message) {
-  return {
-    content: [{ type: "text", text: message }],
-    details: { ok: false, error: message },
-    isError: true,
-  };
-}
-
-function occupancyFileForUnit(unitId) {
-  try {
-    const mapFile = path.join(
-      process.env.OPENCLAW_STATE_DIR || `${process.env.HOME}/.openclaw`,
-      "occupancy",
-      "map.json",
-    );
-    if (!fs.existsSync(mapFile) || !unitId) return null;
-    const map = JSON.parse(fs.readFileSync(mapFile, "utf8"));
-    return map.units?.[unitId]?.file || null;
-  } catch {
-    return null;
-  }
-}
+const S = Type.String;
+const O = (x) => Type.Optional(x);
+const ANY = Type.Any;
+const TOOL_DEFS = [
+  ["warden_check", "工序内核对账：原话认领 / 需求 BOM / 工单 / 检具 / 交接，一张对账单（只读）", Type.Object({})],
+  ["warden_claim", "认领用户原话：逐字摘句 → 需求 / 非要求 / 已答过 / 撤回 / 采纳AI提案 / 待定（待定不拦开发，交付前要定）", Type.Object({ claims: Type.Array(Type.Object({ vid: S(), quote: O(S()), kind: S(), ref: O(S()), why: O(S()), occurrence: O(Type.Integer()) })) })],
+  ["warden_require", "需求立项（cmd=propose）或变更单（cmd=amend，需要更新的用户原话为依据）", Type.Object({ cmd: O(S()), rid: O(S()), title: O(S()), quotes: O(Type.Array(Type.Object({ vid: S(), quote: O(S()) }))), must: O(ANY()), mustNot: O(ANY()), items: O(ANY()), acceptance: O(ANY()), changes: O(ANY()), basis: O(S()), basisQuote: O(S()) })],
+  ["warden_record", "推进需求状态：done（需检具绿灯+证据）/ partial（写缺哪半）/ blocked（写原因）/ in_progress", Type.Object({ rid: O(S()), req: O(S()), status: S(), evidence: O(S()), covered: O(S()), avoided: O(S()), artifacts: O(S()), missing_half: O(S()), why: O(S()), delivered: O(S()) })],
+  ["verify_run", "运行登记过的检具（宿主执行，结果入账；手填证据无效）", Type.Object({ check: S(), files: O(S()) })],
+  ["warden_review", "独立审查工单（作者不能审自己的；accept 必须逐个引用 hunk id）", Type.Object({ wid: S(), verdict: S(), findings: O(S()), hunks: O(S()), role: O(S()) })],
+  ["patch_pipeline", "工单流水线：begin / submit / diff / verify / apply / rollback / abandon / status", Type.Object({ cmd: S(), wid: O(S()), id: O(S()), files: O(S()), rids: O(S()), req: O(S()), why: O(S()) })],
+  ["warden_present", "交付给用户：对账单有阻断项 / 话术与对账不符 / 交接未写 ⇒ 拒；诚实部分交付放行", Type.Object({ summary: S(), extras: O(Type.Array(S())) })],
+  ["warden_handover", "写交接（0 字节不算）", Type.Object({ note: S() })],
+  ["warden_brief", "读取本窗口长期身份 / 注意事项 / 长期需求简报全文（并记为已送达）", Type.Object({})],
+  ["warden_voice", "（已停用）原话由宿主自动捕获", Type.Object({ text: O(S()) })],
+];
 
 export default definePluginEntry({
   id: "task-warden",
   name: "Task warden",
-  description: "Verbatim lock, delivery gates, patch pipeline, handover keep-going.",
+  description: "Sansan 工序内核 " + KERNEL_VERSION + "：原话认领、需求 BOM、工单首件检验、联锁、对账、长期身份简报。",
   register(api) {
     api.registerTool(
       {
         contextVersion: 2,
         create(ctx) {
-          const workspaceDir = ctx.workspaceDir;
-          const root = workspaceDir;
-          ensureProtocol(root);
-          return [
-            {
-              name: "warden_check",
-              label: "Warden check",
-              description:
-                "Involuntary delivery check: verbatim 原话 lock against true-user VOICE.jsonl. Empty corpus fails. Does not rewrite quotes.",
-              parameters: Type.Object({}),
-              async execute() {
-                try {
-                  const result = check(root);
-                  writeLastCheck(root, {
-                    exit: result.exit,
-                    at: Date.now(),
-                    agent: ctx.agentId,
-                    fails: result.fails.length,
-                  });
-                  return toolResult(result);
-                } catch (err) {
-                  failOpenLog(err.message);
-                  return fail(err.message);
-                }
-              },
+          return TOOL_DEFS.map(([name, description, parameters]) => ({
+            name,
+            label: name,
+            description,
+            parameters,
+            async execute(_id, params) {
+              try {
+                return ok(await adapter.runTool(name, params, ctx));
+              } catch (err) {
+                return fail(err);
+              }
             },
-            {
-              name: "warden_record",
-              label: "Warden record",
-              description:
-                "Record a round against a SPEC R#. done is denied until warden_check exit 0 in this project, with evidence.",
-              parameters: Type.Object({
-                req: Type.String(),
-                status: Type.String(),
-                evidence: Type.Optional(Type.String()),
-                delivered: Type.Optional(Type.String()),
-                why: Type.Optional(Type.String()),
-                avoided: Type.Optional(Type.String()),
-                covered: Type.Optional(Type.String()),
-                missing_half: Type.Optional(Type.String()),
-              }),
-              async execute(_id, params) {
-                try {
-                  if (String(params.status) === "done") {
-                    const pipe = pipelineStatus({ root });
-                    if (pipe.stuck && pipe.stuck.length) {
-                      return fail(
-                        `done 拒绝：patch_pipeline status 红（${pipe.stuck.join(", ")}）。复制了没检查 / 检查了没替换 ⇒ 不许说做完了。`,
-                      );
-                    }
-                  }
-                  const result = record(root, params);
-                  if (!result.ok) return fail(result.error);
-                  return toolResult(result);
-                } catch (err) {
-                  failOpenLog(err.message);
-                  return fail(err.message);
-                }
-              },
-            },
-            {
-              name: "warden_present",
-              label: "Warden present",
-              description: "Hand work to the user. Denied without ledger evidence.",
-              parameters: Type.Object({
-                summary: Type.String(),
-              }),
-              async execute(_id, params) {
-                try {
-                  const g = judgePresent(root);
-                  if (g) return fail(g.reason);
-                  const pipe = pipelineStatus({ root });
-                  if (pipe.stuck && pipe.stuck.length) {
-                    return fail(`present 拒绝：pipeline 卡住 ${pipe.stuck.join(", ")}`);
-                  }
-                  return toolResult({ ok: true, presented: params.summary });
-                } catch (err) {
-                  failOpenLog(err.message);
-                  return fail(err.message);
-                }
-              },
-            },
-            {
-              name: "warden_results",
-              label: "Warden results recon",
-              description: "Write a results snapshot into RECON.jsonl (required after done rounds).",
-              parameters: Type.Object({
-                lastRound: Type.Integer(),
-                summary: Type.Optional(Type.String()),
-              }),
-              async execute(_id, params) {
-                try {
-                  return toolResult(addResults(root, params));
-                } catch (err) {
-                  return fail(err.message);
-                }
-              },
-            },
-            {
-              name: "warden_voice",
-              label: "Ingest true-user voice",
-              description:
-                "Append a true user utterance to VOICE.jsonl (kind=user). Steer/inject text must not use this.",
-              parameters: Type.Object({
-                text: Type.String(),
-                source: Type.Optional(Type.String()),
-              }),
-              async execute(_id, params) {
-                try {
-                  return toolResult(addVoice(root, params));
-                } catch (err) {
-                  return fail(err.message);
-                }
-              },
-            },
-            {
-              name: "warden_handover",
-              label: "Write 交接.md",
-              description: "Clear handover debt with a nonempty 交接.md. Zero-byte writes are rejected.",
-              parameters: Type.Object({
-                note: Type.String(),
-              }),
-              async execute(_id, params) {
-                try {
-                  return toolResult(writeHandover(root, params.note));
-                } catch (err) {
-                  return fail(err.message);
-                }
-              },
-            },
-            {
-              name: "patch_pipeline",
-              label: "Patch pipeline",
-              description:
-                "R32: begin / dispatch / verify / apply / rollback / status. Exit 1 means stuck, not advice.",
-              parameters: Type.Object({
-                cmd: Type.String(),
-                id: Type.Optional(Type.String()),
-                files: Type.Optional(Type.String()),
-                by: Type.Optional(Type.String()),
-                verdict: Type.Optional(Type.String()),
-                evidence: Type.Optional(Type.String()),
-              }),
-              async execute(_id, params) {
-                try {
-                  const result = runPipeline({ ...params, root });
-                  if (!result.ok) {
-                    return {
-                      content: [{ type: "text", text: result.error || JSON.stringify(result) }],
-                      details: result,
-                      isError: true,
-                    };
-                  }
-                  return toolResult(result);
-                } catch (err) {
-                  failOpenLog(err.message);
-                  return fail(err.message);
-                }
-              },
-            },
-            {
-              name: "warden_brain",
-              label: "Brain record",
-              description: "Independent review row required before present.",
-              parameters: Type.Object({
-                artifact: Type.String(),
-                verdict: Type.String(),
-                issues: Type.Optional(Type.String()),
-              }),
-              async execute(_id, params) {
-                try {
-                  return toolResult(addBrain(root, params));
-                } catch (err) {
-                  return fail(err.message);
-                }
-              },
-            },
-          ];
+          }));
         },
       },
       { optional: false },
@@ -269,75 +106,25 @@ export default definePluginEntry({
     api.on(
       "before_tool_call",
       (event, ctx) => {
-        try {
-          const decision = beforeToolDecision({
-            toolName: event.toolName,
-            params: event.params,
-            derivedPaths: event.derivedPaths,
-            workspaceDir: ctx.workspaceDir,
-            agentId: ctx.agentId,
-          });
-          if (decision?.block) {
-            return { block: true, blockReason: decision.blockReason };
-          }
-        } catch (err) {
-          failOpenLog(err.message);
-        }
+        const d = adapter.beforeTool(event, ctx);
+        if (d?.block) return { block: true, blockReason: d.blockReason };
+        return undefined;
       },
-      {
-        matcher: [
-          "write",
-          "edit",
-          "apply_patch",
-          "exec",
-          "occupy",
-          "write_unit",
-          "commit_unit",
-          "warden_record",
-          "warden_present",
-          "patch_pipeline",
-        ],
-        priority: 900,
-      },
+      { matcher: [...MUTATING_TOOLS], priority: 900 },
     );
 
-    api.on(
-      "after_tool_call",
-      (event, ctx) => {
-        try {
-          const params = { ...(event.params || {}) };
-          if (event.toolName === "commit_unit" && params.unit_id && !params.file && !params.path) {
-            const f = occupancyFileForUnit(params.unit_id);
-            if (f) params.file = f;
-          }
-          afterToolObserve({
-            toolName: event.toolName,
-            params,
-            derivedPaths: event.derivedPaths,
-            workspaceDir: ctx.workspaceDir,
-            isError: Boolean(event.isError),
-          });
-          if (event.toolName === "commit_unit" && !event.isError) {
-            maybeSteer({
-              root: ctx.workspaceDir,
-              sessionKey: ctx.sessionKey || ctx.agentId || "main",
-              inject: (text) => {
-                try {
-                  api.runtime?.channel?.();
-                } catch {
-                  /* inject is done by proof via chat.inject */
-                }
-                fs.mkdirSync(path.join(ctx.workspaceDir, ".warden"), { recursive: true });
-                fs.writeFileSync(path.join(ctx.workspaceDir, ".warden", "KEEP-GOING.txt"), text);
-              },
-            });
-          }
-        } catch (err) {
-          failOpenLog(err.message);
-        }
-      },
-      { matcher: ["commit_unit", "read", "occupy", "write_unit"], priority: 900 },
-    );
+    api.on("after_tool_call", (event, ctx) => adapter.afterTool(event, ctx), { matcher: [...MUTATING_TOOLS], priority: 900 });
+
+    api.on("before_prompt_build", (event, ctx) => {
+      try {
+        return adapter.beforePrompt(event, ctx);
+      } catch (err) {
+        failOpenLog("before_prompt_build: " + (err?.message || err));
+        return { appendContext: "【Sansan 工序内核异常】" + (err?.message || err) + "——写入类工具将被拦截（fail-closed），请告知用户。" };
+      }
+    });
+    api.on("session_start", (event, ctx) => adapter.onSessionStart(event, ctx));
+    api.on("after_compaction", (event, ctx) => adapter.onCompaction(event, ctx));
 
     api.registerHttpRoute({
       path: "/warden",
@@ -345,7 +132,6 @@ export default definePluginEntry({
       match: "prefix",
       handler: async (req, res) => {
         const url = new URL(req.url || "/", "http://127.0.0.1");
-        const root = "/agent/sand/shared-workspace";
         if (url.pathname === "/warden" || url.pathname === "/warden/") {
           res.statusCode = 200;
           res.setHeader("content-type", "text/html; charset=utf-8");
@@ -353,55 +139,26 @@ export default definePluginEntry({
           return true;
         }
         if (url.pathname === "/warden/status") {
-          let checkResult = null;
-          let pipe = null;
+          let body;
           try {
-            checkResult = check(root);
+            const root = url.searchParams.get("root") || undefined;
+            body = adapter.operator["warden.status"]({ root });
           } catch (err) {
-            checkResult = { ok: false, error: err.message };
+            body = { ok: false, error: err.message };
           }
-          try {
-            pipe = pipelineStatus({ root });
-          } catch (err) {
-            pipe = { ok: false, error: err.message };
-          }
-          const specFile = path.join(root, ".warden", "SPEC.md");
           res.statusCode = 200;
-          res.setHeader("content-type", "application/json");
-          res.end(
-            JSON.stringify({
-              specText: fs.existsSync(specFile) ? fs.readFileSync(specFile, "utf8") : "",
-              spec: loadSpec(root),
-              check: checkResult,
-              pipeline: pipe,
-              handover: snapshotHandover(root),
-              protocol: protocolIntact(root),
-              protocolHash: protocolHash(PROTOCOL_TEXT),
-            }),
-          );
+          res.setHeader("content-type", "application/json; charset=utf-8");
+          res.end(JSON.stringify(body));
           return true;
         }
         return false;
       },
     });
 
-    api.registerGatewayMethod(
-      "warden.status",
-      async () => {
-        const root = "/agent/sand/shared-workspace";
-        return {
-          check: check(root),
-          pipeline: pipelineStatus({ root }),
-          handover: snapshotHandover(root),
-          protocol: protocolIntact(root),
-        };
-      },
-      { scope: "operator.read" },
-    );
-
-    void isDoneClaim;
-    void isGateFile;
-    void resolveMaybe;
-    void markDirty;
+    for (const [name, fn] of Object.entries(adapter.operator)) {
+      const readOnly = name === "warden.status" || name.endsWith(".get") || name.endsWith(".preview");
+      api.registerGatewayMethod(name, async ({ params } = {}) => fn(params || {}), { scope: readOnly ? "operator.read" : "operator.write" });
+    }
+    void snapshotHandover;
   },
 });

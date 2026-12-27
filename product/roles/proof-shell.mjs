@@ -1,8 +1,6 @@
 #!/usr/bin/env node
-/**
- * Proof for the UI-shell product: project files, role start, standing forms.
- * Unit checks first (no Gateway). Live Gateway checks after, if reachable.
- */
+
+
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

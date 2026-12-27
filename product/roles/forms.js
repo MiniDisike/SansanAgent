@@ -97,6 +97,9 @@ export function loadForms(projectId) {
   const file = formsPathFor(p);
   if (!fs.existsSync(file)) {
     const seeded = defaultForms();
+    if (p.id !== "hello") {
+      seeded.form1.rows = seeded.form1.rows.filter((r) => !(r.kind === "file" && r.text === "src/hello.ts"));
+    }
     saveForms(p, seeded);
     return seeded;
   }
@@ -106,7 +109,7 @@ export function loadForms(projectId) {
     const extras = (Array.isArray(f.extras) ? f.extras : []).map((e) =>
       normalizeForm({ ...e, rows: e.rows }, "note"),
     );
-    return {
+    const result = {
       ...base,
       ...f,
       form1: normalizeForm({ ...base.form1, ...(f.form1 || {}) }, "note"),
@@ -115,6 +118,11 @@ export function loadForms(projectId) {
       compactAfter: Boolean(f.compactAfter),
       injectLog: Array.isArray(f.injectLog) ? f.injectLog : [],
     };
+    if (p.id !== "hello" && result.form1 && Array.isArray(result.form1.rows)) {
+      const kept = result.form1.rows.filter((r) => !(r && r.kind === "file" && r.text === "src/hello.ts" && !fs.existsSync(path.join(p.path, "src", "hello.ts"))));
+      if (kept.length !== result.form1.rows.length) result.form1 = { ...result.form1, rows: kept };
+    }
+    return result;
   } catch {
     return defaultForms();
   }
@@ -256,11 +264,8 @@ export function extrasForCompact(forms) {
   return list;
 }
 
-/**
- * Forms are NOT injected every turn.
- * task_start / form_change / drift → 表单1+表单2 only.
- * compact → only if compact-after is checked; then 表单1+表单2 + those extras.
- */
+
+
 export function shouldInjectForms({ reason, forms }) {
   if (!reason || reason === "every_turn") return { inject: false, includeExtras: false };
   if (reason === "task_start" || reason === "form_change" || reason === "drift") {

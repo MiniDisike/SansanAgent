@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <title>Sansan · 总调度台</title>
+  <link rel="stylesheet" href="theme/tokens.css" />
+  <link rel="stylesheet" href="theme/lamps.css" />
+  <link rel="stylesheet" href="theme/material.css" />
+  <link rel="stylesheet" href="shell.css" />
+  <link rel="stylesheet" href="side.css" />
+  <link rel="stylesheet" href="dispatch.css" />
+  <link rel="stylesheet" href="thread.css" />
+  <link rel="stylesheet" href="code.css" />
+  <link rel="stylesheet" href="pages.css" />
+  <link rel="stylesheet" href="other-ai.css" />
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="chev" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></symbol>
+<symbol id="down" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+<symbol id="search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></symbol>
+<symbol id="plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+<symbol id="plug" viewBox="0 0 16 16"><path d="M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 01-7 0zM8 11v3"/></symbol>
+<symbol id="expand" viewBox="0 0 16 16"><path d="M5 2.5h-2.5V5M11 2.5h2.5V5M5 13.5h-2.5V11M11 13.5h2.5V11"/></symbol>
+<symbol id="collapse" viewBox="0 0 16 16"><path d="M2.5 5.5H5.5V2.5M13.5 5.5h-3V2.5M2.5 10.5h3v3M13.5 10.5h-3v3"/></symbol>
+<symbol id="sort" viewBox="0 0 16 16"><path d="M5 3v10M2.5 10.5L5 13l2.5-2.5M11 13V3M8.5 5.5L11 3l2.5 2.5"/></symbol>
+<symbol id="filter" viewBox="0 0 16 16"><path d="M2.5 3.5h11L9.5 8.5v4l-3 1.5v-5.5z"/></symbol>
+<symbol id="folder" viewBox="0 0 16 16"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></symbol>
+<symbol id="branch" viewBox="0 0 16 16"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5.5" r="1.5"/><path d="M4.5 5v6M11.5 7c0 3-7 2-7 4"/></symbol>
+<symbol id="clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></symbol>
+<symbol id="check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></symbol>
+<symbol id="copy" viewBox="0 0 16 16"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10.5V4a1 1 0 011-1h6.5"/></symbol>
+<symbol id="clip" viewBox="0 0 16 16"><path d="M13 7.5l-5 5a3 3 0 01-4.3-4.3l5.5-5.5a2 2 0 012.8 2.8L6.6 11a1 1 0 01-1.4-1.4L10 4.8"/></symbol>
+<symbol id="up" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></symbol>
+<symbol id="x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+<symbol id="restore" viewBox="0 0 16 16"><path d="M3 8a5 5 0 105-5H6M6 1L4 3l2 2"/></symbol>
+<symbol id="diff" viewBox="0 0 16 16"><path d="M5 2v6M2 5h6M9 13h5M11.5 2l-7 12"/></symbol>
+<symbol id="bump" viewBox="0 0 16 16"><path d="M8 13V5M5 8l3-3 3 3M3 2.5h10"/></symbol>
+<symbol id="lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></symbol>
+<symbol id="trash" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></symbol>
+<symbol id="box" viewBox="0 0 16 16"><path d="M8 1.8l5.5 3v6.4L8 14.2l-5.5-3V4.8zM2.5 4.8L8 8l5.5-3.2M8 8v6.2"/></symbol>
+<symbol id="out" viewBox="0 0 16 16"><path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M11.5 9.5v3a1 1 0 01-1 1h-7a1 1 0 01-1-1v-7a1 1 0 011-1h3"/></symbol>
+<symbol id="dots" viewBox="0 0 16 16"><circle cx="3.5" cy="8" r=".8"/><circle cx="8" cy="8" r=".8"/><circle cx="12.5" cy="8" r=".8"/></symbol>
+<symbol id="min" viewBox="0 0 16 16"><path d="M3.5 8h9"/></symbol>
+<symbol id="max" viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1"/></symbol>
+<symbol id="unmax" viewBox="0 0 16 16"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5V3.5a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1h-2"/></symbol>
+<symbol id="pen" viewBox="0 0 16 16"><path d="M10.5 3l2.5 2.5L6 12.5l-3.2.7.7-3.2z"/></symbol>
+<symbol id="layers" viewBox="0 0 16 16"><path d="M8 2l6 3.2-6 3.2-6-3.2zM2 8l6 3.2L14 8M2 10.8L8 14l6-3.2"/></symbol>
+<symbol id="sidebar" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6 3v10"/></symbol>
+<symbol id="eye" viewBox="0 0 16 16"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8s-2.4 4.5-6.5 4.5S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></symbol>
+<symbol id="bmark" viewBox="0 0 16 16"><path d="M4.5 2.5h7v11L8 11l-3.5 2.5z"/><path d="M6.5 5.5h3"/></symbol>
+<symbol id="wrench" viewBox="0 0 16 16"><path d="M10.2 2.3a3.3 3.3 0 00-3.9 4.3L2.4 10.5a1.4 1.4 0 002 2l3.9-3.9a3.3 3.3 0 004.3-3.9l-2 2-1.9-.5-.5-1.9z"/></symbol>
+<symbol id="compass" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M10.4 5.6L9 9 5.6 10.4 7 7z"/></symbol>
+<symbol id="act" viewBox="0 0 16 16"><path d="M1.5 8.5h3l1.5-4 3 8 1.5-4h4"/></symbol>
+<symbol id="note" viewBox="0 0 16 16"><path d="M2.5 3h11v7.5H6.5L3 13.2V3z"/><path d="M5.5 6h5M5.5 8h3"/></symbol>
+<symbol id="fn" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2.2"/><path d="M8 5.5v5M5.5 8h5"/></symbol>
+<symbol id="doc" viewBox="0 0 16 16"><path d="M4 1.8h5.5l2.5 2.5v9.9H4z"/><path d="M9.5 1.8v2.7H12"/></symbol>
+<symbol id="filetab" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M5 6.5h6M5 9h3.5"/></symbol>
+<symbol id="form" viewBox="0 0 16 16"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></symbol>
+<symbol id="ledger" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M8 6.5V13"/></symbol>
+<symbol id="export" viewBox="0 0 16 16"><path d="M8 2.5v7M5.3 6.8L8 9.5l2.7-2.7M3 13h10"/></symbol>
+<symbol id="gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></symbol>
+<symbol id="colr" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M6 3v10M9 6l2 2-2 2"/></symbol>
+<symbol id="chevr" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></symbol>
+<symbol id="power" viewBox="0 0 16 16"><path d="M8 2v6"/><path d="M4.6 4.4a5 5 0 106.8 0"/></symbol>
+<symbol id="send" viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5"/></symbol>
+</defs></svg>
+
+<div class="desk">
+<div class="win">
+  <div class="titlebar">
+    <div class="brand">
+      <div class="mark"></div>Sansan
+      <button class="ws" id="wsBtn" title="切换工作区"><span id="wsName">Sansan 工作区</span><svg class="i s"><use href="#down"/></svg><i class="devdot" id="devdot" role="img" aria-label="开发模式" hidden></i></button>
+    </div>
+    <div class="seg" id="views">
+      <button data-v="overview">总览</button><button data-v="dispatch" class="on">调度</button><button data-v="plugins">插件</button><button data-v="collab">协作</button><button data-v="archive">归档</button>
+    </div>
+    <div class="tb-r">
+      <div class="lamps" title="连接 · 写入 · 待确认">
+        <span class="lamp g"><span class="bz"><span class="dome"></span></span><span class="lb">连接</span><span class="nv" id="kOn">0</span></span>
+        <i class="sep"></i>
+        <span class="lamp b"><span class="bz"><span class="dome"></span></span><span class="lb">写入</span><span class="nv" id="kW">0</span></span>
+        <i class="sep"></i>
+        <span class="lamp a"><span class="bz"><span class="dome"></span></span><span class="lb">待确</span><span class="nv" id="kC">0</span></span>
+      </div>
+      <button class="cmdk" id="cmdk"><svg class="i s"><use href="#search"/></svg><span>跳转、指令、文件</span><kbd>Ctrl K</kbd></button>
+      <div class="wctl">
+        <button id="wMin" title="最小化"><svg class="i"><use href="#min"/></svg></button>
+        <button id="wMax" title="最大化"><svg class="i"><use href="#max"/></svg></button>
+        <button class="x" id="wX" title="关闭"><svg class="i"><use href="#x"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <aside class="side" id="side">
+      <div class="pane-top" id="paneTop">
+        <div class="sh"><span class="sh-t">调度分组</span><span class="sp"><button type="button" class="sh-btn" id="wndAdd" title="新建窗口：直接开一个新会话（默认名 Sansan雇员N），不弹表单">新建窗口</button><button class="ib" id="groupMore" title="更多：项目团 / 收起侧栏" aria-label="更多选项"><svg class="i s"><use href="#dots"/></svg></button><button class="ib" id="sideMini" title="收起 / 展开侧栏（收起后只留灯带）" aria-label="收起侧栏"><svg class="i s"><use href="#chevr"/></svg></button></span></div>
+        <div class="wn-search" id="wndSearchBox">
+          <svg class="i s"><use href="#search"/></svg>
+          <input id="wndSearch" type="search" placeholder="搜索窗口" maxlength="60" autocomplete="off" spellcheck="false" aria-label="搜索窗口" />
+          <button type="button" class="wn-search-x" id="wndSearchX" title="清空搜索" hidden><svg class="i s"><use href="#x"/></svg></button>
+        </div>
+        <div class="scroll" id="topscroll" style="flex:1;min-height:0;padding-bottom:4px">
+          <div id="groups"></div>
+        </div>
+      </div>
+      <div class="side-foot">
+        <button class="foot-btn" id="aisBtn" type="button" aria-expanded="false" aria-controls="aisPanel" title="本地 AI、其它 AI 与 MCP 接入">
+          <svg class="i s fb-ic"><use href="#plug"/></svg>
+          <span class="fb-tx">本地 AI</span>
+          <span class="n" id="aiN">0</span>
+          <span class="fb-unread" id="footUnread" hidden title="未读消息">0</span>
+          <i class="ml done fb-mcp" id="footMcp" title="MCP 监听中"></i>
+          <svg class="i s fb-chev"><use href="#down"/></svg>
+        </button>
+        <div class="side-panel" id="aisPanel" hidden>
+          <div id="oaiSlot"></div>
+          <div class="sh">本地 AI<span class="sp"><button class="mcpbtn" id="mcpBtn"><i class="ml done"></i>MCP</button></span></div>
+          <div class="scroll ais-scroll" id="aisScroll"><div id="ais"></div></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="view on" id="v-dispatch">
+        <div class="thread">
+          <div class="th-h">
+            <div class="th-t"><h2 id="thTitle">总调度</h2><span class="chip c" id="thChip" hidden><i class="spin"></i>进行中</span></div>
+            <div class="th-m"><div class="stack" id="thAvatars"></div><span id="thMeta">等待接入</span></div>
+            <div class="th-tabs"><span class="on" data-thtab="exec">执行</span><span data-thtab="diff">变更 <b class="mono" id="thDiffN" style="font-weight:500">0</b></span><span data-thtab="voice">原话</span><span data-thtab="env">环境</span></div>
+          </div>
+          <div class="th-b scroll" id="thBody"></div>
+          <div class="comp">
+            <textarea id="compInput" placeholder="指令，@ 指派 AI，# 引用代码块"></textarea>
+            <div class="comp-b">
+              <button class="ib" id="compClip" title="附件"><svg class="i s"><use href="#clip"/></svg></button>
+              <button class="pick" id="compTarget"><i></i><span id="compTargetName">总调度</span><svg class="i s" style="color:var(--ink4)"><use href="#down"/></svg></button>
+              <button class="pick" id="compMode"><span id="compModeName">流水线</span></button>
+              <button class="ib" id="compWin" title="当前窗口：项目文件夹 / 模型（先在左侧选中窗口）" aria-label="当前窗口设置"><svg class="i s"><use href="#folder"/></svg></button>
+              <button class="send" id="compSend" title="发送"><svg class="i s"><use href="#up"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tsplit" id="tsplit" role="separator" aria-orientation="vertical" aria-label="拖动调整会话区与文件区宽度" title="拖动调整会话区与文件区宽度"></div>
+
+        <div class="code" id="codeArea">
+          <div class="doc-h">
+            <span class="dname" id="docName"><span class="x" style="--xc:var(--ink4)">--</span>未打开文件</span>
+            <select class="rsel" id="roundPick" title="上一轮记录"><option value="">当前</option></select>
+            <span style="flex:1"></span>
+            <button class="ib" id="openBtn" title="打开文件夹"><svg class="i"><use href="#folder"/></svg></button>
+            <button class="ib" id="projectBtn" title="原文 / 投影"><svg class="i"><use href="#layers"/></svg></button>
+            <button class="ib" id="noteBtn" title="注释"><svg class="i"><use href="#note"/></svg></button>
+            <button class="ib" id="addFnBtn" title="新功能"><svg class="i"><use href="#fn"/></svg></button>
+            <button class="ib" id="editBtn" title="编辑当前文件（用户编辑）"><svg class="i"><use href="#pen"/></svg></button>
+            <button class="cfm" id="saveEditBtn" title="保存编辑 (Ctrl+S)" hidden><svg class="i"><use href="#check"/></svg>保存</button>
+            <button class="ib" id="cancelEditBtn" title="取消编辑 (Esc)" hidden><svg class="i"><use href="#x"/></svg></button>
+            <button class="cfm" id="confirmBtn" title="确认" disabled><svg class="i"><use href="#check"/></svg>确认</button>
+            <button class="ib" id="findBtn" title="查找"><svg class="i"><use href="#search"/></svg></button>
+            <button class="ib" id="deleteFileBtn" title="删除当前的演示文件"><svg class="i"><use href="#trash"/></svg></button>
+            <span class="vsep"></span>
+            <button class="ib" id="closeDoc" title="收起"><svg class="i"><use href="#colr"/></svg></button>
+          </div>
+          <div class="hintbar" id="hint"></div>
+          <div class="findbar" id="findBar"><svg class="i"><use href="#search"/></svg><input id="findQ" placeholder="查找" /><span class="n" id="findN"></span><button class="ib" id="findX"><svg class="i"><use href="#x"/></svg></button></div>
+          <div class="note-pop" id="notePop"><div class="ntabs" id="noteTabs"></div><div class="nsheet" id="noteBox" contenteditable spellcheck="false"></div></div>
+          <div style="flex:1;min-height:0;display:flex;position:relative">
+            <div class="editor scroll" id="editor"></div>
+            <div class="alt scroll" id="alt"></div>
+          </div>
+          <div class="stream">
+            <div class="stream-h"><span class="on">活动流</span><span>问题 <b class="mono" id="streamQ" style="font-weight:500">0</b></span><span>终端</span><span>输出</span><span style="margin-left:auto" class="mono" id="pos">文件行 1 · 内部 1</span></div>
+            <div class="stream-b scroll" id="stream"></div>
+          </div>
+          <aside class="code-drawer doc-drawer" id="docDrawer" aria-label="文档：正在改动的文件" aria-hidden="true">
+            <div class="sh">文档<span class="n" id="docN"></span><span class="sp"><button class="ib" id="docClose" type="button" title="收起文档" aria-label="收起文档"><svg class="i s"><use href="#x"/></svg></button></span></div>
+            <div class="ver-head" id="verHead" hidden>
+              <div class="block-tape" id="blockTape" role="tablist" aria-label="代码块"></div>
+              <div class="ver-tape" id="verTape" role="tablist" aria-label="版本尺"></div>
+            </div>
+            <div class="files doc-list scroll" id="docList"></div>
+          </aside>
+          <aside class="code-drawer files-drawer" id="filesDrawer" aria-label="工程文件" aria-hidden="true">
+            <div class="sh">工程文件<span class="n" id="fN"></span><span class="sp"><button class="ib" id="filesClose" type="button" title="收起工程文件" aria-label="收起工程文件"><svg class="i s"><use href="#x"/></svg></button></span></div>
+            <div class="fc-tools">
+              <button class="proj" id="projBtn"><i class="pi"></i><span id="projName">未打开项目</span><span class="pth" id="projPath"></span><span style="margin-left:auto;color:var(--ink4)"><svg class="i s"><use href="#down"/></svg></span></button>
+              <button class="ib" id="importBtn" title="导入文件夹"><svg class="i s"><use href="#folder"/></svg></button>
+            </div>
+            <div class="fc-sub">
+              <div class="seg sm" id="fmode"><button data-m="dir" class="on">目录</button><button data-m="type">类型</button><button data-m="hot">热点</button></div>
+              <div class="flt"><svg class="i s"><use href="#search"/></svg><input id="fq" placeholder="筛选" /></div>
+              <button class="ib" id="sortBtn" title="排序"><svg class="i s"><use href="#sort"/></svg></button>
+            </div>
+            <div class="files scroll" id="files"></div>
+            <div class="fc-foot">
+              <span><i class="ml info run" style="width:7px;height:7px;margin-right:5px;vertical-align:-0.5px"></i><b id="fw">0</b> 写入</span>
+              <span><i class="ml warn" style="width:7px;height:7px;margin-right:5px;vertical-align:-0.5px"></i><b id="fc">0</b> 待确认</span>
+              <span><i class="ml alert run" style="width:7px;height:7px;margin-right:5px;vertical-align:-0.5px"></i><b id="fx">0</b> 冲突</span>
+            </div>
+          </aside>
+          <div class="scrim" id="scrim"></div>
+          <div class="drawer" id="drawer"></div>
+          <div class="setpop" id="setPop">
+            <h5>主题</h5>
+            <button class="tr" data-th="light"><i class="sw-light"></i>暖纸浅色<span class="ml done"></span></button>
+            <button class="tr" data-th="iron"><i class="sw-iron"></i>工业青铁<span class="ml done"></span></button>
+            <button class="tr" data-th="postal"><i class="sw-postal"></i>军邮橄榄<span class="ml done"></span></button>
+            <button class="tr" data-th="dark"><i class="sw-dark"></i>熏黑暗色<span class="ml done"></span></button>
+          </div>
+        </div>
+        <button class="dgrip" id="dgrip" title="收起 / 展开"><i class="ml warn run"></i><span class="nib"></span><svg class="i"><use href="#chevr"/></svg></button>
+        <div class="dock" id="dock">
+          <button class="sgrip" id="sgrip" title="文件标签"><i class="ml warn run"></i><svg class="i"><use href="#chevr"/></svg></button>
+          <div class="seam" id="seam"></div>
+          <nav class="rail" id="rail">
+            <button data-rail="doc" title="正在改动的文件"><svg><use href="#doc"/></svg><span>文档</span></button>
+            <button data-rail="file" title="工程文件"><svg><use href="#filetab"/></svg><span>工程文件</span></button>
+            <button data-rail="form"><svg><use href="#form"/></svg><span>表单</span></button>
+            <button data-rail="ledger"><svg><use href="#ledger"/></svg><span>对账</span></button>
+            <button data-rail="export"><svg><use href="#export"/></svg><span>导出</span></button>
+            <button data-rail="find"><svg><use href="#search"/></svg><span>查找</span></button>
+            <button data-rail="set"><svg><use href="#gear"/></svg><span>设置</span></button>
+          </nav>
+        </div>
+      </section>
+
+      <section class="view" id="v-overview"><div class="page">
+        <div class="pg-h"><h1>总览</h1><span class="chip g" id="ovKernel"><svg class="i s"><use href="#check"/></svg> 内核</span><div class="sp"><div class="seg sm" id="ovRange"><button class="on" data-r="live">实时</button><button data-r="day">今日</button><button data-r="week">本周</button></div><button class="btn pri" id="ovDispatch"><svg class="i s"><use href="#plus"/></svg> 派发任务</button></div></div>
+        <div class="pg-b scroll">
+          <div class="kpis" id="kpis"></div>
+          <div class="panel" style="margin-bottom:16px">
+            <div class="panel-h">调度轨道<span class="n" id="agRange"></span><span class="sp"><span class="lane" style="--c:var(--coral)"><i></i>现在</span></span></div>
+            <div id="agrows"></div>
+          </div>
+          <div class="grid2">
+            <div class="panel"><div class="panel-h">文件占用<span class="n" id="mxProj"></span></div><div class="matrix" id="matrix"></div></div>
+            <div class="panel"><div class="panel-h">项目<span class="n" id="projN">0</span></div><div id="projs"></div></div>
+          </div>
+        </div>
+      </div></section>
+
+      <section class="view" id="v-plugins"><div class="page">
+        <div class="pg-h"><h1>技能与插件</h1><div class="seg sm" id="pseg"><button class="on" data-k="all">全部</button><button data-k="skill">OpenClaw 技能</button><button data-k="plugin">插件</button></div><div class="sp"><div class="flt" style="width:200px;flex:none"><svg class="i s"><use href="#search"/></svg><input id="pq" placeholder="搜索" /></div><button class="btn" id="instBtn"><svg class="i s"><use href="#plus"/></svg> 安装</button></div></div>
+        <div class="pg-b scroll">
+          <div class="drop" id="drop"><div class="di"><svg class="i"><use href="#box"/></svg></div><div><div class="dt">拖入技能或插件</div><div class="ds">SKILL.md · openclaw.plugin.json · .zip · 文件夹</div></div><div style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="dropFolder">从文件夹</button><button class="btn" id="dropUrl">从地址</button></div></div>
+          <div class="panel" style="margin-top:16px"><table class="ptable" id="ptable"><thead><tr><th style="width:38%">名称</th><th>类型</th><th>版本</th><th>来源</th><th>调用</th><th style="text-align:right">启用</th><th style="width:44px"></th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div></section>
+
+      <section class="view" id="v-collab"><div class="page">
+        <div class="pg-h"><h1>协作</h1><span class="chip n mono">/other-ai/collab</span><div class="sp"><button class="btn" id="colHist"><svg class="i s"><use href="#restore"/></svg> 历史</button><button class="btn grn" id="pubBtn"><svg class="i s"><use href="#check"/></svg> 发布简报</button></div></div>
+        <div class="pg-b" style="padding-bottom:18px">
+          <div class="colgrid">
+            <div style="display:flex;flex-direction:column;gap:16px;min-height:0">
+              <div class="panel">
+                <div class="glob"><div style="flex:1"><b>遵守 Sansan 约定</b><small>外部 AI 默认</small></div><button class="toggle" id="globT"></button></div>
+                <div id="crows"></div>
+              </div>
+              <div class="panel" style="padding:14px">
+                <div style="font-size:12px;font-weight:600;margin-bottom:10px;display:flex">简报对齐<span class="mono" style="margin-left:auto;font-weight:400;color:var(--ink3);font-size:11px" id="ackV"></span></div>
+                <div class="acks" id="acks"></div>
+              </div>
+              <div class="panel" style="flex:1;min-height:0;display:flex;flex-direction:column">
+                <div class="panel-h">闸门记录<span class="n" id="gateN"></span></div>
+                <div class="scroll" style="flex:1;min-height:0" id="gates"></div>
+              </div>
+            </div>
+            <div class="panel brief">
+              <div class="panel-h">身份与长期简报<span class="ver-b" id="verB">v1</span><span class="sp"><span class="sync" id="sync"><i></i>已同步</span><span class="mono" id="briefSha" style="font-size:11px;color:var(--ink4)"></span></span></div>
+              <div class="scroll" style="flex:1;min-height:0" id="briefBody"></div>
+            </div>
+          </div>
+        </div>
+      </div></section>
+
+      <section class="view" id="v-archive"><div class="page">
+        <div class="pg-h"><h1>归档</h1><span class="chip n mono" id="arcRoot">.sansan-archive</span><span class="mono" id="arcMeta" style="font-size:11px;color:var(--ink3)"></span><div class="sp"><button class="btn" id="arcRestore"><svg class="i s"><use href="#restore"/></svg> 恢复</button><button class="btn pri" id="exportBtn"><svg class="i s"><use href="#out"/></svg> 移出成品目录</button></div></div>
+        <div class="pg-b" style="padding-bottom:18px">
+          <div class="arc">
+            <div class="panel scroll atree" id="atree" style="padding-bottom:8px"></div>
+            <div class="panel" style="display:flex;flex-direction:column;min-height:0">
+              <div class="panel-h" id="aph"></div>
+              <div class="prev scroll" id="aprev" style="flex:1;min-height:0"></div>
+            </div>
+          </div>
+        </div>
+      </div></section>
+
+      <div class="statusbar">
+        <span id="stAgent"><b>总调度</b> 就绪</span>
+        <span id="stAct" class="st-act" role="button" tabindex="0" title="最近的外部改动（点击查看活动流）" hidden></span>
+        <span class="mini-ag" id="stMini"></span>
+        <span id="stMode">流水线</span>
+        <div class="r"><span id="stPos">Ln 1, Col 1</span><span id="stEnc">UTF-8</span><span id="stLang">--</span><span id="stBranch">main</span></div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+
+<div class="pop" id="mcpPop">
+  <h4><svg class="i s"><use href="#plug"/></svg> MCP 接入<span class="chip g" id="mcpState" style="margin-left:auto">监听中</span></h4>
+  <div class="ep"><span>HTTP</span><code id="mcpHttp">--</code><button class="ib" data-copy="mcpHttp"><svg class="i s"><use href="#copy"/></svg></button></div>
+  <div class="ep"><span>stdio</span><code id="mcpStdio">--</code><button class="ib" data-copy="mcpStdio"><svg class="i s"><use href="#copy"/></svg></button></div>
+  <div class="ep"><span>令牌</span><code id="mcpToken">--</code><button class="ib" data-copy="mcpToken"><svg class="i s"><use href="#copy"/></svg></button></div>
+  <div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm" style="flex:1;justify-content:center" id="mcpCopyCfg">复制配置</button><button class="btn sm" style="flex:1;justify-content:center" id="mcpRotate">轮换令牌</button></div>
+</div>
+<div class="pop" id="wsPop">
+  <h4><svg class="i s"><use href="#layers"/></svg> 工作区</h4>
+  <div id="wsList"></div>
+</div>
+<div class="pop" id="targetPop">
+  <h4>指派 AI</h4>
+  <div id="targetList"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="js/i18n-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/core.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/api.js"></script>
+<script src="js/activity.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/mode.js"></script>
+<script src="js/sidebar.js"></script>
+<script src="js/thread.js"></script>
+<script src="js/code.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/other-ai.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

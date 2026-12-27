@@ -1,0 +1,98 @@
+/* Sansan 总调度台 · 代码工作区补充（文档头 / 行号 / 分段头 / 注释 / 活动流 / 版本抽屉） */
+
+/* 文档头：长路径省略 */
+.dname .dpath { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 行号：等宽数字 */
+.ln .na, .ln .nb { font-variant-numeric: tabular-nums; }
+.ln .nb { color: var(--ink4); }
+
+/* 分段头：紧凑按钮与标号 */
+.seg-h .btn.sm { height: 22px; padding: 0 8px; font-size: 11px; border-radius: 6px; }
+.seg-h .rg { font-variant-numeric: tabular-nums; }
+.fnp { font-variant-numeric: tabular-nums; cursor: pointer; }
+
+/* 注释弹层：AI 禁读时的斜纹标签 */
+.nsheet.stamp { position: relative; }
+.nsheet.stamp::before {
+  content: "人类可以看，AI禁读";
+  display: block; margin-bottom: 7px;
+  font-size: 11px; font-weight: 500; letter-spacing: .04em;
+  color: var(--coral); opacity: .9;
+}
+
+/* 活动流 */
+.stream .ev .d .plus { color: var(--green); }
+.stream .ev .d .minus { color: var(--coral); }
+
+/* 行数变化提示（确认前不重排） */
+.count-hint { margin-left: 10px; color: var(--amber); white-space: nowrap; font-size: 11.5px; }
+
+/* 版本抽屉 */
+.dr-ctl .seg { max-width: 62%; overflow: auto; scrollbar-width: none; }
+.dr-ctl .seg::-webkit-scrollbar { display: none; }
+.dr-arch-h {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 18px 0; font-size: 11.5px; color: var(--ink3);
+}
+.dr-arch {
+  max-height: 184px; margin: 8px 18px 0; padding: 10px 12px;
+  border-radius: 8px; background: var(--well);
+  box-shadow: inset 0 1px 1px rgba(40, 28, 10, .06);
+  font: 400 11.5px/19px var(--mono); color: var(--ink2);
+  white-space: pre-wrap; overflow: auto;
+}
+html.dk .dr-arch { box-shadow: inset 0 1px 1px rgba(0, 0, 0, .32); }
+.vdiff .c { color: var(--ink3); }
+.drawer .dr-f .btn:disabled { opacity: .42; cursor: default; }
+.drawer .ver .vd { flex: none; }
+
+/* 竖排标签 / 握条 */
+.seam .vtab { border: 0; text-align: left; }
+.dock .sgrip { border-left: 0; }
+
+/* 实时联动：AI / 协作 / 外部写入时在文档头与提示行显示目标文件与块 */
+.live-badge {
+  display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; padding: 1px 8px;
+  border-radius: 999px; font: 500 11px var(--sans); white-space: nowrap; max-width: 340px; overflow: hidden;
+  text-overflow: ellipsis; vertical-align: middle;
+  color: color-mix(in srgb, var(--c, var(--violet)) 78%, var(--ink));
+  background: color-mix(in srgb, var(--c, var(--violet)) 10%, transparent);
+  box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--c, var(--violet)) 26%, transparent);
+}
+.live-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--c, var(--violet)); flex: none; animation: editblink 1s steps(2) infinite; }
+.live-badge.edit { --c: var(--amber); }
+.live-badge.edit::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex: none; animation: editblink 1s steps(2) infinite; }
+.live-badge.edit i { display: none; }
+@keyframes editblink { 0% { opacity: 1; } 100% { opacity: .25; } }
+.code.live-flash { animation: liveflash .95s ease-out; }
+@keyframes liveflash { 0% { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--violet) 55%, transparent); } 100% { box-shadow: inset 0 0 0 1.5px transparent; } }
+.dname.live-pulse { animation: dnpx .95s ease-out; }
+@keyframes dnpx { 0% { background: color-mix(in srgb, var(--violet) 18%, transparent); border-radius: 7px; } 100% { background: transparent; } }
+.seg-h.pulse, .ln.pulse { animation: segpulse 1.5s ease-out; }
+@keyframes segpulse { 0% { box-shadow: inset 0 0 0 1.5px var(--c, var(--violet)), 0 0 0 3px color-mix(in srgb, var(--violet) 18%, transparent); } 100% { box-shadow: none; } }
+
+/* 用户编辑态：编辑器内文本域 + 状态条（保存 Ctrl+S / 取消 Esc） */
+#saveEditBtn[hidden], #cancelEditBtn[hidden] { display: none !important; }
+.editor.editing { padding: 0; display: flex; flex-direction: column; overflow: hidden !important; }
+.edit-banner {
+  flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+  font: 500 11.5px var(--sans); color: var(--amber); white-space: nowrap; overflow: hidden;
+  background: color-mix(in srgb, var(--amber) 9%, var(--card));
+  border-bottom: 1px solid color-mix(in srgb, var(--amber) 24%, var(--line));
+}
+.edit-banner i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); animation: editblink 1s steps(2) infinite; flex: none; }
+.edit-banner span { overflow: hidden; text-overflow: ellipsis; }
+.edit-banner em { margin-left: auto; font-style: normal; color: var(--ink3); font-weight: 400; flex: none; }
+.edit-banner.warn { color: var(--coral); background: color-mix(in srgb, var(--coral) 8%, var(--card)); border-bottom-color: color-mix(in srgb, var(--coral) 26%, var(--line)); }
+.edit-banner.warn i { background: var(--coral); }
+.editor-edit {
+  flex: 1; width: 100%; min-height: 0; margin: 0; border: 0; outline: 0; resize: none;
+  padding: 10px 14px 28px 58px; background: transparent; color: var(--code-ink);
+  font: 400 var(--fs-code)/var(--lh-code) var(--mono); white-space: pre; overflow: auto; tab-size: 4;
+  caret-color: var(--cobalt);
+}
+.editor.editing .editor-edit:focus-visible { outline: 0; }
+
+/* 设置浮层里的主题行由 shell.js 绑定，这里只补齐焦点态 */
+.setpop .tr:focus-visible { outline: 1px solid var(--cobalt); outline-offset: -1px; }

@@ -123,10 +123,8 @@ export function steerText({ paths, handover }) {
   ].join("\n");
 }
 
-/**
- * Handover-gate A. Caps from 10.1: 1/turn, 2/session. Kill switch re-read every time.
- * Do NOT steer on check-red (I60).
- */
+
+
 export function maybeSteer({ root, sessionKey, inject }) {
   const whyOff = envOn("WARDEN_HANDOVER_STEER", "on");
   if (String(whyOff).toLowerCase() === "off") return { steered: false, why: "steer-off" };

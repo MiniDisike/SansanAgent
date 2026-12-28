@@ -1,5 +1,31 @@
 ﻿# SanSan Project Team
 
+[中文说明](#中文说明) · [English](#english)
+
+<a id="中文说明"></a>
+## 中文说明
+
+SanSan 是一个在本地协调多个编程 Agent 共同工作的工作台：由 Electron 总调度台、内嵌 OpenClaw Gateway 与四个产品插件（roles / occupancy / task-warden / notes）组成，全部在本机运行。
+
+- **多个 Agent，多个窗口**：支持窗口从属树（拖拽改挂 / 新建成附属窗口 / 脱离上级）、角色与模型绑定、工作区继承与旧工作区权限保留；关闭窗口后窗口条立即消失，历史对话仍可在「其它 AI」抽屉只读回看。
+- **同一文件并行写**：用写单元占位替代“最后写入者获胜”；保持文件总行数守恒，双列行号区分文件行与内部行，按作者着色；支持确认门、封板与接管，冲突时明确返回持有者与下一步，不静默覆盖。
+- **实时可见的并行改动**：右侧「文档」抽屉显示并行改动文件与作者；「工程文件」面板底部实时列出正在改写的文件；外部或 MCP 写入时自动展开并载入正在改动的文件。
+- **兼容其它 Agent 生态**：MCP 接入、开工即用的多 Agent 协作总线；支持从插件市场清单（含 Claude 格式 `marketplace.json`）、GitHub 仓库、`npm:` 包、zip 地址安装技能/插件；并提供 `sansan_extensions`、`sansan_skill` 让其它 Agent 把 SanSan 当作超级外部工具与技能库。
+- **右侧点阵小屏**：已连接的本地 Agent 以随主题变化的点阵 LED 图标实时显示在「设置」下方，点击激活对应软件窗口（找不到本地窗口时退回「其它 AI」抽屉），右键可关闭连接并立即阻断旧会话。
+
+### 多个子代并行编辑同一个文件（动态演示）
+
+下图中 Orbit 与 Nova 同时在 `src/editor.rs` 的不同写单元中输入，右侧文档面板实时显示并行改动文件与作者：
+
+![多个子 Agent 并行编辑同一文件](readme-parallel-work.gif)
+
+### 工作台界面
+
+![工作台界面：文件并行改动](readme-parallel-work.jpg)
+
+<a id="english"></a>
+## English
+
 A local workbench for coordinating several coding agents on one project.
 
 Sansan runs on your own machine: an Electron console in front of an embedded OpenClaw

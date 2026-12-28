@@ -10,6 +10,8 @@
   const ic = SC.ic;
   const DEMO = () => !!(SC.demo && SC.demo.on);
   const THREAD_KEY = 'sansan-console-thread-w';
+  const LAYOUT_KEY = 'sansan-console-layout-v2';
+  const DRAWER_KEY = 'sansan-console-drawer';
   const SEAM_DEF = { form: [['must', '必读'], ['rule', '规矩']], ledger: [['need', '需求'], ['result', '结果']] };
   const NOTE_DEF = [['base', '基础注释', 'var(--cobalt)'], ['work', '施工注释', 'var(--amber)'], ['alert', '强提醒', 'var(--coral)']];
   const EXT_COLOR = {
@@ -702,6 +704,8 @@
       state.pendingLive = null;
       clearTimeout(liveTimer);
       liveTimer = 0;
+      // 编辑期间别的 Agent 改写了文件：结束编辑后同样自动展开右侧文档页，再载入它改的文件。
+      autoOpenDocDrawer();
       scheduleLiveOpen(pend);
       return;
     }
@@ -738,6 +742,7 @@
     const ids = changed.concat(created);
     state.edit = null;
     updateDocButtons();
+    if (ids.length) autoOpenDocDrawer();
     SC.toast(ids.length ? '用户编辑已保存 · ' + ids.join('、') : '没有改动');
     if (DEMO()) {
       if (SC.sidebar && typeof SC.sidebar.noteEdit === 'function') {
@@ -949,6 +954,7 @@
 
   function syncDrawer() {
     const kind = state.drawer === 'doc' || state.drawer === 'files' ? state.drawer : '';
+    try { if (localStorage.getItem(DRAWER_KEY) !== kind) localStorage.setItem(DRAWER_KEY, kind); } catch (_) {}
     const code = $('#codeArea');
     const doc = $('#docDrawer');
     const files = $('#filesDrawer');
@@ -988,9 +994,41 @@
       renderAll();
       return;
     }
-    if (kind === 'doc' && state.drawer !== 'doc') clearDocSelection();
+    if (kind === 'doc') {
+      const view = $('#v-dispatch');
+      // 之前用文档头「收起」隐藏了整个代码区（docoff）：再点右侧「文档」轨键时必须恢复代码区，否则抽屉和编辑器都不显示。
+      if (view && view.classList.contains('docoff')) view.classList.remove('docoff');
+      if (state.drawer !== 'doc') clearDocSelection();
+    }
     renderSeam();
     if (kind === 'doc' && state.drawer === 'doc') refreshDocData().catch(() => {});
+  }
+
+  /**
+   * 有文件写入/改写时，默认展开右侧「文档」页显示并行改动。
+   * opts.live=true（其它 Agent / 盘外写入）时，若当前停在某个代码块的版本面板，则切回默认的「并行改动」列表。
+   */
+  function autoOpenDocDrawer(opts) {
+    const live = !!(opts && opts.live);
+    const view = $('#v-dispatch');
+    if (view && view.classList.contains('docoff')) view.classList.remove('docoff');
+    if (live && state.docBlock) clearDocSelection();
+    const changed = state.drawer !== 'doc';
+    const seamChanged = state.seam !== 'file';
+    state.drawer = 'doc';
+    if (seamChanged) {
+      state.seam = 'file';
+      state.tab = DEMO() ? state.tab : state.cur;
+    }
+    if (changed || seamChanged) renderAll();
+    else {
+      renderSeam();
+      if (live && !state.docBlock) {
+        renderDocPanel();
+        if (SC.sidebar && typeof SC.sidebar.renderDocDrawer === 'function') SC.sidebar.renderDocDrawer();
+      }
+    }
+    refreshDocData().catch(() => {});
   }
 
   /* ── 竖排标签 / 表单 / 对账 / 功能轨 ─────────────── */
@@ -1029,6 +1067,7 @@
       return '<button class="vtab' + (t.id === active ? ' on' : '') + (a ? ' writing' : '') + '" data-tab="' + esc(t.id) + '"' + (a ? ' style="--ac:' + a.color + '"' : '') + '>' + esc(t.label) + '</button>';
     }).join('');
     syncDrawer();
+    fitThreadToDrawer();
     const altMode = state.seam !== 'file' || (DEMO() && state.tab === 'readme');
     const ed = $('#editor');
     if (ed) ed.style.display = altMode ? 'none' : '';
@@ -1579,6 +1618,8 @@
     const norm = Object.assign({ at: Date.now(), ok: true }, ev);
     // 自己保存触发的 wb 事件不算「外部改动」，避免把正在编辑的用户误报为冲突
     if (state.edit && state.edit.saving && state.edit.rel === norm.rel && norm.by === '用户') return;
+    // 记住最近一次「有署名的 Agent 改动」：随后文件监听器发出的无署名外部事件不覆盖作者与块高亮。
+    if (norm.by && norm.by !== '外部') state.lastAttr = { rel: norm.rel, by: norm.by, at: Date.now() };
     state.lastChange = norm;
     renderHint();
     if (state.edit) {
@@ -1593,8 +1634,16 @@
       return;
     }
     if (!norm.ok) return;
+    autoOpenDocDrawer({ live: true });
     if (norm.auto === false) { if (norm.rel === state.cur) scheduleLiveRead(true); return; }
     scheduleLiveOpen(norm);
+  }
+
+  /** 当前窗口用户操作（保存编辑 / 切版本 / 升版本）产生的 wb 回声：界面方法自己已处理刷新与提示。 */
+  function isOwnUiEcho(ev) {
+    if (!ev || ev.by !== '用户') return false;
+    const act = String(ev.action || '');
+    return act === 'saveUserEdit' || act === 'applyVersion' || act === 'bumpVersion';
   }
 
   function pushCollabEvent(ev, rel, by) {
@@ -1771,7 +1820,10 @@
   async function applyDocVersion(vid) {
     const id = state.docBlock;
     if (!id || !vid) return;
+    if (state.edit) { SC.toast('正在编辑，请先保存或取消（Esc）'); return; }
     if (state.docVersionData && state.docVersionData.activeVersion === vid) return;
+    if (state.verBusy) return; // 上一版还在应用/重读中：忽略连点，避免两次切版本的回包乱序
+    state.verBusy = true;
     try {
       const res = await wbCall('applyVersion', { rel: state.cur, id, version: vid, by: '用户' });
       if (res && res.ok === false) throw new Error(res.error || '版本切换失败');
@@ -1783,6 +1835,8 @@
       if (state.drawer === 'doc') renderDocPanel();
     } catch (err) {
       SC.toast((err && err.message) || '版本切换失败', 'x');
+    } finally {
+      state.verBusy = false;
     }
   }
 
@@ -2166,14 +2220,52 @@
 
   /* ── 事件绑定 ───────────────────────────────────── */
 
+  function rightChromeW() {
+    const dock = $('#dock');
+    const grip = $('#dgrip');
+    const dockW = dock ? dock.getBoundingClientRect().width : 56;
+    const gripW = grip ? grip.getBoundingClientRect().width : 13;
+    return dockW + gripW;
+  }
+
   function clampThreadW(w) {
     const view = $('#v-dispatch');
-    const dock = $('#dock');
-    const total = view ? view.getBoundingClientRect().width : window.innerWidth;
-    const dockW = dock ? dock.getBoundingClientRect().width : 88;
-    const max = Math.max(220, total - dockW - 300);
-    const min = Math.max(220, Math.min(260, max));
+    const total = view ? view.getBoundingClientRect().width : 0;
+    // 调度页隐藏（用户正在总览/插件/归档页）时拿不到真实宽度：保留原值，不能把会话列误压到最小。
+    if (!(total > 10)) return Math.max(180, Math.round(Number(w) || 360));
+    const chromeW = rightChromeW();
+    const drawerOpen = state.drawer === 'doc' || state.drawer === 'files';
+    const drawerW = drawerOpen ? docWidthPx() : 0;
+    // 抽屉打开时还要给主编辑区留出最小可用宽度，否则编辑器会被抽屉完全挤成 0 宽。
+    const minCode = drawerOpen ? 300 : 260;
+    const max = Math.max(180, Math.floor(total - chromeW - drawerW - minCode));
+    const min = Math.max(180, Math.min(260, max));
     return Math.round(Math.max(min, Math.min(max, Number(w) || 0)));
+  }
+
+  /** 抽屉/文件标签出现使右侧 dock 变宽时，自动把会话区收一点，保证右侧抽屉完整可见、轨键不溢出。 */
+  function fitThreadToDrawer() {
+    const thread = $('.thread');
+    if (!thread) return;
+    const view = $('#v-dispatch');
+    if (!view || !(view.getBoundingClientRect().width > 10)) return;
+    const cur = parseInt(thread.style.width, 10);
+    if (!Number.isFinite(cur)) return;
+    const next = clampThreadW(cur);
+    if (next !== cur) setThreadW(next, false);
+  }
+
+  /** 右侧文档抽屉的像素宽度（与 CSS --doc-w 的 clamp(260px, 23vw, 430px) 保持一致）。 */
+  function docWidthPx() {
+    return Math.min(430, Math.max(260, Math.round(window.innerWidth * 0.23)));
+  }
+
+  /** 初次使用的默认份额：左侧栏 300px，中间会话区与主编辑区并列，右侧文档抽屉约 23vw 并默认展开。 */
+  function defaultThreadW() {
+    const view = $('#v-dispatch');
+    const total = view ? view.getBoundingClientRect().width : 0;
+    if (!(total > 10)) return 360;
+    return clampThreadW(total - rightChromeW() - docWidthPx() - 300);
   }
 
   function setThreadW(w, persist) {
@@ -2184,10 +2276,34 @@
     if (persist) { try { localStorage.setItem(THREAD_KEY, String(next)); } catch (_) {} }
   }
 
-  function restoreThreadW() {
+  function initLayout() {
+    let fresh = false;
+    try { fresh = !localStorage.getItem(LAYOUT_KEY); } catch (_) { fresh = false; }
+    if (fresh) {
+      state.drawer = 'doc';
+      state.seam = 'file';
+      try {
+        localStorage.setItem(LAYOUT_KEY, '1');
+        localStorage.setItem(DRAWER_KEY, 'doc');
+      } catch (_) { /* ignore */ }
+      return true;
+    }
+    try {
+      const savedDrawer = localStorage.getItem(DRAWER_KEY) || '';
+      state.drawer = savedDrawer === 'doc' || savedDrawer === 'files' ? savedDrawer : '';
+    } catch (_) { /* ignore */ }
+    return false;
+  }
+
+  function restoreThreadW(forceDefault) {
+    if (forceDefault) {
+      setThreadW(defaultThreadW(), true);
+      return;
+    }
     let saved = NaN;
     try { saved = parseInt(localStorage.getItem(THREAD_KEY) || '', 10); } catch (_) {}
     if (Number.isFinite(saved)) setThreadW(saved, false);
+    else setThreadW(defaultThreadW(), true);
   }
 
   function bindThreadSplit() {
@@ -2229,6 +2345,7 @@
 
   function bind() {
     bindThreadSplit();
+    SC.on('view', (v) => { if (v === 'dispatch') fitThreadToDrawer(); });
     $('#openBtn')?.addEventListener('click', openFolder);
     $('#projectBtn')?.addEventListener('click', function () {
       state.proj = !state.proj;
@@ -2298,6 +2415,11 @@
       if (e.target === $('#seam')) { $('#v-dispatch')?.classList.toggle('tabsoff'); return; }
       const t = e.target.closest('[data-tab]');
       if (!t) return;
+      // 编辑未保存时禁止切换当前文件，否则文本域还在编辑 A、文档头却切到 B。
+      if (state.edit && state.seam === 'file' && t.dataset.tab !== state.cur) {
+        SC.toast('正在编辑，请先保存或取消（Esc）');
+        return;
+      }
       if (state.seam === 'file') {
         if (DEMO()) state.tab = t.dataset.tab;
         else state.cur = t.dataset.tab;
@@ -2315,6 +2437,10 @@
       const view = $('#v-dispatch');
       if (k === 'doc') { toggleDrawer('doc'); return; }
       if (k === 'file') { toggleDrawer('files'); return; }
+      if ((k === 'form' || k === 'ledger' || k === 'find') && state.edit) {
+        SC.toast('正在编辑，请先保存或取消（Esc）');
+        return;
+      }
       if (k === 'form' || k === 'ledger') {
         view.classList.remove('docoff');
         state.drawer = '';
@@ -2441,20 +2567,38 @@
     SC.on('wb-event', (ev) => {
       if (!ev) return;
       if (!ev.by && ev.rel && isArchiveRel(ev.rel)) return;
+      // 其它工程的活动事件不污染当前工程的文档页 / 正在改动列表。
+      const curProj = activeProject();
+      if ((ev.type === 'activity' || ev.type === 'blocks') && ev.project && curProj && curProj.id && String(ev.project) !== String(curProj.id)) return;
       if (ev.type === 'activity') {
         if (ev.by) state.activity.set(ev.rel, { by: ev.by, at: ev.at || Date.now(), ttl: ev.ttl || 8000 });
         pushWbEvent(ev);
         if (ev.rel && ev.by) {
+          // 当前窗口用户自己点保存 / 切版本触发的回声：saveEdit / applyDocVersion 已自行刷新并补放待刷新事件，
+          // 不再用这条回声去覆盖 pendingLive 或重复弹提示。
+          if (isOwnUiEcho(ev)) return;
           markLiveChange({ rel: ev.rel, by: ev.by, action: ev.action || ev.event || '', kind: ev.kind || '', block: ev.block || '', at: ev.at || Date.now(), project: ev.project || '' });
-        } else if (ev.rel === state.cur) {
-          if (state.edit) return;
-          scheduleRender();
-          scheduleLiveRead();
+        } else if (ev.rel && !isArchiveRel(ev.rel)) {
+          // 外部工具直接写盘（没有 by）也会由项目监听发出 activity：
+          // 自动展开右侧文档页，并把正在改写的文件载入编辑器（就绪后可直接查看）。
+          // 同一文件刚收到有署名的 Agent 改动（如 MCP / collab 事件）时，忽略这条重复的盘外回声，
+          // 保留作者名与块号高亮。
+          const recent = state.lastAttr && state.lastAttr.rel === ev.rel && Date.now() - Number(state.lastAttr.at || 0) < 1800;
+          if (recent) {
+            if (ev.rel === state.cur && !state.edit) scheduleRender();
+            return;
+          }
+          markLiveChange({ rel: ev.rel, by: '外部', action: ev.action || ev.event || 'change', kind: ev.kind || '外部', block: ev.block || '', at: ev.at || Date.now(), project: ev.project || '' });
+          if (ev.rel === state.cur && !state.edit) {
+            scheduleRender();
+            scheduleLiveRead();
+          }
         }
         return;
       }
       if (ev.type === 'blocks' && ev.rel) {
         pushWbEvent(ev);
+        if (isOwnUiEcho(ev)) return;
         markLiveChange({ rel: ev.rel, by: ev.by || '', action: ev.action || 'change', kind: ev.kind || '', block: ev.block || '', at: ev.at || Date.now(), project: ev.project || '' });
       }
     });
@@ -2510,12 +2654,22 @@
         state.tab = 'editor';
         state.cur = 'src/editor.rs';
       }
+      const freshLayout = initLayout();
       renderAll();
-      restoreThreadW();
+      restoreThreadW(freshLayout);
       resetCursor();
+      if (state.drawer === 'doc') refreshDocData().catch(() => {});
     },
     refresh() { renderAll(); },
-    refreshDocDrawer() { if (state.drawer === 'doc') renderDocPanel(); },
+    refreshDocDrawer() {
+      if (state.drawer === 'doc') {
+        renderDocPanel();
+        if (state.docBlock && SC.sidebar && typeof SC.sidebar.renderLiveRegion === 'function') SC.sidebar.renderLiveRegion();
+        return;
+      }
+      // 文档抽屉收起 / 打开的是工程文件抽屉时，也要刷新文档列表与工程文件底部「正在改动」实时区。
+      if (SC.sidebar && typeof SC.sidebar.renderDocDrawer === 'function') SC.sidebar.renderDocDrawer();
+    },
     open(rel) { return openDoc(rel); },
     openDrawer(kind) {
       const want = kind === 'files' || kind === 'file' ? 'files' : kind === 'doc' ? 'doc' : '';

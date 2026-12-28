@@ -15,8 +15,10 @@
   --lh-code: 22px;
 
   /* 布局尺度 */
-  --side-w: 284px;
+  --side-w: 300px;
   --thread-w: 372px;
+  /* 右侧文档/工程文件抽屉宽度：首次打开约占 23vw（300~430px） */
+  --doc-w: clamp(260px, 23vw, 430px);
 
   /* 圆角 */
   --r1: 6px;

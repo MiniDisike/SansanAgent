@@ -620,8 +620,13 @@ function assertUserText(text, file) {
     return sync(hit.rel);
   }
 
-  
-
+  /**
+   * 用户整文件编辑保存：
+   * - 与保存前文件逐块比较，正文有变化的已有模块各写入一个新的不可变版本（by=用户，kind=用户）并设为正文；
+   * - 写盘保留原文件 EOL 与 UTF-8 BOM；不合法文本在写盘前直接报错；
+   * - sync 沿用确认门：被改动的模块标为待确认，确认后 mod +1；旧版本全部保留；
+   * - 新增 //XX+ 占位符由 sync 自动分配块号并入库（首个版本记在用户名下）。
+   */
   function saveUserEdit(rel, text, info) {
     const o = info || {};
     const by = o.by || '用户';

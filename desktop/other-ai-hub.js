@@ -1,7 +1,21 @@
 'use strict';
 
-
-
+/*
+ * 本地其它 AI 消息中心（Other-AI Hub）
+ *
+ * 定位：
+ * - 桌面主进程里的本机消息与接入桥：其它本地 AI 智能体用极简 HTTP JSON 加入（默认 127.0.0.1:18790），
+ *   与人类在各自窗口里收发消息；界面显示在线 / 不在线、上次发消息时间、可折叠的文字记录与有界日志。
+ * - 窗口文字记录单独保存在缓存（<userData>/cache/other-ai/threads/<id>.json），绝不写入 OpenClaw 会话，
+ *   也不会自动进入 Agent 上下文；只有显式开启「仅窗口上下文」并发送时，才把本窗口消息、已核验摘要与具体任务
+ *   组成请求交给该窗口的 AI。
+ * - 其它 AI 默认不可读：每个窗口默认锁定（locked=true），锁定状态下连窗口自己的 AI 也不能读取完整记录，
+ *   只能通过收件箱取发给自己的消息；跨窗口读取永远 403。人类可以在界面解锁（仅允许该窗口自己的 AI 读取），
+ *   其它 peer 的令牌仍然不能读取。
+ * - 所有消息、日志、摘要都有硬上限（条数 + 字节数），超出自动裁剪最早记录，避免缓存无限增大。
+ *
+ * 本模块不依赖 Electron，可被 Node 单元测试直接加载。
+ */
 
 const http = require('http');
 const fs = require('fs');
@@ -34,6 +48,31 @@ const DEFAULT_LIMITS = Object.freeze({
 });
 
 const COLORS = ['#1f8a4c', '#d97706', '#0f766e', '#3b6fd6', '#9d174d', '#7c3aed', '#b45309', '#0369a1'];
+
+// 窗口从属树（雇员层级）与工作区权限：
+// - permissionMode: restricted（默认，沿用 per-AI 权限轨）| full（全部权限、免除询问）
+// - 改挂/切换继承时把旧有效工作区记入 previousWorkspaces（去重、最多 8 个）
+const MAX_PREVIOUS_WORKSPACES = 8;
+const PERMISSION_MODES = Object.freeze(['restricted', 'full']);
+
+function normalizePermissionMode(value) {
+  return String(value == null ? '' : value).trim() === 'full' ? 'full' : 'restricted';
+}
+
+function normalizeWorkspacePath(value) {
+  return String(value == null ? '' : value).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 300);
+}
+
+function normalizeWorkspaceList(list) {
+  const out = [];
+  for (const item of Array.isArray(list) ? list : []) {
+    const s = normalizeWorkspacePath(item);
+    if (!s) continue;
+    if (out.some((x) => x.toLowerCase() === s.toLowerCase())) continue;
+    out.push(s);
+  }
+  return out.slice(-MAX_PREVIOUS_WORKSPACES);
+}
 
 // AI 收尾评价：最多保留 1000 条；leave 后旧令牌 30 分钟内可补交评价。
 const FEEDBACK_LIMITS = Object.freeze({
@@ -88,8 +127,14 @@ function cleanName(raw, fallback, max) {
 // 正常名称偶尔出现一个 ? 远达不到 60%，不会误伤。
 const UNREADABLE_NAME_RATIO = 0.6;
 
-
-
+/*
+ * 窗口默认命名与序号（多 AI 协同的代号约定）：
+ *  - 默认名形如「Sansan雇员N」，窗口**仍显示默认名**时占用 N；
+ *  - 一旦改名、或分派角色（名字跟着角色走），N 立即释放给后续新建复用；删除同样释放；
+ *  - 改回默认名会重新占用该号，因此不会出现两个窗口抢同一个默认名；
+ *  - 每个窗口另有**永不复用**的私有序列码 seqCode（W-0001…）：改名、派角色都不变，
+ *    给 AI 之间做稳定识别用（显示用窗口名，内部认序列码）。
+ */
 const DEFAULT_WINDOW_PREFIX = 'Sansan雇员';
 const DEFAULT_WINDOW_RE = /^Sansan雇员(\d+)$/;
 
@@ -121,8 +166,10 @@ function summaryMessages(messages) {
   );
 }
 
-
-
+/**
+ * 生成仅基于本窗口消息的抽取式摘要（不调用模型、不引用窗口外内容）。
+ * 返回对象带 evidence 列表，供 verifySummary 逐条核对。
+ */
 function generateSummary(messages, nowTs, limits) {
   const L = Object.assign({}, DEFAULT_LIMITS, limits || {});
   const valid = summaryMessages(messages);
@@ -1017,11 +1064,12 @@ function createOtherAiHub(options) {
     const list = p && Array.isArray(p.peers) ? p.peers : [];
     peers = [];
     const seen = new Set();
+    const legacyGroupPeers = [];
     for (const raw of list) {
       if (!raw || !safeId(raw.id) || seen.has(raw.id)) continue;
       const id = raw.id;
       seen.add(id);
-      peers.push({
+      const peer = {
         id,
         name: cleanName(raw.name, '本地 AI', 40),
         kind: cleanName(raw.kind, 'custom', 20),
@@ -1038,6 +1086,8 @@ function createOtherAiHub(options) {
         windowName: cleanName(raw.windowName, '', 60),
         windowIndex: Math.max(0, Number(raw.windowIndex || 0) || 0),
         agentKey: cleanName(raw.agentKey, '', 60),
+        // MCP 客户端自报的软件名（clientInfo.name / title）：只用于匹配本机图标与窗口，不参与权限判断。
+        appHint: cleanName(raw.appHint, '', 120),
         closedAt: Math.max(0, Number(raw.closedAt || 0) || 0),
         // 迁移时保留的原始串（诊断用，绝不静默吞掉）。
         rawName: typeof raw.rawName === 'string' ? raw.rawName : '',
@@ -1053,7 +1103,21 @@ function createOtherAiHub(options) {
           : [],
         // 绑定的项目文件夹（右键分配；交给 AI 作为它的工作根）
         project: cleanName(raw.project, '', 300),
-      });
+        // 窗口设置：角色身份 / 模型（此前漏读导致重启 daemon 后必丢）
+        role: cleanName(raw.role, '', 40),
+        model: cleanName(raw.model, '', 160),
+        // 旧版拖拽分组字段（保留读写以兼容旧数据/旧测试；真实层级以 parentId 为准）
+        windowGroup: cleanName(raw.windowGroup, '', 60),
+        // 窗口从属树 / 工作区继承 / 权限模式
+        parentId: safeId(String(raw.parentId || '').trim()) ? String(raw.parentId).trim() : '',
+        inheritWorkspace: raw.inheritWorkspace !== false,
+        keepPreviousWorkspace: raw.keepPreviousWorkspace === true,
+        previousWorkspaces: normalizeWorkspaceList(raw.previousWorkspaces),
+        permissionMode: normalizePermissionMode(raw.permissionMode),
+      };
+      peers.push(peer);
+      // 老记录没有 parentId 字段：允许在下面按旧 windowGroup 迁移一次。
+      if (!Object.prototype.hasOwnProperty.call(raw, 'parentId')) legacyGroupPeers.push(peer);
     }
     // 序列码补发：老记录没有就按文件顺序发，已有一律不动；计数器先抬到已见最大值避免撞号。
     let maxSerial = 0;
@@ -1072,7 +1136,32 @@ function createOtherAiHub(options) {
     for (const peer of peers) {
       if (sanitizePeerLabels(peer)) migrated += 1;
     }
-    if (migrated > 0) {
+    // 兼容迁移：老 peers.json 没有 parentId 时，若旧 windowGroup 恰好等于另一个窗口的
+    // name/windowName/toolName（不是自己），迁移成 parentId；自己等于自己的忽略（保持顶级）。
+    let treeMigrated = 0;
+    for (const peer of legacyGroupPeers) {
+      if (peer.parentId) continue;
+      const grp = String(peer.windowGroup || '').trim();
+      if (!grp) continue;
+      const selfHit = [peer.name, peer.windowName, peer.toolName].some((v) => String(v || '').trim() === grp);
+      if (selfHit) continue;
+      const cand =
+        peers.find((p) => p !== peer && String(p.name || '').trim() === grp) ||
+        peers.find((p) => p !== peer && String(p.windowName || '').trim() === grp) ||
+        peers.find((p) => p !== peer && String(p.toolName || '').trim() === grp);
+      if (!cand || wouldCreateCycle(peer.id, cand.id)) continue;
+      peer.parentId = cand.id;
+      treeMigrated += 1;
+    }
+    // 清理悬空 / 自指 / 成环的 parentId（只修关系，不碰线程与其它字段）。
+    for (const peer of peers) {
+      if (!peer.parentId) continue;
+      if (peer.parentId === peer.id || !findPeer(peer.parentId) || wouldCreateCycle(peer.id, peer.parentId)) {
+        peer.parentId = '';
+        treeMigrated += 1;
+      }
+    }
+    if (migrated > 0 || treeMigrated > 0) {
       backupPeersOnce();
       try {
         savePeers();
@@ -1103,6 +1192,7 @@ function createOtherAiHub(options) {
       }));
     trimLogs();
     if (migrated > 0) addLog('info', 'migrate', '', `已清洗 ${migrated} 条乱码接入名称（原始串保留在 rawName/rawGroup/rawWindowName）`);
+    if (treeMigrated > 0) addLog('info', 'migrate', '', `已迁移/修正 ${treeMigrated} 个窗口的上下级关系（旧工作组 → 上级窗口，parentId 落盘）`);
     if (pruned.pruned > 0) addLog('info', 'prune', '', `启动清理：已归档 ${pruned.pruned} 条离线接入记录（历史不占名额，对话记录保留）`);
   }
 
@@ -1116,8 +1206,12 @@ function createOtherAiHub(options) {
     return Boolean(s && now() - s.lastSeenAt <= limits.onlineTtlMs);
   }
 
-  
-
+  /**
+   * 容量口径：只统计「活跃或最近接入」的 peer，历史记录不永久占名额。
+   * - 在线（心跳未超时）一定算；
+   * - 离线但 peerActiveWindowMs 内还见过也算，避免刚断线的席位马上被挤掉；
+   * - 已 close 的（closedAt）与更早的历史不算；真正删除走 prunePeers（归档到历史表）。
+   */
   function countsTowardCapacity(peer) {
     if (!peer || peer.closedAt) return false;
     if (isOnline(peer)) return true;
@@ -1180,6 +1274,7 @@ function createOtherAiHub(options) {
     const msgs = threadOf(peer.id).messages;
     const s = sessions.get(peer.id);
     const online = isOnline(peer);
+    const ws = workspaceInfoOf(peer);
     return {
       id: peer.id,
       name: peer.name,
@@ -1190,6 +1285,14 @@ function createOtherAiHub(options) {
       defaultName: peer.defaultName || '',
       formerNames: Array.isArray(peer.formerNames) ? peer.formerNames.slice() : [],
       project: peer.project || '',
+      // 窗口从属树 / 工作区继承 / 权限模式（供侧栏树与 AI 上下文渲染）
+      parentId: peer.parentId || '',
+      inheritWorkspace: peer.inheritWorkspace !== false,
+      keepPreviousWorkspace: peer.keepPreviousWorkspace === true,
+      previousWorkspaces: ws.previous.slice(),
+      permissionMode: normalizePermissionMode(peer.permissionMode),
+      workspaceRoot: ws.root,
+      workspaceRoots: ws.roots.slice(),
       role: peer.role || '',
       model: peer.model || '',
       color: peer.color,
@@ -1208,10 +1311,13 @@ function createOtherAiHub(options) {
       windowName: peer.windowName || peer.name,
       windowIndex: peer.windowIndex || 0,
       agentKey: peer.agentKey || null,
+      appHint: peer.appHint || '',
       // 生命周期与迁移诊断：active=false 表示不占 maxPeers 名额（已 close 或超出最近窗口）。
       active: countsTowardCapacity(peer),
       closedAt: Number(peer.closedAt) || 0,
       rawName: peer.rawName || '',
+      rawKind: peer.rawKind || '',
+      rawToolName: peer.rawToolName || '',
       rawGroup: peer.rawGroup || '',
       rawWindowName: peer.rawWindowName || '',
     };
@@ -1355,8 +1461,10 @@ function createOtherAiHub(options) {
     return 'W-' + String(seqSerial).padStart(4, '0');
   }
 
-  
-
+  /**
+   * 申请下一个默认窗口序号：只统计**当前仍显示默认名**的窗口（改名 / 派角色 / 删除都会让号空出来），
+   * 因此返回的是最小可用号，不会撞名。
+   */
   function claimWindowNumber() {
     const taken = new Set();
     for (const p of peers) {
@@ -1398,11 +1506,18 @@ function createOtherAiHub(options) {
       windowOnly: false,
       inboxCursor: 0,
       summary: null,
+      appHint: '',
       // 窗口代号三件套（详见 DEFAULT_WINDOW_PREFIX 处说明）
       seqCode: nextSeqCode(),
       defaultName: '',
       formerNames: [],
       project: '',
+      windowGroup: '',
+      parentId: '',
+      inheritWorkspace: true,
+      keepPreviousWorkspace: false,
+      previousWorkspaces: [],
+      permissionMode: 'restricted',
     };
     peers.push(peer);
     threadOf(peer.id);
@@ -1437,8 +1552,10 @@ function createOtherAiHub(options) {
     return `${tool} · 窗口 #${windowIndexOf(peer)}`;
   }
 
-  
-
+  /**
+   * 幂等清洗工具身份：只处理不可读字段，原始串写进 rawKind/rawToolName/rawGroup 供诊断。
+   * 先修工具身份，名称回退才能用到可读的工具名。
+   */
   function sanitizePeerTool(peer) {
     if (!peer || typeof peer !== 'object') return false;
     let changed = false;
@@ -1499,8 +1616,11 @@ function createOtherAiHub(options) {
     if (peerHistory.length > limits.maxPeerHistory) peerHistory = peerHistory.slice(-limits.maxPeerHistory);
   }
 
-  
-
+  /**
+   * 清理离线接入记录：从 peers 移到独立的 peer-history.json（有界，不占 maxPeers 名额）。
+   * 默认保留对话记录 threads/<id>.json：对话是证据，接入记录只是座位，历史表里记了 threadFile；
+   * 要彻底回收空间时显式传 deleteThreads:true（调用方必须先提示用户）。
+   */
   function prunePeers(options) {
     const o = options && typeof options === 'object' ? options : {};
     const ageRaw = Number(o.olderThanMs);
@@ -1526,6 +1646,11 @@ function createOtherAiHub(options) {
     }
     if (!removed.length) return { ok: true, pruned: 0, kept: peers.length, historyCount: peerHistory.length };
     const ids = new Set(removed.map((p) => p.id));
+    // 被归档的上级：下级过继给仍在的上级（或回到顶级），并记录工作区变化。
+    for (const peer of removed) {
+      const fallback = peer.parentId && !ids.has(peer.parentId) ? peer.parentId : '';
+      rehomeChildrenOf(peer.id, fallback);
+    }
     peers = peers.filter((p) => !ids.has(p.id));
     for (const peer of removed) {
       archivePeerRecord(peer, o.reason || 'aged');
@@ -1560,8 +1685,10 @@ function createOtherAiHub(options) {
     return { ok: true, pruned: removed.length, kept: peers.length, historyCount: peerHistory.length, deleteThreads };
   }
 
-  
-
+  /**
+   * 归档窗口（右键菜单）：从 peers 移到 peer-history.json，对话记录保留、仍可只读回看。
+   * 与 prunePeers 同一套账，只是单条、由用户显式触发。
+   */
   function archivePeer(peerId) {
     const peer = findPeer(String(peerId || ''));
     if (!peer) {
@@ -1573,6 +1700,8 @@ function createOtherAiHub(options) {
     sessionStats.delete(peer.id);
     lastSessions.delete(peer.id);
     removeAgentRecord(peer.id);
+    // 下级过继给本窗口的上级（没有则回到顶级），线程/记忆不动。
+    rehomeChildrenOf(peer.id, peer.parentId || '');
     peers = peers.filter((p) => p.id !== peer.id);
     archivePeerRecord(peer, 'manual');
     backupPeersOnce();
@@ -1591,8 +1720,10 @@ function createOtherAiHub(options) {
     return { ok: true, archived: peer.id, historyCount: peerHistory.length };
   }
 
-  
-
+  /**
+   * 删除窗口（右键菜单）：记录、历史、对话、评价一并删除，不可恢复。
+   * 已归档的窗口也支持删除（只在历史表里，没有活动记录）。
+   */
   function deletePeer(peerId) {
     const id = String(peerId || '');
     const peer = findPeer(id);
@@ -1609,6 +1740,8 @@ function createOtherAiHub(options) {
       sessionStats.delete(id);
       lastSessions.delete(id);
       removeAgentRecord(id);
+      // 下级过继给本窗口的上级（没有则回到顶级），线程/记忆不动。
+      rehomeChildrenOf(peer.id, peer.parentId || '');
       peers = peers.filter((p) => p.id !== id);
     }
     if (histIdx >= 0) peerHistory.splice(histIdx, 1);
@@ -1637,10 +1770,15 @@ function createOtherAiHub(options) {
     return { ok: true, deleted: id };
   }
 
-  
-
+  /**
+   * 新建窗口（面板「新建窗口」一键直达，不弹表单）：
+   * 取最小可用序号 → 默认名「Sansan雇员N」，同时写 defaultName（用于判断它是否仍占着号）
+   * 与永不复用的私有序列码 seqCode。forceNew 保证不会认领到改过名的同名旧窗口。
+   */
   function createWindow(input) {
     const o = input && typeof input === 'object' ? input : {};
+    // 新建窗口默认顶级（parentId=''）；右键「新建 Sansan 雇员（附属）」才带上级 id。
+    const parentId = validateParentId(null, o.parentId);
     const n = claimWindowNumber();
     const windowName = DEFAULT_WINDOW_PREFIX + n;
     const out = join({
@@ -1648,11 +1786,13 @@ function createOtherAiHub(options) {
       kind: cleanName(o.kind, 'sansan', 20),
       group: cleanName(o.group, '本地', 24),
       window: windowName,
-      windowGroup: cleanName(o.windowGroup, '本地', 60),
+      windowGroup: cleanName(o.windowGroup, '', 60),
+      parentId,
       defaultName: windowName,
       forceNew: true,
     });
-    return { ...out, number: n, defaultName: windowName, seqCode: (peers.find((p) => p.id === out.id) || {}).seqCode || '' };
+    const made = peers.find((p) => p.id === out.id) || {};
+    return { ...out, number: n, defaultName: windowName, parentId: made.parentId || '', seqCode: made.seqCode || '' };
   }
 
   function join(input) {
@@ -1699,6 +1839,9 @@ function createOtherAiHub(options) {
       peer = createPeer(name, kind, group);
     }
     if (agentKey) peer.agentKey = agentKey;
+    // MCP 客户端自报的软件提示（如 claude-code / cursor-vscode）：重连时更新，便于右侧小屏幕匹配本地图标。
+    const appHintIn = cleanName(body.appHint, '', 120);
+    if (appHintIn) peer.appHint = appHintIn;
     // 重新接入即恢复席位：清掉 close 留下的释放标记，让它重新计入容量。
     if (peer.closedAt) peer.closedAt = 0;
 
@@ -1722,6 +1865,15 @@ function createOtherAiHub(options) {
     // 新建窗口带进来的两样：默认名（判断它是否还占着序号）与项目团归属
     if (body.defaultName) peer.defaultName = cleanName(body.defaultName, '', 60);
     if (body.windowGroup !== undefined) peer.windowGroup = cleanName(body.windowGroup, '', 60);
+    // 窗口从属树：显式带 parentId 才设置/改挂（join 重连不传则保持原层级与记忆不变）
+    if (body.parentId !== undefined) {
+      const nextParent = validateParentId(peer, body.parentId);
+      if ((peer.parentId || '') !== nextParent) {
+        const oldRoot = workspaceInfoOf(peer).root;
+        peer.parentId = nextParent;
+        recordWorkspaceShift(peer, oldRoot);
+      }
+    }
     // 再修名称与窗口名（幂等；raw* 保留原始串）。回退名可能与别的窗口重名，保持唯一。
     sanitizePeerLabels(peer);
     if (peers.some((p) => p !== peer && p.name.toLowerCase() === peer.name.toLowerCase())) peer.name = uniquePeerName(peer.name);
@@ -1759,6 +1911,9 @@ function createOtherAiHub(options) {
       toolName: peer.toolName || peer.name,
       windowName: peer.windowName || '',
       windowIndex: peer.windowIndex || 0,
+      parentId: peer.parentId || '',
+      permissionMode: normalizePermissionMode(peer.permissionMode),
+      workspaceRoot: workspaceInfoOf(peer).root,
       endpoints: {
         info: '/other-ai/info',
         heartbeat: '/other-ai/heartbeat',
@@ -1776,7 +1931,7 @@ function createOtherAiHub(options) {
         busInbox: '/other-ai/bus/inbox?id=&token=&after=&peek=1',
         rooms: 'POST /other-ai/bus/rooms',
       },
-      next: '改文件先看 GET /other-ai/collab 或 POST /other-ai/collab/edit；需要找其它 AI/群聊先 GET /other-ai/bus/peers。',
+      next: '改文件优先用 POST /other-ai/collab/edit（同一文件可按函数/标题拆写单元，多子代理可同时并行改写同一文件以节省时间；同区段互斥不覆盖），改动会自动显示在桌面软件「文档」页；需要找其它 AI/群聊先 GET /other-ai/bus/peers。',
     };
     if (peerExisted) out.peerExisted = true;
     if (replaced) out.replaced = true;
@@ -1903,6 +2058,8 @@ function createOtherAiHub(options) {
     lastSessions.delete(peer.id);
     persistFeedback();
     removeAgentRecord(peer.id);
+    // 关闭父窗口时把下级过继给它的上级/提升为顶级，避免隐藏父继续被继承或被下拉选中。
+    if (peers.some((p) => p && p.parentId === peer.id)) rehomeChildrenOf(peer.id, peer.parentId || '');
     // 释放容量名额：记录与对话保留（可同名 / 同 agentKey 重新接入），真正删除走 prunePeers。
     if (!peer.closedAt) peer.closedAt = now();
     try {
@@ -1919,17 +2076,23 @@ function createOtherAiHub(options) {
     let closed = 0;
     let released = 0;
     const t = now();
+    const touched = [];
     for (const peer of peers) {
       if (sessions.delete(peer.id)) {
         closed += 1;
         sessionStats.delete(peer.id);
         lastSessions.delete(peer.id);
         removeAgentRecord(peer.id);
+        if (!peer.closedAt) {
+          peer.closedAt = t;
+          released += 1;
+          touched.push(peer);
+        }
       }
-      if (!peer.closedAt) {
-        peer.closedAt = t;
-        released += 1;
-      }
+    }
+    // 只为确实在线、被本次关闭的连接隐藏窗口；本来就在离线的窗口保持可见，不能一锅端。
+    for (const peer of touched) {
+      if (peer.parentId || peers.some((p) => p && p.parentId === peer.id)) rehomeChildrenOf(peer.id, peer.parentId || '');
     }
     persistFeedback();
     try {
@@ -2144,8 +2307,11 @@ function createOtherAiHub(options) {
     return { ok: true, peer: { id: target.id, name: target.name, locked: false }, messages };
   }
 
-  
-
+  /**
+   * 人类界面只读查看某个窗口（含离线与已归档）的历史对话。
+   * 只接受 peers.json / peer-history.json 里真实存在的合法 peer id（p-xxxx），
+   * 读取路径永远是 threads/<id>.json，不接受任意路径，也不因为猜 id 就暴露磁盘上的孤儿文件。
+   */
   function readThread(peerId) {
     const id = String(peerId || '');
     if (!safeId(id)) {
@@ -2327,8 +2493,254 @@ function createOtherAiHub(options) {
     return { ok: true, peer: publicPeer(peer) };
   }
 
-  
+  /* ── 窗口从属树 / 工作区继承 / 权限模式 ────────────────────────────
+   * 所有窗口默认顶级；parentId 表示从属（雇员层级），只换关系不丢线程/记忆/seqCode/角色。
+   * 工作区：自己的 project；inheritWorkspace 时沿 parentId 向上取最近有 project 的祖先作为
+   * 有效工作区；改挂/切换继承/改项目时把旧有效工作区记入 previousWorkspaces（去重、最多 8 个）；
+   * keepPreviousWorkspace 为 true 时旧工作区仍在允许访问的 roots 里，否则不可访问旧区域。
+   * permissionMode：restricted（默认，沿用 per-AI 权限轨）| full（全部权限、免除询问）。 */
 
+  function peerRef(p) {
+    if (!p) return null;
+    return {
+      id: p.id,
+      name: p.name || '',
+      window: p.windowName || p.name || '',
+      tool: p.toolName || p.name || '',
+      seqCode: p.seqCode || '',
+      online: isOnline(p),
+      parentId: p.parentId || '',
+      permissionMode: normalizePermissionMode(p.permissionMode),
+    };
+  }
+
+  function parentPeerOf(peer) {
+    if (!peer || !peer.parentId) return null;
+    return findPeer(peer.parentId);
+  }
+
+  /** 祖先链：最近上级在前；带 visited 防环。 */
+  function parentChainOf(peer) {
+    const out = [];
+    if (!peer) return out;
+    const seen = new Set([peer.id]);
+    let cur = parentPeerOf(peer);
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      out.push(cur);
+      cur = parentPeerOf(cur);
+    }
+    return out;
+  }
+
+  function childrenPeersOf(peerId) {
+    const id = String(peerId || '');
+    if (!id) return [];
+    // 同父窗口按创建时间升序，保证 childrenOf / 上下文里的下级顺序稳定。
+    return peers
+      .filter((p) => p.id !== id && p.parentId === id)
+      .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+  }
+
+  function childrenOf(peerId) {
+    return childrenPeersOf(peerId).map(peerRef);
+  }
+
+  function descendantsOf(peerId) {
+    const id = String(peerId || '');
+    if (!id) return [];
+    const out = [];
+    const seen = new Set([id]);
+    const queue = childrenPeersOf(id).slice();
+    while (queue.length) {
+      const cur = queue.shift();
+      if (!cur || seen.has(cur.id)) continue;
+      seen.add(cur.id);
+      out.push(peerRef(cur));
+      for (const child of childrenPeersOf(cur.id)) if (!seen.has(child.id)) queue.push(child);
+    }
+    return out;
+  }
+
+  /** 把 peerId 挂到 candidateId 下面是否会成环（含自指）。 */
+  function wouldCreateCycle(peerId, candidateId) {
+    const id = String(peerId || '');
+    const cid = String(candidateId || '');
+    if (!id || !cid) return false;
+    if (id === cid) return true;
+    const seen = new Set();
+    let cur = findPeer(cid);
+    while (cur) {
+      if (cur.id === id || seen.has(cur.id)) return true;
+      seen.add(cur.id);
+      cur = parentPeerOf(cur);
+    }
+    return false;
+  }
+
+  function validateParentId(peer, rawParentId) {
+    const id = String(rawParentId == null ? '' : rawParentId).trim();
+    if (!id) return '';
+    if (peer && id === peer.id) {
+      const err = new Error('不能把窗口挂到自己下面');
+      err.status = 400;
+      throw err;
+    }
+    if (!findPeer(id)) {
+      const err = new Error('上级窗口不存在');
+      err.status = 404;
+      throw err;
+    }
+    if (peer && wouldCreateCycle(peer.id, id)) {
+      const err = new Error('不能把窗口挂到自己的下级窗口下面（会形成环）');
+      err.status = 400;
+      throw err;
+    }
+    return id;
+  }
+
+  function rememberPreviousWorkspace(peer, root) {
+    const s = normalizeWorkspacePath(root);
+    if (!peer || !s) return false;
+    const list = normalizeWorkspaceList(peer.previousWorkspaces).filter((x) => x.toLowerCase() !== s.toLowerCase());
+    list.push(s);
+    peer.previousWorkspaces = list.slice(-MAX_PREVIOUS_WORKSPACES);
+    return true;
+  }
+
+  function ownWorkspaceOf(peer) {
+    return normalizeWorkspacePath(peer && peer.project);
+  }
+
+  /** 沿 parentId 找最近有 project 的祖先；inheritWorkspace=false 时不继承。 */
+  function inheritedWorkspaceOf(peer) {
+    if (!peer || peer.inheritWorkspace === false) return { root: '', from: null };
+    const seen = new Set([peer.id]);
+    let cur = parentPeerOf(peer);
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      const own = ownWorkspaceOf(cur);
+      if (own) return { root: own, from: cur };
+      cur = parentPeerOf(cur);
+    }
+    return { root: '', from: null };
+  }
+
+  function workspaceInfoOf(peer) {
+    if (!peer) return null;
+    const own = ownWorkspaceOf(peer);
+    const inherited = inheritedWorkspaceOf(peer);
+    const root = inherited.root || own;
+    const previous = normalizeWorkspaceList(peer.previousWorkspaces);
+    const roots = [];
+    const pushRoot = (r) => {
+      const s = normalizeWorkspacePath(r);
+      if (s && !roots.some((x) => x.toLowerCase() === s.toLowerCase())) roots.push(s);
+    };
+    pushRoot(root);
+    if (peer.keepPreviousWorkspace === true) {
+      for (const old of previous) pushRoot(old);
+    }
+    return {
+      own,
+      root,
+      roots,
+      inheritedFrom: inherited.from ? inherited.from.id : '',
+      inheritedFromName: inherited.from ? inherited.from.name || inherited.from.windowName || '' : '',
+      previous,
+      keepPrevious: peer.keepPreviousWorkspace === true,
+      inherit: peer.inheritWorkspace !== false,
+    };
+  }
+
+  /** 关系/工作区变化后：旧有效工作区与新的不同则记入 previousWorkspaces。 */
+  function recordWorkspaceShift(peer, beforeRoot) {
+    const before = normalizeWorkspacePath(beforeRoot);
+    if (!peer || !before) return false;
+    const after = workspaceInfoOf(peer).root;
+    if (after && after.toLowerCase() === before.toLowerCase()) return false;
+    return rememberPreviousWorkspace(peer, before);
+  }
+
+  /**
+   * 路径是否在该 peer 允许的工作区 roots 内。
+   * - roots 为空（未绑定项目且未继承/保留任何工作区）时不限制，返回 true；
+   * - 否则候选路径必须位于其中某个 root（含 root 自身）内。
+   */
+  /** HTTP 协作入口的工作区边界：窗口绑定了工作区时，显式 root 必须落在允许 roots 内；未传 root 默认注入有效工作区。 */
+  function collabRootGuard(peer, body) {
+    const ws = workspaceInfoOf(peer);
+    const obj = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+    if (!ws || !ws.roots.length) return { body: obj };
+    const rawRoot = typeof obj.root === 'string' ? obj.root.trim() : '';
+    if (rawRoot) {
+      if (!isPathAllowed(peer, rawRoot)) {
+        return {
+          error: {
+            ok: false,
+            code: 'workspace.denied',
+            error: '工作区越界：root 不在该窗口允许的工作区根内',
+            message: '工作区越界：root 不在该窗口允许的工作区根内',
+            retryable: false,
+            nextActions: [],
+            roots: ws.roots.slice(),
+          },
+        };
+      }
+      return { body: obj };
+    }
+    if (ws.root) return { body: Object.assign({}, obj, { root: ws.root }) };
+    return { body: obj };
+  }
+
+  function isPathAllowed(peerOrId, candidatePath) {
+    const peer = typeof peerOrId === 'string' ? findPeer(peerOrId) : peerOrId && typeof peerOrId === 'object' ? peerOrId : null;
+    if (!peer) return false;
+    const ws = workspaceInfoOf(peer);
+    if (!ws.roots.length) return true;
+    const raw = String(candidatePath == null ? '' : candidatePath).trim();
+    if (!raw) return false;
+    const abs = path.resolve(raw);
+    return ws.roots.some((root) => {
+      const base = path.resolve(root);
+      const rel = path.relative(base, abs);
+      if (rel === '') return true;
+      if (path.isAbsolute(rel)) return false;
+      return rel !== '..' && !rel.startsWith('..' + path.sep);
+    });
+  }
+
+  function workspaceInfo(target) {
+    const peer = typeof target === 'string' ? findPeer(target) : target && typeof target === 'object' ? target : null;
+    return peer ? workspaceInfoOf(peer) : null;
+  }
+
+  function permissionModeOf(peerId) {
+    const peer = findPeer(String(peerId || ''));
+    return peer ? normalizePermissionMode(peer.permissionMode) : '';
+  }
+
+  /** 上级被归档/删除后：把它的下级过继给上级的上级（无效则回到顶级），并记录工作区变化。 */
+  function rehomeChildrenOf(parentId, fallbackParentId) {
+    const pid = String(parentId || '');
+    if (!pid) return 0;
+    let moved = 0;
+    for (const child of peers) {
+      if (child.parentId !== pid) continue;
+      const beforeRoot = workspaceInfoOf(child).root;
+      let next = String(fallbackParentId || '');
+      const nextPeer = next ? findPeer(next) : null;
+      if (!next || next === child.id || !nextPeer || nextPeer.closedAt || wouldCreateCycle(child.id, next)) next = '';
+      child.parentId = next;
+      recordWorkspaceShift(child, beforeRoot);
+      moved += 1;
+    }
+    return moved;
+  }
+
+  /* ── 窗口元数据：工作组（旧）/ 角色身份 / 模型 / 隶属与工作区 / 权限模式 ──
+   * 由界面设置（拖拽改挂、窗口菜单），存进 peer 记录随 peers.json 落盘；
+   * AI 侧通过 /other-ai/collab/context 的 window 段读到「我的上级/下级、工作区、权限模式」。 */
 
   function windowMates(peer) {
     const name = peer && peer.windowGroup;
@@ -2346,14 +2758,64 @@ function createOtherAiHub(options) {
       throw err;
     }
     const p = patch && typeof patch === 'object' ? patch : {};
+    const has = (key) => Object.prototype.hasOwnProperty.call(p, key);
+    // 先校验有风险的字段，保证 patch 原子性（校验失败不改内存）。
+    const nextParent = has('parentId') ? validateParentId(peer, p.parentId) : null;
+    let nextPerm = null;
+    if (has('permissionMode')) {
+      nextPerm = String(p.permissionMode == null ? '' : p.permissionMode).trim() || 'restricted';
+      if (!PERMISSION_MODES.includes(nextPerm)) {
+        const err = new Error('权限模式只能是 restricted 或 full');
+        err.status = 400;
+        throw err;
+      }
+    }
+    const beforeWorkspace = workspaceInfoOf(peer).root;
+    // 上级改项目/改挂时，继承它的所有后代有效工作区都会变化：先快照旧根，变更后逐个记入 previousWorkspaces。
+    const descBefore = descendantsOf(peer.id)
+      .map((ref) => findPeer(ref && ref.id))
+      .filter(Boolean)
+      .map((d) => ({ peer: d, root: workspaceInfoOf(d).root }))
+      .filter((x) => x.root);
+    let workspaceAffecting = false;
     const changed = [];
-    if (Object.prototype.hasOwnProperty.call(p, 'windowGroup')) {
+    if (has('windowGroup')) {
       const name = String(p.windowGroup || '').trim().slice(0, 60);
       peer.windowGroup = name;
       changed.push(name ? `并入工作组「${name}」` : '退出工作组');
       addLog('info', 'group', peer.id, `「${peer.name}」${name ? `并入工作组「${name}」` : '退出工作组'}`);
     }
-    if (Object.prototype.hasOwnProperty.call(p, 'role')) {
+    if (nextParent !== null && nextParent !== (peer.parentId || '')) {
+      peer.parentId = nextParent;
+      workspaceAffecting = true;
+      const target = nextParent ? findPeer(nextParent) : null;
+      const label = target ? target.windowName || target.name || nextParent : '';
+      changed.push(nextParent ? `上级=${label}` : '脱离上级（顶级窗口）');
+      addLog('info', 'tree', peer.id, nextParent ? `「${peer.name}」改挂到「${label}」下面（线程/记忆/序列码保持不变）` : `「${peer.name}」脱离上级，回到顶级窗口`);
+    }
+    if (has('inheritWorkspace')) {
+      const next = Boolean(p.inheritWorkspace);
+      if ((peer.inheritWorkspace !== false) !== next) {
+        peer.inheritWorkspace = next;
+        workspaceAffecting = true;
+        changed.push(next ? '继承上级工作区' : '不继承上级工作区（使用自己的项目文件夹）');
+        addLog('info', 'workspace', peer.id, `「${peer.name}」${next ? '开启' : '关闭'}继承上级工作区`);
+      }
+    }
+    if (has('keepPreviousWorkspace')) {
+      const next = Boolean(p.keepPreviousWorkspace);
+      if ((peer.keepPreviousWorkspace === true) !== next) {
+        peer.keepPreviousWorkspace = next;
+        changed.push(next ? '保留之前工作区权限' : '不再保留之前工作区权限');
+        addLog('info', 'workspace', peer.id, `「${peer.name}」${next ? '保留' : '不保留'}之前工作区访问权限`);
+      }
+    }
+    if (nextPerm !== null && normalizePermissionMode(peer.permissionMode) !== nextPerm) {
+      peer.permissionMode = nextPerm;
+      changed.push('权限=' + (nextPerm === 'full' ? '全部权限（免除询问）' : '受限权限'));
+      addLog('info', 'perm', peer.id, `「${peer.name}」权限模式设为${nextPerm === 'full' ? '全部权限（免除询问）' : '受限权限'}`);
+    }
+    if (has('role')) {
       const nextRole = String(p.role || '').trim().slice(0, 40);
       const wasDefault = isDefaultWindowName(peer.windowName) || (!!peer.defaultName && peer.windowName === peer.defaultName);
       peer.role = nextRole;
@@ -2369,12 +2831,12 @@ function createOtherAiHub(options) {
       }
       addLog('info', 'role', peer.id, `「${peer.name}」角色设为「${peer.role || '无'}」`);
     }
-    if (Object.prototype.hasOwnProperty.call(p, 'model')) {
+    if (has('model')) {
       peer.model = String(p.model || '').trim().slice(0, 160);
       changed.push('模型=' + (peer.model || '跟随默认'));
       addLog('info', 'model', peer.id, `「${peer.name}」模型设为「${peer.model || '跟随默认'}」`);
     }
-    if (Object.prototype.hasOwnProperty.call(p, 'windowName')) {
+    if (has('windowName')) {
       const nextName = String(p.windowName || '').trim().slice(0, 60);
       if (nextName && nextName !== peer.windowName) {
         pushFormerName(peer, peer.windowName);
@@ -2383,10 +2845,18 @@ function createOtherAiHub(options) {
         addLog('info', 'rename', peer.id, `「${peer.name}」窗口改名为「${nextName}」`);
       }
     }
-    if (Object.prototype.hasOwnProperty.call(p, 'project')) {
-      peer.project = String(p.project || '').trim().slice(0, 300);
-      changed.push(peer.project ? `项目文件夹=${peer.project}` : '清除项目文件夹');
-      addLog('info', 'project', peer.id, `「${peer.name}」${peer.project ? `绑定项目文件夹「${peer.project}」` : '解除项目文件夹'}`);
+    if (has('project')) {
+      const nextProject = String(p.project || '').trim().slice(0, 300);
+      if (nextProject !== (peer.project || '')) {
+        peer.project = nextProject;
+        workspaceAffecting = true;
+        changed.push(peer.project ? `项目文件夹=${peer.project}` : '清除项目文件夹');
+        addLog('info', 'project', peer.id, `「${peer.name}」${peer.project ? `绑定项目文件夹「${peer.project}」` : '解除项目文件夹'}`);
+      }
+    }
+    if (workspaceAffecting) {
+      recordWorkspaceShift(peer, beforeWorkspace);
+      for (const item of descBefore) recordWorkspaceShift(item.peer, item.root);
     }
     if (!changed.length) return { ok: true, peer: publicPeer(peer) };
     try {
@@ -2398,10 +2868,16 @@ function createOtherAiHub(options) {
     return { ok: true, peer: publicPeer(peer), changed };
   }
 
-  /** AI 读上下文时用：本窗口的工作组、同组窗口、角色与模型（外加稳定代号与项目文件夹）。 */
+  /** AI 读上下文时用：窗口层级（上级/下级/祖先）、工作区与权限模式，外加角色/模型/代号。 */
   function windowInfoOf(peer) {
     if (!peer) return null;
+    const ws = workspaceInfoOf(peer);
+    const parent = parentPeerOf(peer);
+    const ancestors = parentChainOf(peer).reverse().map(peerRef);
     return {
+      id: peer.id,
+      name: peer.name || '',
+      toolName: peer.toolName || peer.name || '',
       group: peer.windowGroup || '',
       mates: windowMates(peer),
       role: peer.role || '',
@@ -2411,6 +2887,16 @@ function createOtherAiHub(options) {
       windowName: peer.windowName || '',
       formerNames: Array.isArray(peer.formerNames) ? peer.formerNames.slice() : [],
       project: peer.project || '',
+      parentId: peer.parentId || '',
+      parent: parent ? peerRef(parent) : null,
+      children: childrenOf(peer.id),
+      descendants: descendantsOf(peer.id),
+      ancestors,
+      permissionMode: normalizePermissionMode(peer.permissionMode),
+      inheritWorkspace: peer.inheritWorkspace !== false,
+      keepPreviousWorkspace: peer.keepPreviousWorkspace === true,
+      previousWorkspaces: ws.previous.slice(),
+      workspace: ws,
     };
   }
 
@@ -2460,6 +2946,19 @@ function createOtherAiHub(options) {
         },
       },
       peers: peers.map(publicPeer),
+      // 已归档窗口（只读历史）：让抽屉能列出并打开；不占 peers 名额，也不出现在窗口树。
+      history: peerHistory.slice(-100).reverse().map((h) => ({
+        id: h.id,
+        name: h.name || h.windowName || h.id,
+        windowName: h.windowName || h.name || '',
+        kind: h.kind || '',
+        toolName: h.toolName || '',
+        archivedAt: Number(h.archivedAt) || 0,
+        lastSeenAt: Number(h.lastSeenAt) || 0,
+        lastMessageAt: Number(h.lastMessageAt) || 0,
+        messageCount: ((threads.get(h.id) && threads.get(h.id).messages) || []).length,
+        archived: true,
+      })),
       tools: toolGroups(),
       onlineCount: peers.filter((p) => isOnline(p)).length,
       thread,
@@ -2639,6 +3138,25 @@ function createOtherAiHub(options) {
       broadcast(ev);
     } catch (_) {
       /* 事件广播失败不影响主流程 */
+    }
+  }
+
+  /**
+   * 供 MCP bridge 等进程内调用方上报一次协作动作：
+   * 与 HTTP /other-ai/collab/* 使用同一套统计与实时事件广播（占位/写入/提交/Δ行提示）。
+   */
+  function noteCollab(peerId, action, reqBody, httpStatus, payload) {
+    try {
+      const peer = findPeer(String(peerId || ''));
+      if (!peer) return false;
+      const status = Number(httpStatus) || 200;
+      const pay = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+      const ok = status < 400 && pay.ok !== false && pay.isError !== true;
+      countCollabCall(peer.id, String(action || ''), reqBody && typeof reqBody === 'object' ? reqBody : {}, status, pay);
+      emitCollabEvent({ action: String(action || ''), httpStatus: status, ok, peer, reqBody: reqBody && typeof reqBody === 'object' ? reqBody : {}, payload: pay, collab: collabObj });
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -2869,7 +3387,8 @@ function createOtherAiHub(options) {
           ok: true,
           protocol: 'sansan-collab/1',
           principles: [
-            '同文件并行优先：多人/多子代理一起改代码时，按函数/标题/独立区段拆写单元并行编辑同一文件，不要只为避免冲突把任务拆成互不相干的文件。',
+            '实时可见（默认开启）：你写入/改写的文件会自动显示在桌面软件右侧「文档」面板（正在改动 / 已经改动），无需手动上报。',
+            '同文件并行优先（默认推荐）：多人/多子代理一起改代码时，按函数/标题/独立区段拆写单元并行编辑同一文件，不要只为避免冲突把任务拆成互不相干的文件；多子代理同时同写一个文件是节省时间的默认方式。',
             '同区段互斥：被占用时联系持有者或总调度、或改同文件另一个不重叠的写单元，不要绕过协议直接覆盖。',
             'AI 间通信：GET /other-ai/bus/peers 看在线同伴，POST /other-ai/bus/send 单聊/群聊；带 expects_reply 的提问离线/超时会自动通知总调度兜底。',
           ],
@@ -2939,7 +3458,16 @@ function createOtherAiHub(options) {
           sendJson(res, 503, unavailable);
           return;
         }
-        const { id: _id, token: _token, ...rest } = body;
+        const { id: _id, token: _token, ...rawRest } = body;
+        const wsGuard = collabRootGuard(auth.peer, rawRest);
+        if (wsGuard.error) {
+          countCollabCall(auth.peer.id, action, rawRest, 403, wsGuard.error);
+          addLog('warn', 'collab', auth.peer.id, `「${auth.peer.name}」${action} 工作区越界被拒`);
+          emitCollabEvent({ action, httpStatus: 403, ok: false, peer: auth.peer, reqBody: rawRest, payload: wsGuard.error, collab: collabObj });
+          sendJson(res, 403, wsGuard.error);
+          return;
+        }
+        const rest = wsGuard.body;
         if (action === 'edit') {
           let er;
           try {
@@ -3144,8 +3672,9 @@ function createOtherAiHub(options) {
   loadStore();
   loadFeedbackStore();
   // 全新状态自带第一个窗口「Sansan雇员1」：开箱即有一个可用会话。
+  // 若历史记录里全是已关闭窗口（全部关闭 / 老版本关闭残留），也补一个默认窗口，避免重启后窗口树为空。
   // 测试默认关（用例自己造窗口、还要断言空表），由 main.js / daemon 显式打开。
-  if (opts.seedDefaultWindow === true && !peers.length) {
+  if (opts.seedDefaultWindow === true && !peers.some((p) => p && !p.closedAt)) {
     try {
       createWindow({ group: '本地', windowGroup: '本地', kind: 'sansan' });
     } catch (_) {
@@ -3183,6 +3712,12 @@ function createOtherAiHub(options) {
     setWindowMeta,
     windowInfoOf,
     getWindowInfo,
+    childrenOf,
+    descendantsOf,
+    workspaceInfo,
+    isPathAllowed,
+    noteCollab,
+    permissionModeOf,
     setSansanEnforce,
     setSansanEnforceDefault,
     setPeerBriefing,

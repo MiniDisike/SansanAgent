@@ -1,7 +1,19 @@
 'use strict';
 
-
-
+/*
+ * Sansan 桌面外壳（总调度台 UI）。
+ *
+ * 分工：
+ * - 界面：窗口加载 src/console/console.html（SANSAN_LEGACY_UI=1 时退回 src/index.html）。
+ * - 后台：默认由独立守护进程 daemon/sansan-daemon.js 承载其它 AI Hub、协作占位引擎、
+ *   OpenClaw Gateway 与埋点；本进程只做显示与人机操作，启动时读 runtime.json 连接，
+ *   必要时拉起 daemon。关闭窗口不停止后台服务。
+ * - 路径：全部来自 lib/paths.js（环境变量 → 打包资源 → 相对开发目录），不写死盘符。
+ * - 兼容：SANSAN_EMBEDDED_DAEMON=1 时回到一体化行为（UI 自己启动 Hub 与 Gateway），
+ *   仅供测试与回退。
+ *
+ * 开发运行：npm start        打包运行：release\Sansan-win32-x64\Sansan.exe
+ */
 
 const { app, BrowserWindow, Menu, ipcMain, shell, nativeTheme, dialog } = require('electron');
 const path = require('path');
@@ -18,6 +30,7 @@ const daemonClient = require('./daemon/client');
 const { createDaemonEventPump } = require('./lib/daemon-events');
 const { createDaemonGatewayWatcher, mapGatewayState, readStartupPhase } = require('./lib/daemon-gateway-state');
 const { createWindowState } = require('./lib/window-state');
+const { createAgentApps } = require('./lib/agent-apps');
 
 const isDev = process.argv.includes('--dev');
 const noGateway = process.argv.includes('--no-gateway');
@@ -336,8 +349,14 @@ async function resolveNode() {
   return fallback;
 }
 
-
-
+/*
+ * Gateway 的 Node 编译缓存（NODE_COMPILE_CACHE）。
+ * 不设它时 OpenClaw 前台 Gateway 主线程不启用编译缓存，每次启动都要现场解析/编译几万个模块，
+ * 在这台机器上要 100–240 秒。设成固定目录后：
+ * - 首次运行把打包时预热的缓存（resources/agent-cache）复制到用户目录；
+ * - 之后每次启动直接复用并自动续写，启动时间减半以上。
+ * 缓存按源文件路径命中：挪动 release 目录后第一次会重新编译并自动回填，不影响功能。
+ */
 function compileCacheBase() {
   if (process.env.SANSAN_COMPILE_CACHE) return path.resolve(process.env.SANSAN_COMPILE_CACHE);
   return path.join(app.getPath('userData'), 'cache', 'node-compile');
@@ -965,8 +984,24 @@ function publishMcpEndpoint(port) {
   return port;
 }
 
+/**
+ * 界面工作台调用的唯一入口：默认分离模式全部转发给 daemon 的 Workbench 实例。
+ * 否则主进程本地实例与 daemon（MCP/协作真正运行处）各有一份 settings/perms 缓存，会出现
+ * “界面点了权限 MCP 不生效 / 界面加的工程 MCP 看不到 / MCP 面板显示未连接”。
+ */
+async function workbenchCall(op, args) {
+  if (daemonMode) {
+    const info = await daemonClient.ensureDaemon({ timeoutMs: 30000 });
+    return await daemonClient.call(info, 'wb', { op, args: args && typeof args === 'object' ? args : {} });
+  }
+  return getWorkbench().call(op, args);
+}
 
-
+/**
+ * 外部 AI 协作内核（task-warden/kernel/collab.js + occupancy）：懒加载。
+ * 状态目录必须与网关里的 task-warden 插件同一份（OPENCLAW_STATE_DIR/task-warden），
+ * 这样外部 AI 与内部窗口看到的是同一本账、同一份写单元占位图、同一份长期简报。
+ */
 async function loadSansanCollab() {
   const home = gateway.agentHome || resolveAgentHome();
   const stateRoot = gateway.stateDir || process.env.OPENCLAW_STATE_DIR;
@@ -1088,8 +1123,10 @@ const daemonEventPump = createDaemonEventPump({
   shouldStop: () => quitting,
 });
 
-
-
+/**
+ * 把 daemon 上报的 Gateway 状态落到本进程（并广播给窗口）。
+ * daemon 是状态权威方；本函数是唯一入口，事件与兜底轮询都走这里。
+ */
 function applyDaemonGateway(next) {
   if (!next || typeof next !== 'object') return;
   const url = typeof next.url === 'string' ? next.url.replace(/\/+$/, '') : '';
@@ -1106,8 +1143,11 @@ async function adoptDaemon(info) {
   applyDaemonGateway({ state: mapped.state, detail: mapped.detail, url: info.gatewayUrl });
 }
 
-
-
+/**
+ * 分离模式的 Gateway 状态跟随：启动时只读一次 runtime.json 是不够的——
+ * daemon 里的 Gateway 要几分钟才就绪，之后的翻转、崩溃与重启都必须同步到界面。
+ * 事件通路（见 daemonEventPump 的 forward）负责即时，这里是 1s 兜底轮询。
+ */
 function startDaemonGatewayWatch() {
   const logPath = path.join(app.getPath('userData'), 'logs', 'gateway.log');
   const watcher = createDaemonGatewayWatcher({
@@ -1157,6 +1197,27 @@ ipcMain.handle('sansan:other-ai-set-window-meta', (_event, req) =>
   otherAiCall('set-window-meta', { peerId: req && typeof req.peerId === 'string' ? req.peerId : '', patch: req && req.patch && typeof req.patch === 'object' ? req.patch : {} }),
 );
 ipcMain.handle('sansan:other-ai-window-info', (_event, peerId) => otherAiCall('window-info', { peerId: typeof peerId === 'string' ? peerId : '' }));
+
+// 右侧「已连接 Agent」小屏幕：按名称提示匹配本机软件、取本地图标；点击时激活/启动该软件自己的窗口。
+let agentApps = null;
+function agentAppsApi() {
+  if (!agentApps) agentApps = createAgentApps({ app, shell, spawn, env: process.env, platform: process.platform });
+  return agentApps;
+}
+ipcMain.handle('sansan:agent-apps-resolve', async (_event, hints) => {
+  try {
+    return await agentAppsApi().resolve(Array.isArray(hints) ? hints.slice(0, 64) : []);
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || String(err), apps: [] };
+  }
+});
+ipcMain.handle('sansan:agent-apps-open', async (_event, hint) => {
+  try {
+    return await agentAppsApi().open(hint && typeof hint === 'object' ? hint : {});
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
 // 后台服务状态查询（preload 暴露为 sansanDesktop.daemon.status / stop）。
 ipcMain.handle('sansan:daemon-status', () => ({ embedded: !daemonMode, running: Boolean(daemonMode && daemonClient.isRunning(daemonClient.readRuntime())), runtime: daemonMode ? daemonClient.readRuntime() : null, gateway: gatewaySnapshot(), events: { seq: daemonEventPump.state.seq, forwarded: daemonEventPump.state.forwarded, running: daemonEventPump.state.running, lastError: daemonEventPump.state.lastError } }));
 // 托盘「停止后台服务并退出」：仅分离模式，且必须由用户显式触发。
@@ -1200,7 +1261,7 @@ ipcMain.handle('sansan:ow-rpc', async (_event, req) => {
 
 ipcMain.handle('sansan:restart-gateway', () => restartGatewayOwned());
 
-require('./workbench/ipc').registerWorkbenchIpc(ipcMain, { call: (op, args) => getWorkbench().call(op, args) }, { dialog, shell, getWin: () => win, restartGateway: () => restartGatewayOwned() });
+require('./workbench/ipc').registerWorkbenchIpc(ipcMain, { call: (op, args) => workbenchCall(op, args) }, { dialog, shell, getWin: () => win, restartGateway: () => restartGatewayOwned() });
 
 async function restartGatewayOwned() {
   if (daemonMode) return daemonClient.restartGateway(await daemonClient.ensureDaemon({ timeoutMs: 30000 })).catch((err) => ({ ok: false, error: (err && err.message) || String(err) }));
@@ -1311,6 +1372,29 @@ ipcMain.handle('sansan:ai-skill-remove', (_event, rawName) => {
     return { ok: true, name };
   } catch (err) {
     return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
+
+function maskSecretValue(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (s.length <= 8) return s.slice(0, 2) + '••••••' + s.slice(-2);
+  return s.slice(0, 4) + '••••••••' + s.slice(-4);
+}
+
+// 只回传已保存 API Key 的首尾掩码（例如 ab12••••••••wxyz），完整密钥永远不进入渲染层。
+ipcMain.handle('sansan:secret-masks', () => {
+  try {
+    const dir = gateway.stateDir || process.env.OPENCLAW_STATE_DIR || path.join(app.getPath('userData'), 'state');
+    const cfg = JSON.parse(fs.readFileSync(path.join(dir, 'openclaw.json'), 'utf8'));
+    const providers = (cfg && cfg.models && cfg.models.providers) || {};
+    const out = {};
+    for (const [id, p] of Object.entries(providers)) {
+      if (p && typeof p.apiKey === 'string' && p.apiKey.trim()) out[id] = maskSecretValue(p.apiKey);
+    }
+    return { ok: true, providers: out };
+  } catch (err) {
+    return { ok: false, providers: {}, error: (err && err.message) || String(err) };
   }
 });
 

@@ -35,9 +35,6 @@
       shell.syncWinState(true);
       if (api.desk && typeof api.desk.onWinState === 'function') api.desk.onWinState((snap) => shell.applyWinState(snap && snap.maximized));
 
-      const wsBtn = $('#wsBtn');
-      if (wsBtn) wsBtn.addEventListener('click', (e) => { e.stopPropagation(); shell.toggleWsPop(); });
-
       const cmdk = $('#cmdk');
       if (cmdk) cmdk.addEventListener('click', () => shell.openPalette());
       document.addEventListener('keydown', (e) => {
@@ -60,10 +57,8 @@
       });
 
       SC.overlay.add({ id: 'palette', z: 98, isOpen: () => { const p = $('#cmdkPop'); return !!(p && p.classList.contains('show')); }, close: () => shell.closePalette() });
-      SC.overlay.add({ id: 'ws-pop', z: 40, isOpen: () => { const p = $('#wsPop'); return !!(p && p.classList.contains('show')); }, close: () => $('#wsPop')?.classList.remove('show') });
 
       document.addEventListener('click', (e) => {
-        if (!e.target.closest('#wsPop') && !e.target.closest('#wsBtn')) $('#wsPop')?.classList.remove('show');
         if (!e.target.closest('#setPop') && !e.target.closest('[data-rail="set"]')) $('#setPop')?.classList.remove('show');
       });
 
@@ -138,7 +133,6 @@
       const d = SC.demo;
       shell.setLamps({ connected: d.ais.filter((a) => a.on).length, writing: d.FILES.filter((f) => f.s === 'writing').length, pending: 2 });
       shell.setDevDot(true);
-      $('#wsName').textContent = 'CoMo 工作区';
       $('#stAgent').innerHTML = '<b>Nova</b> S1 写入';
       $('#stMode').textContent = '流水线';
     },
@@ -147,9 +141,6 @@
       if (!d) return;
       shell.setDevDot(!!d.devMode);
       const active = (d.projects || []).find((p) => p.id === d.active);
-      if ($('#wsName')) $('#wsName').textContent = active ? active.name + ' 工作区' : 'Sansan 工作区';
-      const wsBtn = $('#wsBtn');
-      if (wsBtn) wsBtn.title = active ? active.name + ' 工作区 · ' + (active.root || '') : '切换工作区';
       if (active && $('#projName')) $('#projName').textContent = active.name;
       if (active && $('#projPath')) $('#projPath').textContent = active.root || '';
       const online = (d.agents || []).filter((a) => a.online).length;
@@ -213,32 +204,6 @@
     noteWriting(key, ttl) {
       writing.set(key, Date.now() + (ttl || 8000));
       shell.setLamps({ writing: writing.size });
-    },
-
-    toggleWsPop() {
-      const pop = $('#wsPop');
-      if (!pop) return;
-      const btn = $('#wsBtn').getBoundingClientRect();
-      pop.style.left = Math.round(btn.left) + 'px';
-      pop.style.top = Math.round(btn.bottom + 6) + 'px';
-      pop.classList.toggle('show');
-      shell.renderWsList();
-    },
-
-    renderWsList() {
-      const box = $('#wsList');
-      if (!box) return;
-      let projects = (SC.store.wb && SC.store.wb.projects) || [];
-      if (!projects.length && SC.demo && SC.demo.on) projects = ((SC.demo.wb('state') || {}).projects) || [];
-      if (!projects.length) { box.innerHTML = '<div style="padding:8px 10px;font-size:12px;color:var(--ink3)">暂无项目</div>'; return; }
-      box.innerHTML = projects.map((p) =>
-        '<button class="tr" data-ws="' + SC.esc(p.id) + '" style="display:flex;align-items:center;gap:9px;width:100%;height:32px;padding:0 8px;border-radius:7px;font-size:12.5px;color:var(--ink2)">' +
-        '<i class="recess"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + SC.esc(p.name) + '</span>' +
-        '<span class="mono" style="margin-left:auto;font-size:10.5px;color:var(--ink4)">' + SC.esc(p.cat || '') + '</span></button>').join('');
-      box.querySelectorAll('[data-ws]').forEach((b) => b.addEventListener('click', async () => {
-        $('#wsPop')?.classList.remove('show');
-        if (api.available) { await api.wbSafe('setActive', { id: b.dataset.ws }); SC.store.refreshWb(); SC.emit('project-changed', b.dataset.ws); }
-      }));
     },
 
     paletteActions() {

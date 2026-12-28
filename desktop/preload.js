@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('sansanDesktop', {
   openAppPath: (kind) => ipcRenderer.invoke('sansan:open-app-path', kind),
   openExternal: (url) => ipcRenderer.invoke('sansan:open-external', url),
   probeModels: (baseUrl) => ipcRenderer.invoke('sansan:probe-models', String(baseUrl || '')),
+  secretMasks: () => ipcRenderer.invoke('sansan:secret-masks'),
   setTheme: (theme) => ipcRenderer.invoke('sansan:set-theme', ['light', 'iron', 'postal', 'dark'].includes(theme) ? theme : 'light'),
   winControl: (action) => ipcRenderer.invoke('sansan:win-control', String(action || '')),
   onWinState: (callback) => on('sansan:win-state', callback),
@@ -39,6 +40,11 @@ contextBridge.exposeInMainWorld('sansanDesktop', {
     info: () => ipcRenderer.invoke('sansan:ai-skill-info'),
     save: (name, content) => ipcRenderer.invoke('sansan:ai-skill-save', { name: String(name || ''), content: String(content || '') }),
     remove: (name) => ipcRenderer.invoke('sansan:ai-skill-remove', String(name || '')),
+  },
+
+  agentApps: {
+    resolve: (hints) => ipcRenderer.invoke('sansan:agent-apps-resolve', Array.isArray(hints) ? hints : []),
+    open: (hint) => ipcRenderer.invoke('sansan:agent-apps-open', hint && typeof hint === 'object' ? hint : {}),
   },
 
   otherAi: {

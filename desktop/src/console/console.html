@@ -74,7 +74,7 @@
   <div class="titlebar">
     <div class="brand">
       <div class="mark"></div>Sansan
-      <button class="ws" id="wsBtn" title="切换工作区"><span id="wsName">Sansan 工作区</span><svg class="i s"><use href="#down"/></svg><i class="devdot" id="devdot" role="img" aria-label="开发模式" hidden></i></button>
+      <i class="devdot" id="devdot" role="img" aria-label="开发模式" hidden></i>
     </div>
     <div class="seg" id="views">
       <button data-v="overview">总览</button><button data-v="dispatch" class="on">调度</button><button data-v="plugins">插件</button><button data-v="collab">协作</button><button data-v="archive">归档</button>
@@ -141,6 +141,7 @@
               <button class="ib" id="compClip" title="附件"><svg class="i s"><use href="#clip"/></svg></button>
               <button class="pick" id="compTarget"><i></i><span id="compTargetName">总调度</span><svg class="i s" style="color:var(--ink4)"><use href="#down"/></svg></button>
               <button class="pick" id="compMode"><span id="compModeName">流水线</span></button>
+              <button class="pick modelpick" id="compModel" title="当前会话模型（点击切换）" aria-label="切换模型"><svg class="i s mc-ic"><use href="#box"/></svg><span id="compModelName">模型</span><svg class="i s mc-ch"><use href="#down"/></svg></button>
               <button class="ib" id="compWin" title="当前窗口：项目文件夹 / 模型（先在左侧选中窗口）" aria-label="当前窗口设置"><svg class="i s"><use href="#folder"/></svg></button>
               <button class="send" id="compSend" title="发送"><svg class="i s"><use href="#up"/></svg></button>
             </div>
@@ -178,7 +179,7 @@
             <div class="stream-h"><span class="on">活动流</span><span>问题 <b class="mono" id="streamQ" style="font-weight:500">0</b></span><span>终端</span><span>输出</span><span style="margin-left:auto" class="mono" id="pos">文件行 1 · 内部 1</span></div>
             <div class="stream-b scroll" id="stream"></div>
           </div>
-          <aside class="code-drawer doc-drawer" id="docDrawer" aria-label="文档：正在改动的文件" aria-hidden="true">
+          <aside class="code-drawer doc-drawer" id="docDrawer" aria-label="文档：并行改动" aria-hidden="true">
             <div class="sh">文档<span class="n" id="docN"></span><span class="sp"><button class="ib" id="docClose" type="button" title="收起文档" aria-label="收起文档"><svg class="i s"><use href="#x"/></svg></button></span></div>
             <div class="ver-head" id="verHead" hidden>
               <div class="block-tape" id="blockTape" role="tablist" aria-label="代码块"></div>
@@ -198,6 +199,10 @@
               <button class="ib" id="sortBtn" title="排序"><svg class="i s"><use href="#sort"/></svg></button>
             </div>
             <div class="files scroll" id="files"></div>
+            <div class="fc-live" id="fcLive" aria-label="正在改动的文件">
+              <div class="fc-live-h"><i class="ml info run"></i><span class="fl-t">正在改动</span><b id="fcLiveN">0</b></div>
+              <div class="fc-live-list scroll" id="fcLiveList"></div>
+            </div>
             <div class="fc-foot">
               <span><i class="ml info run" style="width:7px;height:7px;margin-right:5px;vertical-align:-0.5px"></i><b id="fw">0</b> 写入</span>
               <span><i class="ml warn" style="width:7px;height:7px;margin-right:5px;vertical-align:-0.5px"></i><b id="fc">0</b> 待确认</span>
@@ -226,6 +231,10 @@
             <button data-rail="export"><svg><use href="#export"/></svg><span>导出</span></button>
             <button data-rail="find"><svg><use href="#search"/></svg><span>查找</span></button>
             <button data-rail="set"><svg><use href="#gear"/></svg><span>设置</span></button>
+            <div class="rail-agents" id="railAgents" hidden aria-label="已连接的本地 Agent">
+              <div class="ra-bar" title="连接后显示本地图标，点击打开对应软件的窗口；右键可关闭连接"><i class="ra-pwr"></i><b id="railAgentsN">0</b></div>
+              <div class="ra-scroll" id="railAgentsList"></div>
+            </div>
           </nav>
         </div>
       </section>
@@ -249,6 +258,12 @@
         <div class="pg-h"><h1>技能与插件</h1><div class="seg sm" id="pseg"><button class="on" data-k="all">全部</button><button data-k="skill">OpenClaw 技能</button><button data-k="plugin">插件</button></div><div class="sp"><div class="flt" style="width:200px;flex:none"><svg class="i s"><use href="#search"/></svg><input id="pq" placeholder="搜索" /></div><button class="btn" id="instBtn"><svg class="i s"><use href="#plus"/></svg> 安装</button></div></div>
         <div class="pg-b scroll">
           <div class="drop" id="drop"><div class="di"><svg class="i"><use href="#box"/></svg></div><div><div class="dt">拖入技能或插件</div><div class="ds">SKILL.md · openclaw.plugin.json · .zip · 文件夹</div></div><div style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="dropFolder">从文件夹</button><button class="btn" id="dropUrl">从地址</button></div></div>
+          <div class="ext-url" id="extUrlRow" hidden>
+            <div class="flt"><svg class="i s"><use href="#search"/></svg><input id="extUrlInput" placeholder="粘贴插件市场 / Git 仓库 / npm 包 / 压缩包地址" spellcheck="false" /></div>
+            <button class="btn sm pri" id="extUrlGo"><svg class="i s"><use href="#down"/></svg> 解析 / 安装</button>
+            <button class="btn sm" id="extUrlCancel">取消</button>
+          </div>
+          <div class="market" id="extMarket" hidden></div>
           <div class="panel" style="margin-top:16px"><table class="ptable" id="ptable"><thead><tr><th style="width:38%">名称</th><th>类型</th><th>版本</th><th>来源</th><th>调用</th><th style="text-align:right">启用</th><th style="width:44px"></th></tr></thead><tbody></tbody></table></div>
         </div>
       </div></section>
@@ -311,10 +326,6 @@
   <div class="ep"><span>令牌</span><code id="mcpToken">--</code><button class="ib" data-copy="mcpToken"><svg class="i s"><use href="#copy"/></svg></button></div>
   <div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm" style="flex:1;justify-content:center" id="mcpCopyCfg">复制配置</button><button class="btn sm" style="flex:1;justify-content:center" id="mcpRotate">轮换令牌</button></div>
 </div>
-<div class="pop" id="wsPop">
-  <h4><svg class="i s"><use href="#layers"/></svg> 工作区</h4>
-  <div id="wsList"></div>
-</div>
 <div class="pop" id="targetPop">
   <h4>指派 AI</h4>
   <div id="targetList"></div>
@@ -334,6 +345,7 @@
 <script src="js/code.js"></script>
 <script src="js/pages.js"></script>
 <script src="js/other-ai.js"></script>
+<script src="js/agent-dock.js"></script>
 <script src="js/catalog.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/boot.js"></script>

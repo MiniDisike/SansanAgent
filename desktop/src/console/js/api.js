@@ -66,6 +66,11 @@
     onWbEvent(cb) { return desk && desk.wb && desk.wb.onEvent ? desk.wb.onEvent(cb) : () => {}; },
     onOtherAiEvent(cb) { return desk && desk.otherAi && desk.otherAi.onEvent ? desk.otherAi.onEvent(cb) : () => {}; },
 
+    agentApps: {
+      resolve: (hints) => desk && desk.agentApps ? desk.agentApps.resolve(hints) : Promise.resolve({ ok: false, apps: [] }),
+      open: (hint) => desk && desk.agentApps ? desk.agentApps.open(hint) : Promise.resolve({ ok: false, error: 'unavailable' }),
+    },
+
     otherAi: {
       state: (peerId) => desk && desk.otherAi ? desk.otherAi.state(peerId) : Promise.resolve(null),
       join: (info) => desk && desk.otherAi ? desk.otherAi.join(info) : Promise.resolve(null),
@@ -96,6 +101,7 @@
     openAppPath(kind) { return desk && desk.openAppPath ? desk.openAppPath(kind) : Promise.resolve(null); },
     openExternal(url) { return desk && desk.openExternal ? desk.openExternal(url) : Promise.resolve(null); },
     probeModels(baseUrl) { return desk && desk.probeModels ? desk.probeModels(baseUrl) : Promise.resolve(null); },
+    secretMasks() { return desk && desk.secretMasks ? desk.secretMasks() : Promise.resolve({ ok: false, providers: {} }); },
     restartGateway() { return desk && desk.restartGateway ? desk.restartGateway() : Promise.resolve(null); },
     setTheme(theme) { return desk && desk.setTheme ? desk.setTheme(theme) : Promise.resolve(null); },
     win(action) {

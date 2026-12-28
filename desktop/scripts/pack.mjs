@@ -1,5 +1,15 @@
-
-
+/*
+ * 打包 Sansan 桌面应用（Windows x64）：
+ *   1. @electron/packager 生成 release\stage\Sansan-win32-x64\Sansan.exe（app.asar 内含 main.js / preload.js / src/console）
+ *   2. 把 Agent 目录（内嵌 OpenClaw Gateway 运行时 + 九月项目团插件，原样不改）复制到 resources/agent
+ *   3. 复制 Node.js 24.16+ / 26.1+ 运行时到 resources/node/node.exe（内嵌 Gateway 运行时要求）并翻转 Electron Fuses
+ *
+ * 可用环境变量覆盖来源：
+ *   SANSAN_AGENT_HOME   默认相对探测 ../SansanAgent（开发）或 resources\agent
+ *   SANSAN_NODE_SOURCE  默认 process.execPath / PATH 中的 node
+ *   SANSAN_PACK_NODE    Node 24/26 下自动改用这里的 Node 22 重新执行打包
+ *   ELECTRON_ZIP_DIR    默认 cache\electron（放 electron-v40.10.2-win32-x64.zip，npx/electron 已下载时可复用）
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -10,17 +20,9 @@ import { applyFuses } from './apply-fuses.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-function looksLikeAgentHome(dir) {
-  return ['runtime/openclaw.mjs', 'scripts/start.mjs', 'product/roles/index.js'].every((rel) => fs.existsSync(path.join(dir, rel)));
-}
-const parentDir = path.resolve(root, '..');
-const agentSrc = process.env.SANSAN_AGENT_HOME
-  ? path.resolve(process.env.SANSAN_AGENT_HOME)
-  : looksLikeAgentHome(parentDir)
-    ? parentDir
-    : '';
-const nodeSrc = path.resolve(process.env.SANSAN_NODE_SOURCE || 'C:\\Program Files\\nodejs\\node.exe');
-const outRoot = path.join(root, 'release');
+const agentSrc = resolveAgentSrc(root);
+const nodeSrc = resolveNodeSrc(root);
+const outRoot = path.join(root, 'release', 'stage');
 const APP_NAME = 'Sansan';
 
 function fail(message) {
@@ -102,20 +104,18 @@ function copyAgent(src, dest) {
 }
 
 async function main() {
-  // 0. 校验来源
-  if (!agentSrc) {
-    fail('未找到 SansanCodeAgent 根目录：请将 desktop/ 放在仓库内，或用环境变量 SANSAN_AGENT_HOME 指定仓库根目录');
-  }
+  // 0. 校验来源与打包用 Node（Node 24/26 下 packager 会静默退出）
   for (const rel of ['runtime/openclaw.mjs', 'scripts/start.mjs', 'product/roles/index.js', 'product/occupancy/index.js', 'product/task-warden/index.js', 'product/notes/comment-gate.mjs']) {
     if (!fs.existsSync(path.join(agentSrc, rel))) fail(`SansanAgent 目录不完整：缺少 ${rel}（${agentSrc}）`);
   }
   if (!fs.existsSync(path.join(root, 'src', 'index.html'))) fail('缺少 src/index.html');
   if (!fs.existsSync(path.join(root, 'assets', 'icon.ico'))) fail('缺少 assets/icon.ico，请先运行 npm run icon:build');
+  ensurePackagerNode();
   if (!fs.existsSync(nodeSrc)) fail(`找不到 Node.js 可执行文件：${nodeSrc}`);
   const nv = spawnSync(nodeSrc, ['-v'], { encoding: 'utf8', windowsHide: true }).stdout || '';
   if (!nodeVersionOk(nv)) fail(`Node.js 版本不满足内嵌 Gateway 运行时要求（需要 24.16+ 或 26.1+）：${nv.trim()}`);
-
   console.log(`[pack] app=${pkg.productName} ${pkg.version}`);
+  console.log(`[pack] stage=${outRoot}`);
   console.log(`[pack] agent=${agentSrc}`);
   console.log(`[pack] node=${nodeSrc} (${nv.trim()})`);
 
@@ -128,7 +128,7 @@ async function main() {
     arch: 'x64',
     out: outRoot,
     overwrite: true,
-    asar: { unpack: '**/workbench/mcp-stdio.js' },
+    asar: { unpack: '**/{workbench/**,daemon/**,lib/**,other-ai-hub.js,usage-telemetry.js}' },
     prune: true,
     ...(fs.existsSync(zipDir) ? { electronZipDir: zipDir } : {}),
     icon: path.join(root, 'assets', 'icon.ico'),
@@ -149,12 +149,18 @@ async function main() {
       /^\/node_modules($|\/)/,
       /^\/cache($|\/)/,
       /^\/backups($|\/)/,
+      /^\/logs($|\/)/,
+      /^\/state($|\/)/,
+      /^\/\.sansan($|\/)/,
+      /^\/\.warden($|\/)/,
+      /^\/console-ui-run.*\.log$/,
+      /^\/web-next($|\/)/,
       /^\/docs($|\/)/,
       /^\/\.git($|\/)/,
       /^\/README\.md$/,
     ],
   });
-  const appDir = appPaths[0];
+  const appDir = appPaths && appPaths[0]; if (!appDir) fail('electron-packager 没有产出目录：Node 24/26 的 extract-zip 会静默退出，请改用 Node 22 运行或设置 SANSAN_PACK_NODE');
   const resDir = path.join(appDir, 'resources');
   console.log(`[pack] electron app: ${appDir}`);
 
@@ -227,6 +233,14 @@ async function main() {
     const src = path.join(root, extra);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(appDir, extra));
   }
+
+  // 5.5 CLI 与安装器衔接：bin/ 随程序目录分发（安装器把它加入用户 PATH），并写 stage 清单供安装器读取。
+  const binSrc = path.join(root, 'bin');
+  if (fs.existsSync(binSrc)) fs.cpSync(binSrc, path.join(appDir, 'bin'), { recursive: true });
+  const manifestFile = path.join(outRoot, 'last-pack.json');
+  const manifest = { appDir, appName: APP_NAME, productName: pkg.productName, version: pkg.version, exe, builtAt: new Date().toISOString() };
+  fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2), 'utf8');
+  console.log(`[pack] installer manifest: ${manifestFile}`);
   const agentLicense = path.join(agentSrc, 'LICENSE');
   if (fs.existsSync(agentLicense)) fs.copyFileSync(agentLicense, path.join(appDir, 'LICENSE-SansanCodeAgent.txt'));
 
@@ -251,6 +265,49 @@ async function main() {
   console.log(`[pack] done: ${exe}`);
   console.log(`[pack] resources/agent size: ${(dirSize(agentDest) / (1024 * 1024)).toFixed(1)} MB`);
   console.log(`[pack] resources/node size: ${(dirSize(nodeDestDir) / (1024 * 1024)).toFixed(1)} MB`);
+}
+
+function resolveAgentSrc(rootDir) {
+  if (process.env.SANSAN_AGENT_HOME) return path.resolve(process.env.SANSAN_AGENT_HOME);
+  for (const dir of [path.resolve(rootDir, '..', 'SansanAgent'), path.join(rootDir, 'resources', 'agent')]) {
+    if (fs.existsSync(path.join(dir, 'runtime', 'openclaw.mjs'))) return dir;
+  }
+  return path.resolve(rootDir, '..', 'SansanAgent');
+}
+
+function resolveNodeSrc(rootDir) {
+  const exeName = process.platform === 'win32' ? 'node.exe' : 'node';
+  const candidates = [process.env.SANSAN_NODE_SOURCE, process.execPath];
+  for (const dir of String(process.env.PATH || '').split(path.delimiter)) candidates.push(path.join(dir.replace(/^"|"$/g, ''), exeName));
+  for (const exe of candidates) {
+    if (!exe) continue;
+    if (path.isAbsolute(exe) && !fs.existsSync(exe)) continue;
+    try {
+      const v = spawnSync(exe, ['-v'], { encoding: 'utf8', windowsHide: true }).stdout || '';
+      if (nodeVersionOk(v)) return path.resolve(exe);
+    } catch (_) {
+      /* 下一个候选 */
+    }
+  }
+  return process.execPath;
+}
+
+function ensurePackagerNode() {
+  const major = Number(String(process.versions.node || '0').split('.')[0]);
+  if (major !== 24 && major !== 26) return;
+  const exeName = process.platform === 'win32' ? 'node.exe' : 'node';
+  const candidates = [process.env.SANSAN_PACK_NODE, ...String(process.env.PATH || '').split(path.delimiter).map((d) => path.join(d.replace(/^"|"$/g, ''), exeName))];
+  for (const exe of candidates) {
+    if (!exe || !fs.existsSync(exe)) continue;
+    if (path.resolve(exe) === path.resolve(process.execPath)) continue;
+    const v = spawnSync(exe, ['-v'], { encoding: 'utf8', windowsHide: true }).stdout || '';
+    if (/^v?22\./.test(v.trim())) {
+      console.log(`[pack] Node ${process.versions.node} 下 @electron/packager 会静默退出，改用 ${exe} (${v.trim()}) 重新执行`);
+      const r = spawnSync(exe, [fileURLToPath(import.meta.url), ...process.argv.slice(2)], { stdio: 'inherit', windowsHide: true });
+      process.exit(r.status == null ? 0 : r.status);
+    }
+  }
+  fail(`当前 Node ${process.versions.node} 下 @electron/packager 会静默退出：请用 Node 22 运行，或设置 SANSAN_PACK_NODE 指向 Node 22。`);
 }
 
 main().catch((err) => {

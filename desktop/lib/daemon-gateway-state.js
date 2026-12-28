@@ -1,7 +1,19 @@
 'use strict';
 
-
-
+/*
+ * 分离模式（安装版默认）下 Gateway 状态的跟随器。
+ *
+ * 状态归属：daemon 是权威方，它把 Gateway 状态写进 runtime.json 并推事件；
+ * 桌面 UI 只是消费者。此前 UI 只在启动时读一次 runtime.json——而 daemon 里的
+ * Gateway 往往要几分钟才就绪，读到的永远是 starting，于是界面永远停在
+ * 「Gateway 正在启动」，保存设置也永远报「请稍候再试」。
+ *
+ * 本模块提供两条通路，互为兜底：
+ *  1. 事件通路（daemon 推 gateway-state 事件）：立即、带细节；
+ *  2. 兜底轮询（本地读 runtime.json，默认 1s）：负责状态翻转、daemon 重启恢复。
+ *
+ * 可单测：读取、存活判断、时钟、日志解析与停机条件全部注入。
+ */
 
 const fs = require('fs');
 
@@ -33,8 +45,12 @@ function normalizeHubUrl(hubUrl) {
   return String(hubUrl || '').replace(/\/+$/, '');
 }
 
-
-
+/**
+ * 把 daemon 上报的 Gateway 状态翻译成界面状态与可读细节。
+ * @param {string} raw runtime.json / 事件里的 gatewayState
+ * @param {{hubUrl?: string, detail?: string}} [ctx]
+ * @returns {{state: string, detail: string}}
+ */
 function mapGatewayState(raw, ctx) {
   const o = ctx && typeof ctx === 'object' ? ctx : {};
   const key = trimDetail(raw);
@@ -53,8 +69,11 @@ function mapGatewayState(raw, ctx) {
 const PHASE_RE = /startup phase: (\S+) (starting|[\d.]+ms)/g;
 const TAIL_BYTES = 128 * 1024;
 
-
-
+/**
+ * 解析一段 gateway.log 文本，返回「当前仍在进行」的 startup phase 名。
+ * 阶段会嵌套（post-ready.startup-maintenance 里还有子阶段），用栈维护，
+ * 只有同名阶段完成才出栈；窗口截断时最多丢一个外层阶段名。
+ */
 function parseStartupPhase(text) {
   const stack = [];
   PHASE_RE.lastIndex = 0;
@@ -103,8 +122,20 @@ function readStartupPhase(logPath) {
 
 /* ── 跟随器 ───────────────────────────────────────────────────────────── */
 
-
-
+/**
+ * @param {object} o
+ * @param {() => object|null} o.readRuntime  读 runtime.json
+ * @param {(info: object) => boolean} o.isAlive  daemon 是否存活
+ * @param {(next: {state: string, detail: string, url: string}) => void} o.apply  应用到壳状态
+ * @param {() => string} [o.readPhase]  读当前启动阶段
+ * @param {() => string} [o.logPath]  gateway.log 路径
+ * @param {() => boolean} [o.shouldStop]
+ * @param {(ms: number) => Promise<void>} [o.sleep]
+ * @param {number} [o.intervalMs]  兜底轮询间隔
+ * @param {number} [o.phaseIntervalMs]  阶段刷新间隔（只在启动中）
+ * @param {string} [o.initialKey]  当前已应用的状态（避免重复应用）
+ * @param {string} [o.initialDetail]
+ */
 function createDaemonGatewayWatcher(options) {
   const o = options && typeof options === 'object' ? options : {};
   const readRuntime = o.readRuntime || (() => null);

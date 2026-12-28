@@ -1,7 +1,9 @@
 'use strict';
 
-
-
+/*
+ * UI ↔ daemon 客户端：读 runtime.json、必要时拉起 daemon、经回环控制接口调用。
+ * UI 关闭不影响 daemon；本模块从不主动停止 daemon（除非用户显式请求）。
+ */
 
 const fs = require('fs');
 const path = require('path');
@@ -9,6 +11,18 @@ const http = require('http');
 const { spawn } = require('child_process');
 const paths = require('../lib/paths');
 const runtime = require('../lib/runtime');
+
+// 构建标记：前端/后台源码改动后递增；ensureDaemon 发现旧版 daemon 在跑会先停再拉起，避免新界面配旧后台。
+const BUILD_ID = '20261229-3';
+
+function expectedVersion() {
+  try {
+    const pkg = require('../package.json');
+    return String((pkg && pkg.version) || '0.0.0') + '+' + BUILD_ID;
+  } catch (_) {
+    return '';
+  }
+}
 
 // 打包后 daemon 脚本在 asar 内无法被外部 node 直接执行，必须指向 asar.unpacked 的真实路径。
 function externalPath(p) {
@@ -99,8 +113,11 @@ async function restartGateway(info) {
   return call(info, 'restart-gateway', {});
 }
 
-
-
+/**
+ * 拉取 daemon 事件流（Hub / 工作台事件，长轮询）。
+ * after：只取 seq 大于该值的事件；waitMs：无事件时最长等待（≤25s）。
+ * 返回 { ok, seq, events:[{seq, at, ev}] }。
+ */
 async function events(info, after, waitMs) {
   const cur = info || readRuntime();
   if (!isRunning(cur)) throw new Error('Sansan 后台服务未运行');
@@ -143,7 +160,9 @@ function spawnDaemon(options) {
   if (!env.SANSAN_AGENT_HOME && typeof process.resourcesPath === 'string' && process.resourcesPath) {
     env.SANSAN_AGENT_HOME = path.join(process.resourcesPath, 'agent');
   }
-  if (!env.SANSAN_VERSION) {
+  const wantVer = expectedVersion();
+  if (wantVer) env.SANSAN_VERSION = wantVer;
+  else if (!env.SANSAN_VERSION) {
     try {
       env.SANSAN_VERSION = require('../package.json').version;
     } catch (_) {
@@ -163,12 +182,12 @@ function spawnDaemon(options) {
   return { pid: child.pid, node: node.exe };
 }
 
-function waitForRuntime(timeoutMs) {
+function waitForRuntime(timeoutMs, expectPid) {
   const deadline = Date.now() + (timeoutMs || 30000);
   return new Promise((resolve, reject) => {
     const tick = () => {
       const info = readRuntime();
-      if (isRunning(info)) {
+      if (isRunning(info) && (!expectPid || Number(info.pid) === Number(expectPid))) {
         resolve(info);
         return;
       }
@@ -186,11 +205,22 @@ function waitForRuntime(timeoutMs) {
 
 async function ensureDaemon(options) {
   const o = options || {};
+  const wantVer = expectedVersion();
   const current = readRuntime();
-  if (isRunning(current)) return current;
+  if (isRunning(current) && (!wantVer || String(current.version || '') === wantVer)) return current;
   if (o.spawn === false) throw new Error('Sansan 后台服务未运行');
+  if (isRunning(current)) {
+    // 版本/构建号不一致：先停掉旧 daemon，等待其退出，避免新前端与旧后台源码混跑。
+    try { await stopDaemon(current); } catch (_) { /* ignore */ }
+    const deadline = Date.now() + 10000;
+    while (Date.now() < deadline) {
+      const cur = readRuntime();
+      if (!isRunning(cur) || Number(cur.pid) !== Number(current.pid)) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+  }
   const started = spawnDaemon(o);
-  const info = await waitForRuntime(o.timeoutMs || 30000);
+  const info = await waitForRuntime(o.timeoutMs || 30000, started.pid);
   info.spawnedPid = started.pid;
   return info;
 }

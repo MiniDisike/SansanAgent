@@ -31,9 +31,8 @@
     errors: {},
     stale: {},
     notice: null,
-    form: { provider: '', apiKey: '', modelId: '', baseUrl: '' },
+    form: { provider: '', apiKey: '', savedMask: '', modelId: '', modelSearch: '', baseUrl: '' },
     formInit: false,
-    providerGroup: 'all',
     providerSearch: '',
     probeModels: [],
     probeFor: '',
@@ -50,6 +49,7 @@
     ms: null,
     auth: null,
     models: [],
+    secretMasks: {},
     reloadTimer: 0,
     built: false,
   };
@@ -221,19 +221,16 @@
 
   /* ── 模型与 API ───────────────────────────────────── */
 
+  function maskOf(providerKey) {
+    return (S.secretMasks && S.secretMasks[providerKey]) || '';
+  }
+
   function modelRowHtml(row, selectedId) {
     const id = row[0];
     const name = row[1] || id;
-    const ctx = Number(row[2] || 0);
-    const reasoning = !!row[4];
-    const vision = !!row[6];
-    const tags = [];
-    if (reasoning) tags.push(tag('推理'));
-    if (vision) tags.push(tag('视觉'));
-    const ctxText = ctx ? fmtTokens(ctx) + ' 上下文' : '';
-    return '<button class="st-cand' + (id === selectedId ? ' on' : '') + '" data-st-act="pick-model" data-model-id="' + esc(id) + '" title="' + esc(id + (ctx ? ' · ' + ctx + ' tokens 上下文' : '')) + '">' +
-      '<span class="st-cand-main"><span class="st-cand-name">' + esc(name) + '</span>' + (name !== id ? '<span class="st-cand-id">' + esc(id) + '</span>' : '') + '</span>' +
-      '<span class="st-cand-meta">' + tags.join('') + (ctxText ? tag(ctxText, 'off') : '') + '</span></button>';
+    return '<button class="st-cand' + (id === selectedId ? ' on' : '') + '" data-st-act="pick-model" data-model-id="' + esc(id) + '" data-search="' + esc((id + ' ' + name).toLowerCase()) + '" title="' + esc(id) + '">' +
+      '<span class="st-cand-name">' + esc(name) + '</span>' +
+      (name !== id ? '<span class="st-cand-id">' + esc(id) + '</span>' : '') + '</button>';
   }
 
   function initModelForm() {
@@ -250,12 +247,14 @@
       }
       if (!target) target = list.find((p) => p.id === 'opencode-go') || list[0] || null;
       S.form.apiKey = '';
+      S.form.modelSearch = '';
       if (target) {
         S.form.provider = target.id;
         const key = effectiveProvider(target);
         S.form.modelId = ms.provider && ms.provider === key ? ms.model || '' : '';
         const cfg = target.mode !== 'builtin' ? parsed[key] : null;
         S.form.baseUrl = target.mode === 'builtin' ? '' : (cfg && cfg.baseUrl) || target.baseUrl || '';
+        S.form.savedMask = maskOf(key);
       }
       S.probeModels = [];
       S.probeFor = '';
@@ -274,8 +273,10 @@
     const cfg = p.mode !== 'builtin' ? parsed[key] : null;
     S.form.provider = p.id;
     S.form.apiKey = '';
+    S.form.savedMask = maskOf(key);
     S.form.baseUrl = p.mode === 'builtin' ? '' : (cfg && cfg.baseUrl) || p.baseUrl || '';
     S.form.modelId = ms.provider && ms.provider === key ? ms.model || '' : '';
+    S.form.modelSearch = '';
     S.probeModels = [];
     S.probeFor = '';
     S.probing = false;
@@ -294,12 +295,9 @@
     const grid = $('#stProviderList');
     if (!grid) return;
     const q = String(S.providerSearch || '').trim().toLowerCase();
-    const group = S.providerGroup || 'all';
     let shown = 0;
     grid.querySelectorAll('.st-prov').forEach((el) => {
-      const okGroup = group === 'all' || el.dataset.provGroup === group;
-      const okQuery = !q || (el.dataset.search || '').includes(q);
-      const show = okGroup && okQuery;
+      const show = !q || (el.dataset.search || '').includes(q);
       el.hidden = !show;
       if (show) shown += 1;
     });
@@ -309,35 +307,46 @@
     if (count) count.textContent = '显示 ' + shown + ' / ' + catalog().length + ' 家';
   }
 
+  function applyModelFilter() {
+    const list = $('#stModelCands');
+    if (!list) return;
+    const q = String(S.form.modelSearch || '').trim().toLowerCase();
+    let shown = 0;
+    list.querySelectorAll('.st-cand').forEach((el) => {
+      const show = !q || (el.dataset.search || '').includes(q);
+      el.hidden = !show;
+      if (show) shown += 1;
+    });
+    const empty = $('#stModelEmpty');
+    if (empty) empty.hidden = shown > 0;
+  }
+
   function renderModel() {
     const ms = S.ms;
     const gwState = (SC.store.gateway && SC.store.gateway.state) || '';
-    const providerNames = ((ms && ms.providers) || []).map(providerDisplayName);
-    const statusCard = card('当前配置',
-      kv('默认模型', ms && ms.primary ? ms.primary : '尚未选择', !(ms && ms.primary)) +
-      kv('已配置服务商', providerNames.length ? providerNames.join('、') : '无') +
-      kv('网关', gwStateText(gwState)));
+    const primary = (ms && ms.primary) || '';
+    const gwOn = gwState === 'ready' || gwState === 'external';
+    const statusCard = card('',
+      '<div class="st-status">' +
+        '<div class="st-status-main"><span>默认模型</span><b class="mono' + (primary ? '' : ' warn') + '">' + esc(primary || '尚未选择') + '</b></div>' +
+        '<span class="st-tag ' + (gwOn ? 'ok' : 'off') + '">' + esc('网关 · ' + gwStateText(gwState)) + '</span>' +
+      '</div>');
     const stateLine = S.errors.model ? errLine(S.errors.model) : S.loading.model && !S.ms ? loadingLine() : '';
 
     initModelForm();
     const list = catalog();
     const p = catalogEntry(S.form.provider) || list[0] || null;
-    if (!p) return pane('模型与 API', noticeHtml() + stateLine + statusCard + emptyLine('模型厂商目录为空'));
+    if (!p) return pane('模型与 API', noticeHtml() + stateLine + statusCard + emptyLine('模型目录为空'));
 
-    const groups = ['all'].concat((SC.catalog && SC.catalog.groups) || []);
-    const groupChips = groups.map((g) => '<button class="st-chip' + (g === S.providerGroup ? ' on' : '') + '" data-st-act="pick-group" data-group="' + esc(g) + '">' + esc(g === 'all' ? '全部' : g) + '</button>').join('');
     const cards = list.map((item) => {
       const on = item.id === p.id;
       const configured = providerConfigured(item);
-      const kind = item.mode === 'builtin' ? '内置接入' : item.mode === 'local' ? '本地服务' : '兼容接口';
-      const count = item.models && item.models.length ? item.models.length + ' 个候选模型' : '可手填模型 ID';
-      const search = [item.id, item.name, item.group, item.badge, item.tagline, item.configId || '', item.desc || ''].concat((item.models || []).map((r) => r[0] + ' ' + r[1])).join(' ').toLowerCase();
-      return '<button class="st-prov' + (on ? ' on' : '') + '" data-st-act="pick-provider" data-provider-id="' + esc(item.id) + '" data-prov-group="' + esc(item.group || '') + '" data-search="' + esc(search) + '" title="' + esc(item.id + ' · ' + (item.tagline || item.desc || '')) + '">' +
-        '<span class="st-prov-top"><span class="st-prov-name">' + esc(item.name) + '</span>' + (configured ? tag('已配置', 'ok') : tag(item.badge || '')) + '</span>' +
-        '<span class="st-prov-meta">' + esc(count + ' · ' + kind) + '</span></button>';
+      const search = [item.id, item.name, item.configId || ''].concat((item.models || []).map((r) => r[0] + ' ' + r[1])).join(' ').toLowerCase();
+      return '<button class="st-prov' + (on ? ' on' : '') + '" data-st-act="pick-provider" data-provider-id="' + esc(item.id) + '" data-search="' + esc(search) + '" title="' + esc(item.id) + '">' +
+        '<span class="st-prov-name">' + esc(item.name) + '</span>' + (configured ? tag('已配置', 'ok') : '') + '</button>';
     }).join('');
     const catalogCard = card('服务商 <span class="n" id="stProviderCount"></span>',
-      '<div class="st-prov-tools"><div class="flt st-search">' + ic('search') + '<input id="stProviderSearch" data-st-search type="search" value="' + esc(S.providerSearch || '') + '" placeholder="搜索厂商或模型" autocomplete="off" spellcheck="false"></div><div class="st-chips">' + groupChips + '</div></div>' +
+      '<div class="st-prov-tools"><div class="flt st-search">' + ic('search') + '<input id="stProviderSearch" data-st-search type="search" value="' + esc(S.providerSearch || '') + '" placeholder="搜索服务商或模型" autocomplete="off" spellcheck="false"></div></div>' +
       '<div class="st-prov-grid" id="stProviderList">' + cards + '<div class="st-prov-empty" id="stProviderEmpty" hidden>没有匹配的服务商。</div></div>');
 
     const isBuiltin = p.mode === 'builtin';
@@ -346,22 +355,29 @@
     const existingCfg = !isBuiltin ? parsed[providerKey] || null : null;
     const configured = providerConfigured(p);
     const isCurrent = isCurrentProvider(p);
-    const hasSavedKey = isBuiltin ? configured : !!(existingCfg && existingCfg.apiKey);
+    const savedMask = maskOf(providerKey);
+    const hasSavedKey = isBuiltin ? (configured || !!savedMask) : !!(existingCfg && existingCfg.apiKey) || !!savedMask;
     const rows = modelRowsFor(p);
     const selectedModel = String(S.form.modelId || '').trim();
     const datalist = '<datalist id="stModelList">' + rows.map((r) => '<option value="' + esc(r[0]) + '">' + esc((r[1] || r[0]) + (r[1] && r[1] !== r[0] ? ' · ' + r[0] : '')) + '</option>').join('') + '</datalist>';
     const candidates = rows.length
-      ? '<div class="st-cand-head"><span>' + (isBuiltin || p.mode === 'local' ? '模型候选' : '常见模型') + '（' + rows.length + '）</span></div><div class="st-cands scroll" id="stModelCands">' + rows.slice(0, 160).map((r) => modelRowHtml(r, selectedModel)).join('') + '</div>'
+      ? '<div class="st-field st-model-pick"><span class="st-label">选择模型</span>' +
+        '<div class="flt st-search st-model-search">' + ic('search') + '<input id="stModelSearch" type="search" value="' + esc(S.form.modelSearch || '') + '" placeholder="搜索模型" autocomplete="off" spellcheck="false"></div>' +
+        '<div class="st-cands scroll" id="stModelCands">' + rows.slice(0, 240).map((r) => modelRowHtml(r, selectedModel)).join('') + '<div class="st-cand-empty" id="stModelEmpty" hidden>没有匹配的模型</div></div></div>'
       : '';
     const placeholder = (p.models && p.models[0] && p.models[0][0]) || (p.mode === 'local' ? '服务端显示的模型 ID' : '例如 gpt-4.1');
-    const keyPlaceholder = hasSavedKey ? '已保存 · 留空保持不变' : p.mode === 'local' || p.id === '__custom__' ? '留空表示不发送鉴权头' : '粘贴 ' + p.name + ' 的 API Key';
+    const usingSavedMask = !S.form.apiKey && !!savedMask;
+    const keyValue = S.form.apiKey || savedMask;
+    const keyPlaceholder = hasSavedKey
+      ? (savedMask ? savedMask : '已保存 · 输入新 Key 可替换')
+      : p.mode === 'local' || p.id === '__custom__' ? '可留空（不发送鉴权）' : '粘贴 ' + p.name + ' 的 API Key';
     const canProbe = canProbeModels(p);
     const formCard = card('',
       '<div class="st-config-head">' +
-        '<div class="st-config-title"><span>' + esc(p.name) + '</span>' + tag(p.badge || '', 'off') + (configured ? tag('已配置', 'ok') : '') + (isCurrent ? tag('当前默认', 'ok') : '') + '</div>' +
+        '<div class="st-config-title"><span>' + esc(p.name) + '</span>' + (configured ? tag('已配置', 'ok') : '') + (isCurrent ? tag('当前默认', 'ok') : '') + '</div>' +
         (p.doc ? '<button class="ib" data-st-act="open-doc" data-url="' + esc(p.doc) + '" title="使用文档">' + ic('out') + '</button>' : '') +
       '</div>' +
-      '<label class="st-field"><span class="st-label">API Key</span><input class="st-inp groove" id="stApiKey" type="password" data-st-field="apiKey" value="' + esc(S.form.apiKey || '') + '" placeholder="' + esc(keyPlaceholder) + '" autocomplete="off" spellcheck="false"></label>' +
+      '<label class="st-field"><span class="st-label">API Key</span><input class="st-inp groove' + (usingSavedMask ? ' masked' : '') + '" id="stApiKey" type="' + (usingSavedMask ? 'text' : 'password') + '" data-st-field="apiKey"' + (usingSavedMask ? ' data-masked="1"' : '') + ' value="' + esc(keyValue) + '" placeholder="' + esc(keyPlaceholder) + '" autocomplete="off" spellcheck="false"' + (usingSavedMask ? ' title="已保存的 API Key（仅显示首尾）"' : '') + '></label>' +
       (isBuiltin ? '' : '<div class="st-field"><span class="st-label">Base URL</span><div class="st-inline"><input class="st-inp groove" id="stBaseUrl" type="text" data-st-field="baseUrl" value="' + esc(S.form.baseUrl || '') + '" placeholder="' + esc(p.baseUrl || 'http://127.0.0.1:11434/v1') + '" spellcheck="false">' +
         (canProbe ? '<button class="btn sm" data-st-act="probe-models" ' + (S.probing ? 'disabled' : '') + '>' + ic('act') + (S.probing ? '读取中…' : '读取模型列表') + '</button>' : '') + '</div></div>') +
       '<label class="st-field"><span class="st-label">模型 ID</span><input class="st-inp groove" id="stModelId" type="text" list="stModelList" data-st-field="modelId" value="' + esc(S.form.modelId || '') + '" placeholder="' + esc(placeholder) + '" autocomplete="off" spellcheck="false">' + datalist + '</label>' +
@@ -757,7 +773,7 @@
     body.innerHTML = html;
     body.scrollTop = top;
     renderPerm();
-    if (S.tab === 'model') applyProviderFilter();
+    if (S.tab === 'model') { applyProviderFilter(); applyModelFilter(); }
   }
 
   /* ── 演示数据 ─────────────────────────────────────── */
@@ -834,8 +850,14 @@
         const ml = await api.rpc('models.list', { view: 'all' });
         models = (ml && ml.models) || [];
       } catch (_) { /* 模型目录读取失败时仍可手工填写模型 ID */ }
+      let secretMasks = {};
+      try {
+        const sm = await api.secretMasks();
+        if (sm && sm.ok && sm.providers) secretMasks = sm.providers;
+      } catch (_) { /* 读取不到掩码时仍可手动输入新 Key */ }
       S.auth = auth;
       S.models = models;
+      S.secretMasks = secretMasks;
       applyModelStatus(cfg, auth);
       return { config: cfg, auth, models };
     }
@@ -974,13 +996,15 @@
     const parsedMap = (parsed.models && parsed.models.providers) || {};
     const isBuiltin = !!p && p.mode === 'builtin';
     const providerKey = p ? effectiveProvider(p) : String(S.form.provider || '');
-    const apiKey = String(S.form.apiKey || '').trim();
+    const typedKey = String(S.form.apiKey || '').trim();
+    const savedMask = String(S.form.savedMask || maskOf(providerKey));
+    const apiKey = typedKey && typedKey !== savedMask ? typedKey : '';
     const modelId = String(S.form.modelId || '').trim();
     const rawBase = isBuiltin ? '' : String(S.form.baseUrl || '').trim() || (p && p.baseUrl) || '';
     const baseUrl = rawBase.replace(/\/+$/, '');
     const existingCfg = !isBuiltin ? parsedMap[providerKey] || null : null;
-    const hasExistingKey = !!(existingCfg && existingCfg.apiKey);
-    const builtinConfigured = isBuiltin && (ms.authProviders || []).includes(providerKey);
+    const hasExistingKey = !!(existingCfg && existingCfg.apiKey) || !!maskOf(providerKey);
+    const builtinConfigured = isBuiltin && ((ms.authProviders || []).includes(providerKey) || !!maskOf(providerKey));
     const errs = [];
     if (!p) errs.push('请选择服务商');
     if (!modelId) errs.push('请填写或选择模型 ID');
@@ -1015,14 +1039,15 @@
         const existingModels = existingCfg && Array.isArray(existingCfg.models) ? existingCfg.models.slice() : [];
         const rows = modelRowsFor(p);
         const row = rows.find((r) => r[0] === modelId);
+        const prevEntry = existingModels.find((m) => m && m.id === modelId) || null;
         const entry = {
           id: modelId,
-          name: (row && row[1]) || modelId,
-          contextWindow: (row && Number(row[2])) || 128000,
-          maxTokens: (row && Number(row[3])) || 8192,
+          name: (row && row[1]) || (prevEntry && prevEntry.name) || modelId,
+          contextWindow: (row && Number(row[2])) || (prevEntry && Number(prevEntry.contextWindow)) || 128000,
+          maxTokens: (row && Number(row[3])) || (prevEntry && Number(prevEntry.maxTokens)) || 8192,
         };
-        if (row && row[4]) entry.reasoning = true;
-        if (row && row[6]) entry.input = ['text', 'image'];
+        if ((row && row[4]) || (prevEntry && prevEntry.reasoning)) entry.reasoning = true;
+        if ((row && row[6]) || (prevEntry && prevEntry.input)) entry.input = ['text', 'image'];
         const merged = [entry].concat(existingModels.filter((m) => m && m.id !== modelId)).slice(0, 40);
         const providerCfg = Object.assign({}, existingCfg || {}, {
           name: p.id === '__custom__' ? '自定义兼容接口' : p.name,
@@ -1037,6 +1062,8 @@
         primary = providerKey + '/' + modelId;
       }
       S.form.apiKey = '';
+      S.form.savedMask = '';
+      S.form.modelSearch = '';
       S.notice = { kind: 'ok', text: '已保存。默认模型：' + primary };
       S.formInit = false;
       S.saving = false;
@@ -1127,12 +1154,6 @@
       return;
     }
     if (act === 'pick-provider') { pickProvider(ds.providerId || ''); return; }
-    if (act === 'pick-group') {
-      S.providerGroup = ds.group || 'all';
-      $$('#setPop [data-st-act="pick-group"]').forEach((b) => b.classList.toggle('on', (b.dataset.group || 'all') === S.providerGroup));
-      applyProviderFilter();
-      return;
-    }
     if (act === 'pick-model') { pickModel(ds.modelId || ''); return; }
     if (act === 'probe-models') { probeModels(); return; }
     if (act === 'save-model') { saveModel(); return; }
@@ -1198,8 +1219,41 @@
       applyProviderFilter();
       return;
     }
+    if (t.id === 'stModelSearch') {
+      S.form.modelSearch = t.value;
+      applyModelFilter();
+      return;
+    }
+    if (t.id === 'stApiKey') {
+      // 掩码只做显示：聚焦时已清空，这里再兜底防止把首尾掩码串当成新 Key 保存。
+      const savedMask = String(S.form.savedMask || '');
+      if (savedMask && t.value === savedMask) t.value = '';
+      if (t.dataset.masked === '1') {
+        delete t.dataset.masked;
+        t.type = 'password';
+        t.classList.remove('masked');
+        t.removeAttribute('title');
+      }
+      S.form.apiKey = t.value;
+      return;
+    }
     const f = t.closest('[data-st-field]');
     if (f) S.form[f.dataset.stField] = f.value;
+  }
+
+  function onFocusIn(e) {
+    const t = e.target;
+    if (t && t.id === 'stApiKey' && t.dataset.masked === '1') {
+      // 已保存 Key 的掩码仅用于展示：进入编辑立即清空，输入框变成密码框，避免掩码串被当作新 Key 保存。
+      const mask = String(S.form.savedMask || t.value || '');
+      delete t.dataset.masked;
+      t.type = 'password';
+      t.value = '';
+      t.classList.remove('masked');
+      t.removeAttribute('title');
+      if (mask) t.placeholder = mask;
+      S.form.apiKey = '';
+    }
   }
 
   function onChange(e) {
@@ -1271,6 +1325,7 @@
       pop.addEventListener('click', onClick);
       pop.addEventListener('input', onInput);
       pop.addEventListener('change', onChange);
+      pop.addEventListener('focusin', onFocusIn);
       document.addEventListener('keydown', onKey);
       // Esc 分层：风险确认弹窗在最上，其次是设置面板
       SC.overlay.add({ id: 'perm-modal', z: 100, isOpen: () => !!S.permOpen, close: () => closePerm() });

@@ -1,7 +1,14 @@
 'use strict';
 
-
-
+/*
+ * Sansan 后台调度守护进程（纯 Node，无窗口）。
+ *
+ * 持有：其它 AI Hub（协作内核 / MCP 桥 / 埋点）、OpenClaw Gateway 子进程、runtime.json。
+ * 生命周期独立于桌面 UI：关闭、升级或崩溃 UI 都不影响本进程。
+ *
+ * 运行：<node> daemon/sansan-daemon.js
+ * 单实例锁：<userData>/daemon.lock
+ */
 
 const fs = require('fs');
 const path = require('path');
@@ -294,6 +301,13 @@ async function main() {
       setImmediate(() => shutdown('control-stop', 0));
       return { ok: true, stopping: true };
     }
+    // 工作台 IPC 统一落到 daemon 的 Workbench 实例：权限、工程、扩展注册表只保留一份真相，
+    // 避免界面进程与后台 MCP/协作进程各持缓存导致「界面开权限 MCP 不生效 / 工程不同步」。
+    if (method === 'wb') {
+      const op = String((args && args.op) || '');
+      const wbArgs = args && args.args && typeof args.args === 'object' ? args.args : {};
+      return await workbench.call(op, wbArgs);
+    }
     return dispatchOtherAi(hub, method, args);
   }
 
@@ -320,9 +334,10 @@ async function main() {
       const q = ctx.url.searchParams;
       const after = Number(q.get('after')) || 0;
       const waitMs = Math.min(Math.max(Number(q.get('wait')) || 0, 0), 25000);
+      const meta = { pid: process.pid, startedAt, version: VERSION };
       const immediate = eventsAfter(after);
       if (immediate.length || waitMs <= 0) {
-        sendJson(res, 200, { ok: true, seq: eventSeq, events: immediate });
+        sendJson(res, 200, Object.assign({ ok: true, seq: eventSeq, events: immediate }, meta));
         return true;
       }
       let finished = false;
@@ -332,7 +347,7 @@ async function main() {
         finished = true;
         if (timer) clearTimeout(timer);
         eventWaiters.delete(waiter);
-        sendJson(res, 200, { ok: true, seq: eventSeq, events: eventsAfter(after) });
+        sendJson(res, 200, Object.assign({ ok: true, seq: eventSeq, events: eventsAfter(after) }, meta));
       };
       timer = setTimeout(waiter, waitMs);
       eventWaiters.add(waiter);

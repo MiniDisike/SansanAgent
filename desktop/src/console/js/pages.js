@@ -29,6 +29,8 @@
     pFilter: 'all',
     pQuery: '',
     extMsg: null,
+    market: null,
+    extUrlOpen: false,
     delArm: '',
     delTimer: 0,
     collab: null,
@@ -655,6 +657,123 @@
     }
   }
 
+  /* ── 通用插件市场 / 远程地址安装 ───────────────────── */
+  function setExtUrlOpen(open) {
+    S.extUrlOpen = !!open;
+    const row = $('#extUrlRow');
+    if (row) row.hidden = !S.extUrlOpen;
+    if (S.extUrlOpen) {
+      const input = $('#extUrlInput');
+      if (input) setTimeout(() => input.focus(), 20);
+    } else if (S.market) {
+      S.market = null;
+      renderMarket();
+    }
+  }
+
+  function renderMarket() {
+    const box = $('#extMarket');
+    if (!box) return;
+    const m = S.market;
+    if (!m || !Array.isArray(m.entries) || !m.entries.length) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    const busy = isBusy('install');
+    const rows = m.entries.map((e) => {
+      const eco = e.ecosystem && e.ecosystem !== 'generic' ? '<span class="chip n">' + SC.esc(ECO_LABEL[e.ecosystem] || e.ecosystem) + '</span>' : '';
+      return '<div class="market-row">' +
+        '<div class="mi"><b title="' + SC.esc(e.name || e.id) + '">' + SC.esc(e.name || e.id) + (e.version ? ' <span class="mono" style="font-weight:400;color:var(--ink3)">' + SC.esc(e.version) + '</span>' : '') + ' ' + eco + '</b>' +
+        '<small title="' + SC.esc(e.description || '') + '">' + SC.esc(e.description || e.source || '') + '</small>' +
+        '<em title="' + SC.esc(e.source || '') + '">' + SC.esc(e.source || '') + '</em></div>' +
+        '<button class="btn sm" data-mkt-one="' + SC.esc(e.id) + '"' + (busy || !e.source ? ' disabled' : '') + '>' + _iconAdd() + ' 安装</button>' +
+        '</div>';
+    }).join('');
+    box.hidden = false;
+    box.innerHTML = '<div class="market-h"><b title="' + SC.esc(m.source || m.name || '') + '">' + SC.esc(m.name || '插件市场') + '</b>' +
+      '<small>' + m.entries.length + ' 项</small>' +
+      '<span class="sp"><button class="btn sm grn" id="extMktAll"' + (busy ? ' disabled' : '') + '>' + _iconAdd() + ' 安装全部</button>' +
+      '<button class="btn sm" id="extMktClose">关闭</button></span></div>' + rows;
+  }
+
+  // 复用页面已有 SVG 图标
+  function _iconAdd() {
+    return '<svg class="i s"><use href="#plus"/></svg>';
+  }
+
+  async function submitExtUrl() {
+    const input = $('#extUrlInput');
+    const source = String((input && input.value) || '').trim();
+    if (!source) {
+      SC.toast('请先粘贴插件市场或插件地址');
+      if (input) input.focus();
+      return;
+    }
+    if (isBusy('install')) return;
+    setBusy('install', true);
+    S.market = null;
+    renderMarket();
+    renderPlugins();
+    let marketErr = '';
+    try {
+      if (SC.demo.on) {
+        S.market = { name: '演示市场', source, entries: [{ id: 'demo-skill', name: 'demo-skill', description: '演示安装（真实模式会解析市场清单 / 远程压缩包）', ecosystem: 'openclaw', source }] };
+        S.extMsg = { text: '演示模式：已解析地址', cls: 'ok' };
+      } else {
+        const info = await api.wb('extMarket', { source });
+        S.market = Object.assign({ source }, info || {});
+        S.extMsg = { text: '已解析插件市场「' + (S.market.name || source) + '」，共 ' + ((S.market.entries || []).length) + ' 项', cls: 'ok' };
+      }
+    } catch (e) {
+      marketErr = errMsg(e);
+    } finally {
+      setBusy('install', false);
+      renderPlugins();
+      renderMarket();
+    }
+    // 不是市场清单：按普通远程包 / 仓库 / npm 包直接安装
+    if (marketErr) {
+      if (/不是插件市场清单/.test(marketErr)) {
+        await installExt([source]);
+      } else {
+        S.extMsg = { text: '解析失败：' + marketErr, cls: 'err' };
+        renderPlugins();
+      }
+    }
+  }
+
+  async function installMarketSel(ids) {
+    const m = S.market;
+    if (!m || !m.source || isBusy('install')) return;
+    const list = (ids && ids.length ? ids : (m.entries || []).map((e) => e.id)).filter(Boolean);
+    if (!list.length) return;
+    setBusy('install', true);
+    renderPlugins();
+    renderMarket();
+    try {
+      if (SC.demo.on) {
+        if (!S.ext) S.ext = { core: [], plugins: [], skills: [], external: [], restartNeeded: false };
+        S.ext.plugins = S.ext.plugins || [];
+        const id = 'demo-' + Date.now().toString(36);
+        S.ext.plugins.push({ id, name: list[0], description: '演示安装', version: '0.1.0', enabled: true });
+        S.extMsg = { text: '演示模式：已加入一行本地演示', cls: 'ok' };
+      } else {
+        const res = await api.wb('extMarketInstall', { source: m.source, ids: list, replace: false });
+        if (res && res.list) S.ext = res.list;
+        const ok = ((res && res.installed) || []).map((i) => i.id + (i.missingDeps && i.missingDeps.length ? '（缺依赖）' : '')).join('、');
+        const bad = ((res && res.rejected) || []).map((r) => (r.id || String(r.source || '').split(/[\\/]/).pop()) + '：' + (r.error || '失败') + (r.exists ? '（已存在）' : '')).join('；');
+        S.extMsg = { text: [ok ? '已安装 ' + ok : '', bad].filter(Boolean).join(' · ') || '没有可安装的内容', cls: bad ? (ok ? '' : 'err') : 'ok' };
+      }
+    } catch (e) {
+      S.extMsg = { text: '安装失败：' + errMsg(e), cls: 'err' };
+    } finally {
+      setBusy('install', false);
+      renderPlugins();
+      renderMarket();
+    }
+  }
+
   /* ── 协作 ─────────────────────────────────────────── */
   function ensurePeerSelect(peers) {
     let sel = $('#peerSel');
@@ -1178,7 +1297,12 @@
       const t = e.target.closest('button');
       if (!t) return;
       if (t.id === 'instBtn' || t.id === 'dropFolder') return pickExtensions();
-      if (t.id === 'dropUrl') return SC.toast('请拖入文件或从文件夹选择');
+      if (t.id === 'dropUrl') return setExtUrlOpen(!S.extUrlOpen);
+      if (t.id === 'extUrlGo') return submitExtUrl();
+      if (t.id === 'extUrlCancel') return setExtUrlOpen(false);
+      if (t.id === 'extMktClose') { S.market = null; renderMarket(); return; }
+      if (t.id === 'extMktAll') return installMarketSel(S.market ? (S.market.entries || []).map((x) => x.id) : []);
+      if (t.dataset.mktOne) return installMarketSel([t.dataset.mktOne]);
       if (t.id === 'extRestartBtn') return restartExt();
       if (t.dataset.extToggle) {
         const key = t.dataset.extToggle;
@@ -1208,6 +1332,16 @@
       S.pQuery = q.value;
       renderPlugins();
     }, 120));
+    const urlInput = $('#extUrlInput');
+    if (urlInput) urlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitExtUrl();
+      } else if (e.key === 'Escape') {
+        e.stopPropagation();
+        setExtUrlOpen(false);
+      }
+    });
     bindDrop();
   }
 

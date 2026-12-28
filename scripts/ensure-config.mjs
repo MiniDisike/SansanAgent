@@ -26,7 +26,7 @@ fs.mkdirSync(workspace, { recursive: true });
 
 function readJson(file) {
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    return JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
   } catch {
     return null;
   }
@@ -141,14 +141,122 @@ if (extensions && typeof extensions === "object") {
     cfg.plugins.entries[id] = { enabled: p.enabled !== false };
   }
 }
+
+function isObject(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+/*
+ * 启动脚本每次都会重写 openclaw.json 来刷新产品插件的绝对路径。
+ * 不能把用户配置一起冲掉：模型与 API Key、默认模型、权限开关、插件启用状态、
+ * 技能目录以及其它 OpenClaw 顶层配置都必须从上一份配置继承。
+ */
+if (isObject(prev)) {
+  if (isObject(prev.models)) cfg.models = prev.models;
+  if (isObject(prev.auth)) cfg.auth = prev.auth;
+
+  if (isObject(prev.agents)) {
+    if (isObject(prev.agents.defaults)) {
+      cfg.agents.defaults = {
+        ...prev.agents.defaults,
+        ...cfg.agents.defaults,
+        workspace,
+      };
+    }
+    if (isObject(prev.agents.entries)) {
+      for (const [id, entry] of Object.entries(prev.agents.entries)) {
+        if (!isObject(entry)) continue;
+        if (isObject(cfg.agents.entries[id])) {
+          const baseEntry = cfg.agents.entries[id];
+          const merged = { ...entry, ...baseEntry };
+          merged.workspace = baseEntry.workspace || entry.workspace || workspace;
+          merged.agentDir = baseEntry.agentDir || entry.agentDir;
+          cfg.agents.entries[id] = merged;
+        } else {
+          cfg.agents.entries[id] = entry;
+        }
+      }
+    }
+  }
+
+  if (isObject(prev.tools)) {
+    // alsoAllow 取并集：升级新增的内置工具不能因为旧配置而消失；其余工具设置沿用用户配置。
+    const alsoAllow = Array.from(new Set([
+      ...(Array.isArray(cfg.tools.alsoAllow) ? cfg.tools.alsoAllow : []),
+      ...(Array.isArray(prev.tools.alsoAllow) ? prev.tools.alsoAllow : []),
+    ]));
+    cfg.tools = { ...cfg.tools, ...prev.tools, alsoAllow };
+  }
+
+  if (isObject(prev.plugins)) {
+    if (isObject(prev.plugins.entries)) {
+      for (const [id, entry] of Object.entries(prev.plugins.entries)) {
+        if (!isObject(entry)) continue;
+        cfg.plugins.entries[id] = isObject(cfg.plugins.entries[id])
+          ? { ...cfg.plugins.entries[id], ...entry }
+          : entry;
+      }
+    }
+    for (const [key, value] of Object.entries(prev.plugins)) {
+      if (key === "entries" || key === "load") continue;
+      cfg.plugins[key] = value;
+    }
+    const prevPaths = Array.isArray(prev.plugins.load?.paths) ? prev.plugins.load.paths : [];
+    for (const p of prevPaths) {
+      if (typeof p === "string" && p && fs.existsSync(p) && !cfg.plugins.load.paths.includes(p)) {
+        cfg.plugins.load.paths.push(p);
+      }
+    }
+  }
+
+  for (const [key, value] of Object.entries(prev)) {
+    if (["agents", "plugins", "talk", "gateway", "tools", "meta", "skills", "models", "auth"].includes(key)) continue;
+    if (!(key in cfg)) cfg[key] = value;
+  }
+}
+
+// 扩展注册表（插件页启用/停用、安装/卸载）优先级最高：不能被 openclaw.json 里的旧 entries.enabled 反覆盖。
+if (extensions && typeof extensions === "object") {
+  for (const [id, p] of Object.entries(extensions.plugins || {})) {
+    if (!p || typeof p.path !== "string" || !fs.existsSync(p.path)) continue;
+    if (!isObject(cfg.plugins.entries[id])) cfg.plugins.entries[id] = { enabled: p.enabled !== false };
+    cfg.plugins.entries[id].enabled = p.enabled !== false;
+  }
+}
+
+const prevSkills = isObject(prev?.skills) ? prev.skills : {};
 const skillDirs = [
   builtinSkills,
-  ...(Array.isArray(prev?.skills?.load?.extraDirs) ? prev.skills.load.extraDirs : []),
+  ...(Array.isArray(prevSkills.load?.extraDirs) ? prevSkills.load.extraDirs : []),
   ...(Array.isArray(extensions?.skillDirs) ? extensions.skillDirs : []),
 ].filter((d, i, all) => typeof d === "string" && d && all.indexOf(d) === i && fs.existsSync(d));
-if (skillDirs.length) cfg.skills = { load: { extraDirs: skillDirs } };
+if (skillDirs.length) {
+  cfg.skills = {
+    ...prevSkills,
+    load: {
+      ...(isObject(prevSkills.load) ? prevSkills.load : {}),
+      extraDirs: skillDirs,
+    },
+  };
+}
 
-fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
+const nextText = JSON.stringify(cfg, null, 2);
+let currentText = "";
+try {
+  currentText = fs.readFileSync(cfgPath, "utf8");
+} catch {
+  currentText = "";
+}
+if (currentText !== nextText) {
+  const tmpPath = cfgPath + ".tmp-" + process.pid;
+  fs.writeFileSync(tmpPath, nextText, "utf8");
+  try {
+    fs.renameSync(tmpPath, cfgPath);
+  } catch {
+    fs.rmSync(cfgPath, { force: true });
+    fs.renameSync(tmpPath, cfgPath);
+  }
+}
 const marker = path.join(stateDir, "SANSAN.txt");
 if (!fs.existsSync(marker)) {
   fs.writeFileSync(

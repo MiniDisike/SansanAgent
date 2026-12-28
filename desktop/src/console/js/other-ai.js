@@ -112,7 +112,9 @@
     if (S.transientPeer && S.selectedId === S.transientPeer.id) return;
     const peers = (h && h.peers) || [];
     if (peers.some((p) => p.id === S.selectedId)) return;
-    const pick = peers.find((p) => p.online) || peers[0];
+    // 没有当前选中时，优先跳到有未读消息的会话（打开抽屉就能看到刚来的回复），其次在线，再次第一个。
+    const unread = S.unread || {};
+    const pick = peers.find((p) => Number(unread[p.id]) > 0) || peers.find((p) => p.online) || peers[0];
     S.selectedId = pick ? pick.id : '';
   }
 
@@ -137,6 +139,8 @@
       if (gen !== S.gen) return;
       rememberThread(h);
     }
+    // 只清除当前选中会话的未读，其它会话的未读徽标保留。
+    if (S.selectedId) clearUnread(S.selectedId);
     render();
   }
 
@@ -185,8 +189,8 @@
     S.tab = 'chat';
     S.scrollBottom = true;
     clearUnread(id);
-    if (!S.open) open();
     const desk = api.desk;
+    // 已归档 / 不在 peers 里的历史记录：先取回只读线程并设为 transientPeer，再打开抽屉加载，避免选中被 syncSelection 切走。
     if (!S.demo && !peerById(id) && desk && desk.otherAi && typeof desk.otherAi.thread === 'function') {
       try {
         const res = await desk.otherAi.thread(id);
@@ -198,7 +202,8 @@
         S.error = errMsg(e);
       }
     }
-    if (S.transientPeer) render();
+    if (!S.open) open();
+    else if (S.transientPeer) render();
     load();
   }
 
@@ -713,9 +718,37 @@
         SC.ic('chev') + '<span>' + label + '</span><span class="oai-badge">' + count + '</span></button>';
       if (!folded) html += list.map((g) => toolHtml(g, h)).join('');
     });
-    if (!peers.length) html += '<div class="oai-empty">' + (h ? '暂无消息' : '读取中…') + '</div>';
+    html += archivedHtml(h);
+    const histN = Array.isArray(h && h.history) ? h.history.length : 0;
+    if (!peers.length && !histN) html += '<div class="oai-empty">' + (h ? '暂无消息' : '读取中…') + '</div>';
     box.innerHTML = html;
     box.scrollTop = top;
+  }
+
+  function archivedHtml(h) {
+    const list = Array.isArray(h && h.history) ? h.history : [];
+    if (!list.length) return '';
+    const key = 'archived';
+    const folded = !!S.collapsed[key];
+    let html = '<button type="button" class="oai-grp-h' + (folded ? ' fold' : '') + '" data-act="toggle-group" data-group="' + key + '" aria-expanded="' + (!folded) + '">' +
+      SC.ic('chev') + '<span>已归档</span><span class="oai-badge">' + list.length + '</span></button>';
+    if (folded) return html;
+    html += list.map((p) => {
+      const sel = p.id === S.selectedId;
+      const nm = p.windowName || p.name || p.id;
+      const stamp = p.archivedAt ? SC.fmtStamp(p.archivedAt) : '';
+      const meta = '已归档 · 只读历史' + (p.messageCount ? ' · ' + p.messageCount + ' 条' : '');
+      return '<div class="oai-peer' + (sel ? ' on' : '') + ' off" data-peer="' + esc(p.id) + '" style="--c:var(--ink4)">' +
+        '<i class="oai-strip"></i>' +
+        '<div class="oai-peer-r">' +
+          '<button type="button" class="oai-peer-main" data-act="open-archived" data-peer="' + esc(p.id) + '" aria-pressed="' + sel + '" title="已归档窗口 · 只读历史 · ' + esc(p.id) + '">' +
+            '<span class="oai-peer-line"><span class="oai-peer-name">' + esc(nm) + '</span><i class="ml off"></i>' +
+            (stamp ? '<span class="oai-peer-time mono">' + esc(stamp) + '</span>' : '') + '</span>' +
+            '<span class="oai-peer-sub">' + esc(meta) + '</span>' +
+          '</button>' +
+        '</div></div>';
+    }).join('');
+    return html;
   }
 
   function peerHtml(p, h, wi) {
@@ -937,7 +970,8 @@
     S.pick = true;
     S.error = '';
     autoExpandOnline();
-    clearUnread();
+    // 只清除当前选中会话的未读，其它会话的未读保留。
+    if (S.selectedId) clearUnread(S.selectedId);
     const d = $('#oaiDrawer');
     const en = $('#oaiEntry');
     if (d) {
@@ -986,7 +1020,7 @@
     if (act === 'close') close();
     else if (act === 'close-all') closeAll();
     else if (act === 'toggle-group') {
-      const g = ['offline', 'recent'].includes(btn.dataset.group) ? btn.dataset.group : 'online';
+      const g = ['offline', 'recent', 'archived'].includes(btn.dataset.group) ? btn.dataset.group : 'online';
       S.collapsed[g] = !S.collapsed[g];
       render();
     }
@@ -997,6 +1031,7 @@
       render();
     }
     else if (act === 'select-peer') selectPeer(peerId);
+    else if (act === 'open-archived') openPeer(peerId);
     else if (act === 'toggle-peer') togglePeer(peerId);
     else if (act === 'tab') { S.tab = ['logs', 'feedback'].includes(btn.dataset.tab) ? btn.dataset.tab : 'chat'; render(); }
     else if (act === 'lock') setLock(peerId);
@@ -1034,7 +1069,7 @@
 
   function onHubEvent(ev) {
     // 其它 AI 回话：抽屉没开也要在前台留下可见痕迹（未读徽标 + 提示 + 任务栏闪烁）
-    if (ev && ev.type === 'changed' && ev.reason === 'reply' && !S.open) noteUnread(ev.peerId);
+    if (ev && ev.type === 'changed' && ev.reason === 'reply' && (!S.open || ev.peerId !== S.selectedId)) noteUnread(ev.peerId);
     if (!S.open || S.demo) return;
     clearTimeout(S.refreshTimer);
     S.refreshTimer = setTimeout(() => { load(); }, 90);
@@ -1139,6 +1174,8 @@
       const t = e.target;
       if (!t || !t.closest) return;
       if (t.closest('#oaiDrawer') || t.closest('#oaiEntry') || t.closest('.lamp')) return;
+      // 窗口右键菜单 / 设置浮层挂在 body 上：点它们不应被当成“抽屉外面”而关闭抽屉。
+      if (t.closest('.wnd-ctx, .wnd-menu, .ra-menu, .pop')) return;
       close();
     }, true);
     SC.on('hub', onHub);

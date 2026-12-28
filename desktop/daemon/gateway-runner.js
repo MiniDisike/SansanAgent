@@ -1,7 +1,9 @@
 'use strict';
 
-
-
+/*
+ * Gateway 运行时管理（daemon 专用，纯 Node）。
+ * 由后台守护进程持有 OpenClaw Gateway 子进程；UI 只通过 runtime.json 的 gatewayUrl 连接。
+ */
 
 const fs = require('fs');
 const path = require('path');

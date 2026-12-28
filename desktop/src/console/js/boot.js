@@ -12,6 +12,7 @@
     if (SC.code) SC.code.init();
     if (SC.pages) SC.pages.init();
     if (SC.otherAi) SC.otherAi.init();
+    if (SC.agentDock) SC.agentDock.init();
     if (SC.settings) SC.settings.init();
   }
 

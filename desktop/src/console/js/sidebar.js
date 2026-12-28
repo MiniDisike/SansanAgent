@@ -20,6 +20,8 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
   const LS_CUSTOM = 'sansan-console-custom-groups';
   const LS_ALIAS = 'sansan-console-group-alias';
   const LS_ORDER = 'sansan-console-group-order';
+  // 窗口树折叠状态（按 peer id 记折叠；默认展开）
+  const LS_TREE = 'sansan-console-window-tree';
   const HOT_TTL = 8000;
 
   const EXT_COLOR = (() => {
@@ -87,6 +89,7 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
     folded: new Set(),
     selectedRel: '',
     groupState: { open: {}, cur: '', sel: '' },
+    treeCollapsed: {},
     customGroups: [],
     groupAliases: {},
     groupOrder: [],
@@ -197,11 +200,45 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       this.customGroups = Array.isArray(custom) ? custom.map((n) => String(n || '').trim()).filter(Boolean) : [];
       this.groupAliases = alias && typeof alias === 'object' && !Array.isArray(alias) ? alias : {};
       this.groupOrder = Array.isArray(order) ? order.map((n) => String(n || '')).filter(Boolean) : [];
+      this.treeCollapsed = {};
+      try {
+        const tc = JSON.parse(lsGet(LS_TREE) || 'null');
+        if (tc && typeof tc === 'object' && !Array.isArray(tc)) {
+          Object.keys(tc).forEach((k) => { if (tc[k]) this.treeCollapsed[k] = true; });
+        }
+      } catch (_) { this.treeCollapsed = {}; }
     },
 
     saveGroups() {
       if (this.demo) return;
       lsSet(LS_GROUPS, JSON.stringify(this.groupState));
+    },
+
+    saveTreeState() {
+      if (this.demo) return;
+      lsSet(LS_TREE, JSON.stringify(this.treeCollapsed || {}));
+    },
+
+    loadTreeState() {
+      this.treeCollapsed = {};
+      try {
+        const tc = JSON.parse(lsGet(LS_TREE) || 'null');
+        if (tc && typeof tc === 'object' && !Array.isArray(tc)) {
+          Object.keys(tc).forEach((k) => { if (tc[k]) this.treeCollapsed[k] = true; });
+        }
+      } catch (_) { this.treeCollapsed = {}; }
+    },
+
+    isTreeCollapsed(id) {
+      return !!(id && this.treeCollapsed && this.treeCollapsed[id]);
+    },
+
+    toggleTreeCollapsed(id) {
+      if (!id) return;
+      if (this.isTreeCollapsed(id)) delete this.treeCollapsed[id];
+      else this.treeCollapsed[id] = true;
+      this.saveTreeState();
+      this.renderGroups();
     },
 
     saveMeta() {
@@ -330,16 +367,212 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       return t ? '已连接 · ' + t : '已连接';
     },
 
-    /* 窗口搜索：按名称 / 工具 / 角色 / 模型 / 工作组 / id 匹配（大小写不敏感） */
+    /* ── 窗口从属树（雇员层级） ─────────────────────────── */
+    /** 某窗口的全部后代 id（防环）。 */
+    descIdsOf(peerId) {
+      const peers = (this.hub && this.hub.peers) || [];
+      const out = new Set();
+      const queue = [String(peerId || '')];
+      const seen = new Set(queue);
+      while (queue.length) {
+        const cur = queue.shift();
+        for (const p of peers) {
+          if (!p || p.parentId !== cur || p.id === cur || seen.has(p.id)) continue;
+          seen.add(p.id);
+          out.add(p.id);
+          queue.push(p.id);
+        }
+      }
+      return Array.from(out);
+    },
+
+    /** 有效工作区/继承来源：优先用 Hub 算好的字段，缺省时按 parentId 推导。 */
+    workspaceOfPeer(p) {
+      const empty = { own: '', root: '', roots: [], inheritedFrom: '', inheritedFromName: '', previous: [], inherit: true, keepPrevious: false };
+      if (!p) return empty;
+      const peers = (this.hub && this.hub.peers) || [];
+      const byId = new Map(peers.map((x) => [x.id, x]));
+      const own = String(p.project || '');
+      const inherit = p.inheritWorkspace !== false;
+      let inheritedFrom = '';
+      if (inherit) {
+        const seen = new Set([p.id]);
+        let cur = byId.get(p.parentId);
+        while (cur && !seen.has(cur.id)) {
+          seen.add(cur.id);
+          if (cur.project) { inheritedFrom = cur.id; break; }
+          cur = byId.get(cur.parentId);
+        }
+      }
+      const fromPeer = inheritedFrom ? byId.get(inheritedFrom) : null;
+      const inheritedRoot = fromPeer ? String(fromPeer.project || '') : '';
+      const root = p.workspaceRoot != null ? String(p.workspaceRoot || '') : (inheritedRoot || own);
+      const previous = Array.isArray(p.previousWorkspaces) ? p.previousWorkspaces.slice() : [];
+      const keepPrevious = p.keepPreviousWorkspace === true;
+      let roots = Array.isArray(p.workspaceRoots) ? p.workspaceRoots.slice() : null;
+      if (!roots) {
+        roots = [];
+        if (root) roots.push(root);
+        if (keepPrevious) previous.forEach((r) => { if (r && !roots.some((x) => String(x).toLowerCase() === String(r).toLowerCase())) roots.push(r); });
+      }
+      return {
+        own,
+        root,
+        roots,
+        inheritedFrom,
+        inheritedFromName: fromPeer ? (fromPeer.windowName || fromPeer.name || '') : '',
+        previous,
+        inherit,
+        keepPrevious,
+      };
+    },
+
+    /** 窗口树：按 parentId 建父子表；父窗口不存在/不在可见集合时视为顶级，防丢窗口。 */
+    buildTree(peers) {
+      const visible = (peers || []).filter((p) => p && p.id);
+      const ids = new Set(visible.map((p) => p.id));
+      const byParent = new Map();
+      const roots = [];
+      const sorted = visible.slice().sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+      for (const p of sorted) {
+        const pid = p.parentId && p.parentId !== p.id && ids.has(p.parentId) ? p.parentId : '';
+        if (pid) {
+          if (!byParent.has(pid)) byParent.set(pid, []);
+          byParent.get(pid).push(p);
+        } else {
+          roots.push(p);
+        }
+      }
+      return { roots, byParent, ids, sorted };
+    },
+
+    wndRowHtml(p, ctx) {
+      const c = ctx || {};
+      const hasKids = Number(c.kidsCount) > 0;
+      const collapsed = c.collapsed === true;
+      const on = !!p.id && p.id === this.groupState.sel;
+      const color = p.color || 'var(--cobalt)';
+      const role = p.label != null ? p.label : this.peerStatus(p);
+      const status = this.peerStatus(p);
+      const wname = unreadableName(p.name) ? this.windowOf(p, 0) : (p.name || this.windowOf(p, 0));
+      const rawWin = [p.rawName, p.rawWindowName, p.name, p.windowName].find((v) => v && unreadableName(v)) || '';
+      const ws = this.workspaceOfPeer(p);
+      const parent = p.parentId ? (this.hub && this.hub.peers || []).find((x) => x.id === p.parentId) : null;
+      const permText = '权限 ' + (p.permissionMode === 'full' ? '全部权限（免除询问）' : '受限权限');
+      const wsLabel = ws.root ? this.projectLabel(ws.root) : '';
+      const wsBits = [ws.root ? '工作区 ' + (wsLabel && wsLabel !== ws.root ? wsLabel + '（' + ws.root + '）' : ws.root) : '工作区 未设置'];
+      if (ws.inheritedFrom) wsBits.push('继承自 ' + (ws.inheritedFromName || ws.inheritedFrom));
+      if (ws.previous.length) wsBits.push('旧工作区 ' + ws.previous.length + ' 个' + (ws.keepPrevious ? '（保留访问）' : '（不可访问）'));
+      const metaBits = [
+        parent ? '上级 ' + (parent.windowName || parent.name || parent.id) : '顶级窗口',
+        hasKids ? '下级 ' + c.kidsCount + ' 个' : '',
+        p.role ? '角色 ' + p.role : '',
+        p.model ? '模型 ' + p.model : '',
+        permText,
+        ...wsBits,
+      ].filter(Boolean);
+      const tip = [p.name || '', p.id || '', role, status, ...metaBits,
+        p.seqCode ? '序列码 ' + p.seqCode : '',
+        (p.formerNames && p.formerNames.length) ? '曾用名 ' + p.formerNames.join(' / ') : '',
+        rawWin ? '原名「' + rawWin + '」含替换字符（接入方需按 UTF-8 发送）' : ''].filter(Boolean).join(' · ');
+      const roleChip = p.role ? '<span class="wn-role" title="角色">' + SC.esc(p.role) + '</span>' : '';
+      const modelChip = p.model ? '<span class="wn-model" title="' + SC.esc(p.model) + '">' + SC.esc(String(p.model).split('/').pop()) + '</span>' : '';
+      const fold = hasKids
+        ? '<button type="button" class="wnd-fold" data-wnd-fold="1" aria-expanded="' + (collapsed ? 'false' : 'true') + '" title="' + (collapsed ? '展开下级' : '折叠下级') + '">' + SC.ic('chev', 'i s chev') + '<span class="wnd-cnt">' + Number(c.kidsCount) + '</span></button>'
+        : '';
+      return '<div class="wnd' + (on ? ' on' : '') + (hasKids ? ' has-kids' : '') + '" data-peer="' + SC.esc(p.id || p.name || '') + '" draggable="true" style="--c:' + SC.esc(color) + '" title="' + SC.esc(tip) + '">' +
+        fold + '<i class="wbar"></i>' +
+        // 第一行：固定窗口名（改名/派角色才变）；第二行：随聊天自动更新的摘要 —— 它是对窗口的解释，不改名字
+        '<span class="wtx"><span class="wnm">' + SC.esc(wname) + '</span><span class="wsub">' + SC.esc(status) + '</span></span>' + roleChip + modelChip +
+        '<button type="button" class="wnd-m" data-wnd-menu="1" title="窗口设置：角色 / 模型 / 隶属与工作区" aria-label="窗口设置">' + SC.ic('dots', 'i s') + '</button>' +
+        '<button type="button" class="wnd-x" data-wnd-close="1" title="关闭窗口" aria-label="关闭 ' + SC.esc(wname) + '">' + SC.ic('x', 'i') + '</button></div>';
+    },
+
+    /* 窗口搜索：按名称 / 工具 / 角色 / 模型 / 工作区 / 权限 / id 匹配（大小写不敏感） */
     matchesQuery(p) {
       const q = String(this.winQuery || '').trim().toLowerCase();
       if (!q) return true;
-      const hay = [p.name, p.windowName, p.toolName, p.kind, p.role, p.model, p.windowGroup, p.id]
+      const hay = [p.name, p.windowName, p.toolName, p.kind, p.role, p.model, p.windowGroup, p.id, p.project, p.workspaceRoot, p.permissionMode === 'full' ? '全部权限 免除询问' : '受限权限']
         .filter((v) => v != null && String(v) !== '').join(' ').toLowerCase();
       return hay.indexOf(q) >= 0;
     },
 
+    /** 真实数据：窗口从属树（顶级窗口直接是 .wnd 行；子窗口缩进递归显示）。 */
+    renderTree() {
+      const box = $('#groups');
+      if (!box) return;
+      const query = String(this.winQuery || '').trim();
+      const q = query.toLowerCase();
+      // 已关闭的窗口（closedAt）不再留在窗口树里；历史对话仍可在「其它 AI」抽屉的未连接列表里只读查看。
+      const allPeers = ((this.hub && this.hub.peers) || []).filter((p) => p && p.id && !p.closedAt && !this.isStaleProbe(p));
+      // 选中的窗口已关闭/被归档后清掉过期选中态，避免顶栏仍拿隐藏窗口当当前窗口。
+      if (this.groupState.sel && !allPeers.some((p) => p.id === this.groupState.sel)) {
+        this.groupState.sel = '';
+        this.saveGroups();
+      }
+      const tree = this.buildTree(allPeers);
+      let showSet = null;
+      if (q) {
+        const byId = new Map(allPeers.map((p) => [p.id, p]));
+        const matched = new Set(allPeers.filter((p) => this.matchesQuery(p)).map((p) => p.id));
+        showSet = new Set(matched);
+        // 命中子窗口时保留祖先路径；命中父窗口时整棵子树一起匹配。
+        matched.forEach((id) => {
+          const seen = new Set([id]);
+          let cur = byId.get(id);
+          while (cur && cur.parentId && !seen.has(cur.parentId)) {
+            const pid = cur.parentId;
+            if (!byId.has(pid)) break;
+            seen.add(pid);
+            showSet.add(pid);
+            cur = byId.get(pid);
+          }
+          const queue = (tree.byParent.get(id) || []).slice();
+          const walked = new Set();
+          while (queue.length) {
+            const k = queue.shift();
+            if (!k || walked.has(k.id)) continue;
+            walked.add(k.id);
+            showSet.add(k.id);
+            (tree.byParent.get(k.id) || []).forEach((x) => queue.push(x));
+          }
+        });
+        if (!matched.size) {
+          box.innerHTML = '<div class="wn-search-empty">没有匹配「' + SC.esc(query) + '」的窗口</div>';
+          this._cur = '';
+          return;
+        }
+      }
+      const kidsOf = (id) => (tree.byParent.get(id) || []).filter((k) => !showSet || showSet.has(k.id));
+      const visited = new Set();
+      const renderNode = (p, depth) => {
+        if (!p || visited.has(p.id)) return '';
+        visited.add(p.id);
+        const kids = kidsOf(p.id);
+        const collapsed = !q && this.isTreeCollapsed(p.id);
+        const row = this.wndRowHtml(p, { kidsCount: kids.length, collapsed, depth });
+        const kidsHtml = kids.length ? '<div class="wt-kids">' + kids.map((k) => renderNode(k, depth + 1)).join('') + '</div>' : '';
+        return '<div class="wt-node' + (collapsed ? ' collapsed' : '') + (kids.length ? ' has-kids' : '') + '" data-node="' + SC.esc(p.id) + '" style="--depth:' + depth + '">' + row + kidsHtml + '</div>';
+      };
+      const roots = tree.roots.filter((p) => !showSet || showSet.has(p.id));
+      let html = roots.map((p) => renderNode(p, 0)).join('');
+      // 兜底（理论上无环）：仍未渲染的窗口直接平铺，绝不让窗口从侧栏消失。
+      const leftover = allPeers.filter((p) => (!showSet || showSet.has(p.id)) && !visited.has(p.id));
+      if (leftover.length) html += leftover.map((p) => renderNode(p, 0)).join('');
+      const rootCount = roots.length + leftover.length;
+      const rootHtml = '<div class="wt-root" data-wnd-root="1" title="顶级窗口 · 把窗口拖到这里（或下方空白处）即可脱离上级，回到顶级">' +
+        '<span class="wt-root-t">顶级窗口</span><span class="wt-root-h">拖到此处脱离上级</span><span class="cnt">' + rootCount + '</span></div>';
+      this._cur = '';
+      box.innerHTML = rootHtml + '<div class="wnd-tree" data-wnd-tree="1">' + (html || '<div class="wnd-empty">暂无窗口</div>') + '</div>';
+    },
+
     renderGroups() {
+      if (this.demo) return this.renderGroupsLegacy();
+      return this.renderTree();
+    },
+
+    /** 演示模式沿用旧分组渲染（console-inpage.js 的演示用例依赖 .grp/.grp-h）。 */
+    renderGroupsLegacy() {
       const box = $('#groups');
       if (!box) return;
       const query = String(this.winQuery || '').trim();
@@ -406,10 +639,24 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
 
     onWindowClick(peerId) {
       if (!peerId) return;
-      const g = (this.groups || []).find((x) => (x.windows || []).some((w) => w.id === peerId));
-      if (g) {
-        this.groupState.cur = g.name;
-        this.groupState.open[g.name] = true;
+      if (this.demo) {
+        const g = (this.groups || []).find((x) => (x.windows || []).some((w) => w.id === peerId));
+        if (g) {
+          this.groupState.cur = g.name;
+          this.groupState.open[g.name] = true;
+        }
+      } else {
+        // 展开所有祖先，保证选中的窗口在树里可见
+        const peers = (this.hub && this.hub.peers) || [];
+        const byId = new Map(peers.map((p) => [p.id, p]));
+        let cur = byId.get(peerId);
+        const seen = new Set([peerId]);
+        while (cur && cur.parentId && !seen.has(cur.parentId)) {
+          if (this.treeCollapsed && this.treeCollapsed[cur.parentId]) delete this.treeCollapsed[cur.parentId];
+          seen.add(cur.parentId);
+          cur = byId.get(cur.parentId);
+        }
+        this.saveTreeState();
       }
       this.groupState.sel = peerId;
       this.saveGroups();
@@ -419,8 +666,8 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
     async closeWindow(peerId) {
       if (!peerId) return;
       const host = (this.groups || []).find((x) => (x.windows || []).some((w) => w.id === peerId));
-      const win = host ? (host.windows || []).find((w) => w.id === peerId) : null;
-      const wname = (win && win.name) || '';
+      const win = this.demo ? (host ? (host.windows || []).find((w) => w.id === peerId) : null) : this.wndOf(peerId);
+      const wname = (win && (win.name || win.windowName)) || '';
       if (this.demo) {
         if (host) host.windows = host.windows.filter((w) => w.id !== peerId);
         if (this.groupState.sel === peerId) this.groupState.sel = '';
@@ -433,17 +680,36 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
         const res = await SC.api.otherAi.close(peerId);
         if (res && res.ok === false) throw new Error(res.error || '关闭失败');
         if (this.groupState.sel === peerId) { this.groupState.sel = ''; this.saveGroups(); }
+        // 立即把该窗口标记为已关闭并从窗口树移除（不等待下一次 hub 轮询），关闭后窗口条马上消失。
+        if (this.hub && Array.isArray(this.hub.peers)) {
+          const target = this.hub.peers.find((p) => p && p.id === peerId);
+          if (target) {
+            target.closedAt = Date.now();
+            target.online = false;
+            this.renderGroups();
+            this.renderAis();
+          }
+        }
         if (SC.store && SC.store.refreshHub) await SC.store.refreshHub();
         SC.toast('已关闭窗口' + (wname ? '「' + wname + '」' : ''), 'x');
       } catch (err) {
+        if (SC.store && SC.store.refreshHub) SC.store.refreshHub().catch(() => {});
         SC.toast((err && err.message) || '关闭失败', 'x');
       }
     },
 
-    
-
-    
-
+    /**
+     * 窗口右键菜单：窗口设置 / 关闭 / 归档 / 删除。
+     * 归档 = 记录移到历史表、对话保留可只读回看；删除 = 记录+对话+评价一并删除（需二次确认）。
+     */
+    /**
+     * 窗口右键菜单（侧栏窗口行与「其它 AI」抽屉共用）。
+     * @param {string} pid 窗口（peer）id
+     * @param {number} x 触发位置 X
+     * @param {number} y 触发位置 Y
+     * @param {HTMLElement} [row] 触发行；抽屉里右键时传 null（用鼠标位置造虚拟锚点）
+     * @param {number} [z] SC.overlay 层级：抽屉是 60，菜单必须更高 Esc 才先关菜单
+     */
     openWndCtx(pid, x, y, row, z, fallbackName) {
       const id = String(pid || (row && row.dataset && row.dataset.peer) || '');
       const nm = row && row.querySelector ? row.querySelector('.wnm') : null;
@@ -463,7 +729,8 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
           return { left, top, right: left + 12, bottom: top + 12, width: 12, height: 12 };
         },
       };
-      const baseZ = Number(z) > 0 ? Number(z) : 47;
+      // 右键/设置浮层挂在 body 上，视觉层级要高于设置面板(80)与其它 AI 抽屉(60)，Esc 栈才一致。
+      const baseZ = Number(z) > 0 ? Number(z) : 82;
       let pop = $('#wndCtx');
       if (!pop) {
         pop = SC.el('div', { id: 'wndCtx', class: 'pop glass wnd-ctx' });
@@ -476,6 +743,8 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
         '<h5>' + SC.esc(wname) + (seq ? '<i class="ctx-code">' + SC.esc(seq) + '</i>' : '') + '</h5>' +
         (full
           ? '<button type="button" data-ctx="settings">' + SC.ic('gear') + '窗口设置</button>' +
+            (live ? '<button type="button" data-ctx="child">' + SC.ic('plus') + '新建 Sansan 雇员（附属）</button>' : '') +
+            (live && peer.parentId ? '<button type="button" data-ctx="detach">' + SC.ic('expand') + '脱离上级</button>' : '') +
             '<button type="button" data-ctx="close">' + SC.ic('power') + '关闭窗口</button>' +
             '<div class="ctx-sep"></div>' +
             '<button type="button" data-ctx="project">' + SC.ic('folder') + '<span class="ctx-tx">项目文件夹</span><span class="ctx-v">' + SC.esc(this.projectLabel(peer.project)) + '</span></button>' +
@@ -483,7 +752,7 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
           : '<div style="font-size:11px;color:var(--ink4);padding:0 8px 6px">该记录已归档，只能彻底删除</div>') +
         '<button type="button" class="danger" data-ctx="delete" data-armed="0">' + SC.ic('trash') + '<span>删除窗口</span></button>';
       const W = 200;
-      const H = 178;
+      const H = live ? 256 : 178;
       pop.style.left = Math.round(SC.clamp(Number(x) || 0, 8, Math.max(8, window.innerWidth - W - 8))) + 'px';
       pop.style.top = Math.round(SC.clamp(Number(y) || 0, 8, Math.max(8, window.innerHeight - H - 8))) + 'px';
       pop.classList.add('show');
@@ -525,6 +794,16 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
           this.openWndMenu(anchor, baseZ + 1);
           return;
         }
+        if (act === 'child') {
+          close();
+          this.createWindowNow(peer.id);
+          return;
+        }
+        if (act === 'detach') {
+          close();
+          this.reparentPeer(peer.id, '');
+          return;
+        }
         if (act === 'close') {
           close();
           this.closeWindow(peer.id);
@@ -560,8 +839,7 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
         SC.toast('演示模式下不能归档窗口', 'x');
         return;
       }
-      const host = (this.groups || []).find((x) => (x.windows || []).some((w) => w.id === peerId));
-      const win = host ? (host.windows || []).find((w) => w.id === peerId) : null;
+      const win = this.wndOf(peerId);
       const wname = (win && (win.windowName || win.name)) || '';
       try {
         if (!SC.api || !SC.api.otherAi || !SC.api.otherAi.archive) throw new Error('桌面接口不可用');
@@ -584,8 +862,7 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
         SC.toast('演示模式下不能删除窗口', 'x');
         return;
       }
-      const host = (this.groups || []).find((x) => (x.windows || []).some((w) => w.id === peerId));
-      const win = host ? (host.windows || []).find((w) => w.id === peerId) : null;
+      const win = this.wndOf(peerId);
       const wname = (win && (win.windowName || win.name)) || '';
       try {
         if (!SC.api || !SC.api.otherAi || !SC.api.otherAi.remove) throw new Error('桌面接口不可用');
@@ -642,9 +919,12 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       if (res) SC.toast(root ? '已绑定项目文件夹「' + this.projectLabel(root) + '」' : '已清除项目文件夹', 'check');
     },
 
-    
-
-    async createWindowNow() {
+    /**
+     * 新建窗口：**一键直达，不弹表单**。
+     * 编号与默认名（Sansan雇员N）由 Hub 统一分配——只有仍显示默认名的窗口才占号，
+     * 改名 / 派角色 / 删除都会把号让出来，所以拿到的永远是最小可用号。
+     */
+    async createWindowNow(parentId) {
       if (this.demo) {
         SC.toast('演示模式下不能新建窗口', 'x');
         return null;
@@ -653,17 +933,29 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       this._waddBusy = true;
       try {
         if (!SC.api || !SC.api.otherAi || !SC.api.otherAi.createWindow) throw new Error('桌面接口不可用');
-        const group = String((this.groupState && this.groupState.cur) || '').trim() || '本地';
-        const res = await SC.api.otherAi.createWindow({ group: '本地', windowGroup: group, kind: 'sansan' });
+        // 顶级新建：parentId=''（不再写 windowGroup，避免又出现同名分组头）；右键附属：parentId=父窗口 id。
+        const pid = String(parentId == null ? '' : parentId).trim();
+        const res = await SC.api.otherAi.createWindow({ group: '本地', kind: 'sansan', parentId: pid });
         if (!res || res.ok === false) throw new Error((res && res.error) || '新建窗口失败');
         if (SC.store && SC.store.refreshHub) await SC.store.refreshHub();
+        // 搜索过滤状态下新建窗口：清空搜索，保证新窗口立刻可见。
+        this.winQuery = '';
+        const wsInp = $('#wndSearch');
+        if (wsInp) wsInp.value = '';
+        const wsX = $('#wndSearchX');
+        if (wsX) wsX.hidden = true;
         const id = res.id || '';
-        this.groupState.cur = group;
-        this.groupState.open[group] = true;
+        if (pid) {
+          // 附属新窗口：自动展开父节点并选中新窗口
+          if (this.treeCollapsed) delete this.treeCollapsed[pid];
+          this.saveTreeState();
+        }
         this.groupState.sel = id;
         this.saveGroups();
         this.renderGroups();
-        SC.toast('已新建窗口「' + (res.windowName || '') + '」' + (res.seqCode ? '· ' + res.seqCode : ''), 'check');
+        const parent = pid ? this.peerById(pid) : null;
+        const tail = parent ? '（附属「' + this.windowOf(parent, 0) + '」）' : '';
+        SC.toast('已新建窗口「' + (res.windowName || '') + '」' + tail + (res.seqCode ? ' · ' + res.seqCode : ''), 'check');
         return res;
       } catch (err) {
         SC.toast((err && err.message) || '新建窗口失败', 'x');
@@ -722,8 +1014,13 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       return Array.from(document.querySelectorAll('#groups .grp')).find((e) => e.dataset.g === name) || null;
     },
 
-    
-
+    /**
+     * 「⋯」菜单 / 项目团标题右键：分组相关操作全部收在这里（标题栏不再单放 + 按钮）。
+     * @param {HTMLElement} [anchor] 定位锚点（标题栏 ⋯ 按钮）
+     * @param {number} [x] 右键时的鼠标位置
+     * @param {number} [y]
+     * @param {string} [targetGroup] 右键的是哪个项目团（不传则用当前项）
+     */
     openGroupMore(anchor, x, y, targetGroup) {
       let pop = $('#groupMorePop');
       if (!pop) {
@@ -739,21 +1036,37 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
           if (act === 'new-team') this.openGroupAdd($('#groupMore') || b);
           else if (act === 'rename-team') this.renameGroupByName(target);
           else if (act === 'toggle-team') this.onGroupClick(target);
-          else if (act === 'mini') this.toggleMini();
+          else if (act === 'expand-all') { this.treeCollapsed = {}; this.saveTreeState(); this.renderGroups(); }
+          else if (act === 'collapse-all') {
+            const next = {};
+            ((this.hub && this.hub.peers) || []).forEach((p) => { if (p && p.id) next[p.id] = true; });
+            this.treeCollapsed = next;
+            this.saveTreeState();
+            this.renderGroups();
+          } else if (act === 'mini') this.toggleMini();
         };
       }
       const cur = String(targetGroup || (this.groupState && this.groupState.cur) || '');
       const grp = cur ? (this.groups || []).find((g) => g.name === cur) : null;
       pop.dataset.target = cur;
-      pop.innerHTML =
-        '<h5>项目团</h5>' +
-        '<button type="button" data-more="new-team">' + SC.ic('plus') + '新建项目团</button>' +
-        (grp
-          ? '<button type="button" data-more="rename-team">' + SC.ic('pen') + '重命名「' + SC.esc(this.groupLabel(cur)) + '」</button>' +
-            '<button type="button" data-more="toggle-team">' + SC.ic('chev') + (this.isOpen(cur) ? '折叠' : '展开') + '「' + SC.esc(this.groupLabel(cur)) + '」</button>'
-          : '') +
-        '<div class="ctx-sep"></div>' +
-        '<button type="button" data-more="mini">' + SC.ic('collapse') + (this.mini ? '展开侧栏' : '收起侧栏（只留灯带）') + '</button>';
+      if (!this.demo) {
+        pop.innerHTML =
+          '<h5>窗口列表</h5>' +
+          '<button type="button" data-more="expand-all">' + SC.ic('down') + '展开全部下级</button>' +
+          '<button type="button" data-more="collapse-all">' + SC.ic('chev') + '折叠全部下级</button>' +
+          '<div class="ctx-sep"></div>' +
+          '<button type="button" data-more="mini">' + SC.ic('collapse') + (this.mini ? '展开侧栏' : '收起侧栏（只留灯带）') + '</button>';
+      } else {
+        pop.innerHTML =
+          '<h5>项目团</h5>' +
+          '<button type="button" data-more="new-team">' + SC.ic('plus') + '新建项目团</button>' +
+          (grp
+            ? '<button type="button" data-more="rename-team">' + SC.ic('pen') + '重命名「' + SC.esc(this.groupLabel(cur)) + '」</button>' +
+              '<button type="button" data-more="toggle-team">' + SC.ic('chev') + (this.isOpen(cur) ? '折叠' : '展开') + '「' + SC.esc(this.groupLabel(cur)) + '」</button>'
+            : '') +
+          '<div class="ctx-sep"></div>' +
+          '<button type="button" data-more="mini">' + SC.ic('collapse') + (this.mini ? '展开侧栏' : '收起侧栏（只留灯带）') + '</button>';
+      }
       if (Number.isFinite(x) && Number.isFinite(y)) {
         pop.style.left = Math.round(SC.clamp(x, 8, Math.max(8, window.innerWidth - 210))) + 'px';
         pop.style.top = Math.round(SC.clamp(y, 8, Math.max(8, window.innerHeight - 190))) + 'px';
@@ -780,7 +1093,7 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       side.classList.toggle('mini', mini);
       this.mini = mini;
       lsSet('sansan-console-side-mini', mini ? '1' : '');
-      SC.toast(mini ? '侧栏已收起为灯带（点右上角按钮展开）' : '侧栏已展开', 'check');
+      SC.toast(mini ? '侧栏已收起为图标栏（点顶部按钮展开）' : '侧栏已展开', 'check');
     },
 
     restoreMini() {
@@ -1221,17 +1534,18 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       const ep = this.endpoint || {};
       const url = ep.url || '';
       const stdio = ep.stdio || '--';
+      const node = ep.node || 'node';
       const j = (v) => JSON.stringify(v);
       if (eco === 'openclaw') {
         if (url) return '"mcp": { "servers": { "sansan": {\n  "transport": "streamable-http",\n  "url": ' + j(url) + '\n} } }';
-        return '"mcp": { "servers": { "sansan": {\n  "command": "node",\n  "args": [' + j(stdio) + ']\n} } }';
+        return '"mcp": { "servers": { "sansan": {\n  "command": ' + j(node) + ',\n  "args": [' + j(stdio) + ']\n} } }';
       }
-      if (eco === 'claude') return '"mcpServers": { "sansan": {\n  "command": "node",\n  "args": [' + j(stdio) + ']\n} }';
-      if (eco === 'codex') return '[mcp_servers.sansan]\ncommand = "node"\nargs = [' + j(stdio) + ']';
-      if (eco === 'opencode') return '"mcp": { "servers": { "sansan": {\n  "type": "local",\n  "command": ["node", ' + j(stdio) + ']\n} } }';
+      if (eco === 'claude') return '"mcpServers": { "sansan": {\n  "command": ' + j(node) + ',\n  "args": [' + j(stdio) + ']\n} }';
+      if (eco === 'codex') return '[mcp_servers.sansan]\ncommand = ' + j(node) + '\nargs = [' + j(stdio) + ']';
+      if (eco === 'opencode') return '"mcp": { "servers": { "sansan": {\n  "type": "local",\n  "command": [' + j(node) + ', ' + j(stdio) + ']\n} } }';
       if (eco === 'hermes') {
         if (url) return 'mcp_servers:\n  sansan:\n    url: ' + j(url);
-        return 'mcp_servers:\n  sansan:\n    command: node\n    args:\n      - ' + j(stdio);
+        return 'mcp_servers:\n  sansan:\n    command: ' + j(node) + '\n    args:\n      - ' + j(stdio);
       }
       return '';
     },
@@ -1281,12 +1595,23 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       this.toggleAis(true);
     },
 
-    /* ── 窗口：工作组 / 角色 / 模型（数据在 Hub，AI 经 collab context 读到） ── */
+    /* ── 窗口：角色 / 模型 / 从属树 / 工作区 / 权限模式（数据在 Hub，AI 经 collab context 读到） ── */
 
     peerById(id) {
       if (!id) return null;
       const list = (this.hub && this.hub.peers) || [];
       return list.find((p) => p.id === id) || list.find((p) => p.name === id) || null;
+    },
+
+    /** 按 id 找窗口：真实数据取 Hub peer，演示/兜底取左侧分组窗口。 */
+    wndOf(peerId) {
+      const p = this.peerById(peerId);
+      if (p) return p;
+      for (const g of this.groups || []) {
+        const w = (g.windows || []).find((x) => x && x.id === peerId);
+        if (w) return w;
+      }
+      return null;
     },
 
     async setPeerMeta(peerId, patch) {
@@ -1307,7 +1632,7 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       return null;
     },
 
-    /** 拖拽归组：把 from 并进 groupName（目标没有显式组时，目标也一起写进去）。 */
+    /** 旧版拖拽归组（仅演示/旧逻辑兜底）：把 from 并进 groupName。 */
     async assignPeerToGroup(fromId, groupName, alsoId) {
       const name = String(groupName || '').trim().slice(0, 60);
       if (!fromId || !name) return null;
@@ -1319,35 +1644,152 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       return res;
     },
 
-    modelCandidates() {
-      if (this._modelIds) return this._modelIds;
-      this._modelIds = [];
-      if (this.demo || !SC.api.available) return this._modelIds;
-      SC.api.rpc('models.list', { view: 'all' })
-        .then((ml) => {
-          const list = (ml && ml.models) || [];
-          this._modelIds = Array.from(new Set(list.map((m) => (m && (m.id || m.model || m.name)) || '').filter(Boolean))).slice(0, 60);
-          const dl = $('#wndModelList');
-          if (dl) dl.innerHTML = this._modelIds.map((id) => '<option value="' + SC.esc(id) + '"></option>').join('');
-        })
-        .catch(() => { /* 模型目录读不到就只能手填 */ });
-      return this._modelIds;
+    /**
+     * 改挂窗口（拖拽 / 设置里的上级选择 / 右键脱离上级）：
+     * 只改 parentId（记忆、线程、seqCode、角色均由 Hub 原样保留）；
+     * 成功后自动展开新上级并选中该窗口。
+     */
+    async reparentPeer(peerId, parentId) {
+      const id = String(peerId || '');
+      const pid = String(parentId || '');
+      if (!id) return null;
+      const before = this.peerById(id);
+      const curParent = String((before && before.parentId) || '');
+      if (before && curParent === pid) {
+        if (pid) return { ok: true, unchanged: true };
+        SC.toast('该窗口已在顶级');
+        return { ok: true, unchanged: true };
+      }
+      const target = pid ? this.peerById(pid) : null;
+      const res = await this.setPeerMeta(id, { parentId: pid });
+      if (!res) return null;
+      if (pid) {
+        // 自动展开父节点（清掉折叠标记）
+        if (this.treeCollapsed) delete this.treeCollapsed[pid];
+        this.saveTreeState();
+      }
+      this.groupState.sel = id;
+      this.saveGroups();
+      this.renderGroups();
+      SC.toast(pid ? '已挂到「' + this.windowOf(target || { name: pid }, 0) + '」下面' : '已脱离上级，回到顶级窗口', 'check');
+      return res;
+    },
+
+    async refreshModelOptions() {
+      if (this.demo || !SC.api.available) return [];
+      try {
+        const [cfg, auth, ml] = await Promise.all([
+          SC.api.rpc('config.get', {}, { timeoutMs: 10000 }).catch(() => null),
+          SC.api.rpc('models.authStatus', {}, { timeoutMs: 8000 }).catch(() => null),
+          SC.api.rpc('models.list', { view: 'all' }, { timeoutMs: 10000 }).catch(() => null),
+        ]);
+        const parsed = (cfg && cfg.parsed) || cfg || {};
+        const providers = (parsed.models && parsed.models.providers) || {};
+        const configured = new Set(((auth && auth.providers) || []).map((p) => p && p.provider).filter(Boolean));
+        for (const id of Object.keys(providers)) configured.add(id);
+        const out = [];
+        const seen = new Set();
+        const add = (ref, name, prov) => {
+          const r = String(ref || '').trim();
+          if (!r || seen.has(r)) return;
+          seen.add(r);
+          out.push({ ref: r, name: String(name || r), provider: String(prov || r.split('/')[0] || '') });
+        };
+        for (const [pid, p] of Object.entries(providers)) {
+          if (!p || !Array.isArray(p.models)) continue;
+          for (const m of p.models) {
+            const id = typeof m === 'string' ? m : (m && (m.id || m.model));
+            if (!id) continue;
+            add(pid + '/' + id, (m && m.name) || id, (p && p.name) || pid);
+          }
+        }
+        if (configured.size) {
+          for (const m of (ml && ml.models) || []) {
+            const prov = m.provider || m.providerId || m.providerKey || '';
+            const id = m.id || m.model || '';
+            if (!prov || !id || !configured.has(prov)) continue;
+            add(prov + '/' + id, m.name || id, prov);
+          }
+        }
+        this._modelOpts = out;
+        const sel = $('#wndModel');
+        if (sel && sel.tagName === 'SELECT' && sel.dataset.peer) {
+          const keep = sel.value || sel.dataset.cur || '';
+          sel.innerHTML = this.wndModelOptionsHtml(keep, keep);
+          sel.value = Array.from(sel.options).some((o) => o.value === keep) ? keep : '';
+        }
+      } catch (_) {
+        this._modelOpts = this._modelOpts || [];
+      }
+      return this._modelOpts || [];
+    },
+
+    wndModelOptionsHtml(cur, extra) {
+      const opts = this._modelOpts || [];
+      const has = opts.some((o) => o.ref === cur);
+      let html = '<option value="">跟随默认</option>' + opts.map((o) =>
+        '<option value="' + SC.esc(o.ref) + '"' + (o.ref === cur ? ' selected' : '') + '>' + SC.esc(o.name + ' · ' + o.provider) + '</option>').join('');
+      if (cur && !has) html += '<option value="' + SC.esc(cur) + '" selected>' + SC.esc(cur) + '</option>';
+      if (extra && extra !== cur && !opts.some((o) => o.ref === extra)) html += '<option value="' + SC.esc(extra) + '" selected>' + SC.esc(extra) + '</option>';
+      return html;
     },
 
     openWndMenu(row, z) {
       const pid = row && row.dataset.peer;
       const nm = row && row.querySelector('.wnm');
+      const livePeer = this.peerById(pid);
       // 演示态的窗口没有 hub peer 记录：用行内信息兜底，设置时按“演示模式”提示
-      const peer = this.peerById(pid) || (row ? { id: pid || '', name: (nm && nm.textContent) || '', windowName: (nm && nm.textContent) || '', kind: '', role: '', model: '', windowGroup: '' } : null);
+      const peer = livePeer || (row ? { id: pid || '', name: (nm && nm.textContent) || '', windowName: (nm && nm.textContent) || '', kind: '', role: '', model: '', windowGroup: '' } : null);
       if (!peer) return;
       let pop = $('#wndMenu');
       if (!pop) {
         pop = SC.el('div', { id: 'wndMenu', class: 'pop glass wnd-menu' });
         document.body.appendChild(pop);
       }
+      const demoMenu = this.demo || !livePeer;
       const ROLES = ['总调度', '研究员', '写作者', '审查'];
       const curRole = peer.role || '';
-      const ids = this.modelCandidates();
+      const curModel = peer.model || '';
+      const wndLabel = (p) => (p && (unreadableName(p.name) ? this.windowOf(p, 0) : (p.name || this.windowOf(p, 0)))) || '';
+      const parentId = String(peer.parentId || '');
+      const hasParent = !!parentId;
+      const inherit = peer.inheritWorkspace !== false;
+      const keepPrev = peer.keepPreviousWorkspace === true;
+      const permMode = peer.permissionMode === 'full' ? 'full' : 'restricted';
+      const ws = this.workspaceOfPeer(peer);
+      const prev = ws.previous || [];
+      const peersAll = (this.hub && this.hub.peers) || [];
+      const blocked = new Set([peer.id].concat(this.descIdsOf(peer.id)));
+      const parentOpts = peersAll
+        .filter((p) => p && p.id && !p.closedAt && !this.isStaleProbe(p) && !blocked.has(p.id))
+        .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0))
+        .map((p) => '<option value="' + SC.esc(p.id) + '"' + (p.id === parentId ? ' selected' : '') + '>' + SC.esc(wndLabel(p)) + '</option>')
+        .join('');
+      const wsHtml = ws.root
+        ? '<div class="wm-row wm-ws-row"><span class="wm-ws-k">有效工作区</span><span class="wm-ws-name" title="' + SC.esc(ws.root) + '">' + SC.esc(this.projectLabel(ws.root)) + '</span>' +
+          (ws.inheritedFrom ? '<span class="wm-hint">继承自 ' + SC.esc(ws.inheritedFromName || ws.inheritedFrom) + '</span>' : '') +
+          '</div>' +
+          '<div class="wm-row"><span class="wm-hint wm-ws-path" title="' + SC.esc(ws.root) + '">' + SC.esc(ws.root) + '</span></div>'
+        : '<div class="wm-row wm-ws-row"><span class="wm-ws-k">有效工作区</span><span class="wm-hint">未设置（右键「项目文件夹」可绑定）</span></div>';
+      const treeHtml = demoMenu
+        ? '<div class="wm-sec">工作组</div>' +
+          '<div class="wm-row">' + (peer.windowGroup
+            ? '<span class="wm-group">' + SC.esc(peer.windowGroup) + '</span><button type="button" class="wm-chip" data-wm-group="clear">退出</button>'
+            : '<span class="wm-hint">把本窗口拖到另一个窗口上即可归组</span>') + '</div>'
+        : '<div class="wm-sec">隶属与工作区</div>' +
+          '<div class="wm-row"><select id="wndParent" class="wm-select" data-peer="' + SC.esc(peer.id) + '" data-cur="' + SC.esc(parentId) + '" aria-label="上级窗口">' +
+            '<option value="">无（顶级窗口）</option>' + parentOpts +
+          '</select></div>' +
+          wsHtml +
+          '<div class="wm-row">' +
+            '<button type="button" class="wm-chip' + (hasParent && inherit ? ' on' : '') + '" data-wm-inherit="1"' + (hasParent ? '' : ' disabled') + ' title="' + SC.esc(hasParent ? '继承上级窗口的有效工作区；关闭后只使用自己的项目文件夹' : '先设置上级窗口才能继承它的工作区') + '">继承上级工作区</button>' +
+            '<button type="button" class="wm-chip' + (keepPrev ? ' on' : '') + '" data-wm-keep="1"' + (prev.length ? '' : ' disabled') + ' title="' + SC.esc(prev.length ? '旧工作区：' + prev.join('；') : '窗口移动/改挂后会自动把旧工作区记到这里') + '">保留之前工作区权限' + (prev.length ? '（' + prev.length + '）' : '') + '</button>' +
+          '</div>' +
+          (prev.length ? '<div class="wm-row"><span class="wm-hint wm-ws-path" title="' + SC.esc(prev.join('；')) + '">旧工作区 ' + prev.length + ' 个' + (keepPrev ? ' · 保留访问' : ' · 不可访问') + '</span></div>' : '') +
+          '<div class="wm-row"><span class="wm-hint">权限模式</span>' +
+            '<button type="button" class="wm-chip' + (permMode === 'restricted' ? ' on' : '') + '" data-wm-perm="restricted" title="受限权限：沿用本地 AI 卡片的逐项权限轨">限制权限</button>' +
+            '<button type="button" class="wm-chip' + (permMode === 'full' ? ' on' : '') + '" data-wm-perm="full" title="全部权限、免除询问：MCP 文件工具自动授予读/注/写/软（software 仍遵守 devMode）">全部权限（免除询问）</button>' +
+          '</div>';
       pop.innerHTML =
         '<h4>' + SC.esc(this.windowOf(peer, 0)) + '</h4>' +
         '<div class="wm-sec">角色身份</div>' +
@@ -1355,50 +1797,122 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
           '<button type="button" class="wm-chip' + (curRole === r ? ' on' : '') + '" data-wm-role="' + SC.esc(r) + '">' + (r || '无') + '</button>').join('') +
         '<input id="wndRole" maxlength="40" placeholder="自定义角色" value="' + SC.esc(ROLES.includes(curRole) || !curRole ? '' : curRole) + '" /></div>' +
         '<div class="wm-sec">模型</div>' +
-        '<div class="wm-row"><input id="wndModel" list="wndModelList" maxlength="160" placeholder="模型 ID（留空 = 跟随默认）" value="' + SC.esc(peer.model || '') + '" />' +
-        '<datalist id="wndModelList">' + ids.map((id) => '<option value="' + SC.esc(id) + '"></option>').join('') + '</datalist>' +
-        '<button type="button" class="wm-chip" data-wm-model="save">保存</button>' +
-        '<button type="button" class="wm-chip" data-wm-model="clear">默认</button></div>' +
-        '<div class="wm-sec">工作组</div>' +
-        '<div class="wm-row">' + (peer.windowGroup
-          ? '<span class="wm-group">' + SC.esc(peer.windowGroup) + '</span><button type="button" class="wm-chip" data-wm-group="clear">退出</button>'
-          : '<span class="wm-hint">把本窗口拖到另一个窗口上即可归组</span>') + '</div>';
+        '<div class="wm-row"><select id="wndModel" class="wm-select" data-peer="' + SC.esc(peer.id) + '" data-cur="' + SC.esc(curModel) + '" aria-label="窗口模型">' + this.wndModelOptionsHtml(curModel) + '</select></div>' +
+        treeHtml;
       const r = row.getBoundingClientRect();
       pop.style.left = Math.round(Math.min(r.right + 8, window.innerWidth - 300)) + 'px';
-      pop.style.top = Math.round(SC.clamp(r.top - 8, 8, Math.max(8, window.innerHeight - 260))) + 'px';
+      pop.style.top = Math.round(SC.clamp(r.top - 8, 8, Math.max(8, window.innerHeight - 360))) + 'px';
       pop.classList.add('show');
+      const menuH = pop.offsetHeight || 360;
+      pop.style.top = Math.round(SC.clamp(r.top - 8, 8, Math.max(8, window.innerHeight - menuH - 8))) + 'px';
 
       const close = () => pop.classList.remove('show');
       pop.onclick = async (e) => {
-        const b = e.target.closest('button[data-wm-role], button[data-wm-model], button[data-wm-group]');
+        const b = e.target.closest('button[data-wm-role], button[data-wm-group], button[data-wm-inherit], button[data-wm-keep], button[data-wm-perm]');
         if (!b) return;
         e.stopPropagation();
+        if (b.disabled) return;
         if (b.dataset.wmRole !== undefined) {
-          const custom = ($('#wndRole') && $('#wndRole').value.trim()) || '';
-          await this.setPeerMeta(peer.id, { role: custom || b.dataset.wmRole || '' });
-        } else if (b.dataset.wmModel === 'save') {
-          await this.setPeerMeta(peer.id, { model: ($('#wndModel') && $('#wndModel').value.trim()) || '' });
-        } else if (b.dataset.wmModel === 'clear') {
-          await this.setPeerMeta(peer.id, { model: '' });
-        } else if (b.dataset.wmGroup === 'clear') {
+          // 预设角色按钮直接按按钮值保存，不再被输入框里预填的旧自定义角色覆盖。
+          await this.setPeerMeta(peer.id, { role: b.dataset.wmRole || '' });
+          close();
+          return;
+        }
+        if (b.dataset.wmGroup === 'clear') {
           await this.setPeerMeta(peer.id, { windowGroup: '' });
           SC.toast('已退出工作组');
+          close();
+          return;
         }
-        close();
+        if (b.dataset.wmInherit !== undefined) {
+          const next = !(peer.inheritWorkspace !== false);
+          const res = await this.setPeerMeta(peer.id, { inheritWorkspace: next });
+          if (res) {
+            close();
+            SC.toast(next ? '已开启继承上级工作区' : '已关闭继承，改用自身项目文件夹', 'check');
+          }
+          return;
+        }
+        if (b.dataset.wmKeep !== undefined) {
+          const next = !(peer.keepPreviousWorkspace === true);
+          const res = await this.setPeerMeta(peer.id, { keepPreviousWorkspace: next });
+          if (res) {
+            close();
+            SC.toast(next ? '已保留之前工作区的访问权限' : '已关闭之前工作区的访问权限', 'check');
+          }
+          return;
+        }
+        if (b.dataset.wmPerm !== undefined) {
+          const mode = b.dataset.wmPerm === 'full' ? 'full' : 'restricted';
+          if (mode === permMode) return;
+          const res = await this.setPeerMeta(peer.id, { permissionMode: mode });
+          if (res) {
+            close();
+            SC.toast(mode === 'full' ? '已切换为全部权限（免除询问）' : '已切换为受限权限', 'check');
+          }
+        }
       };
-      SC.overlay.add({ id: 'wnd-menu', z: Number(z) > 0 ? Number(z) : 46, isOpen: () => pop.classList.contains('show'), close });
+      pop.onchange = async (e) => {
+        const modelSel = e.target.closest('#wndModel');
+        if (modelSel) {
+          e.stopPropagation();
+          await this.setPeerMeta(peer.id, { model: modelSel.value || '' });
+          close();
+          SC.toast(modelSel.value ? '已设置窗口模型：' + modelSel.value : '窗口模型：跟随默认');
+          return;
+        }
+        const parentSel = e.target.closest('#wndParent');
+        if (parentSel) {
+          e.stopPropagation();
+          const nextParent = parentSel.value || '';
+          if (nextParent === parentId) return;
+          const res = await this.setPeerMeta(peer.id, { parentId: nextParent });
+          if (res) {
+            if (nextParent && this.treeCollapsed) delete this.treeCollapsed[nextParent];
+            this.saveTreeState();
+            close();
+            const target = nextParent ? this.peerById(nextParent) : null;
+            SC.toast(nextParent ? '已挂到「' + wndLabel(target || { name: nextParent }) + '」下面' : '已脱离上级，回到顶级窗口', 'check');
+          }
+        }
+      };
+      const roleInp = $('#wndRole');
+      if (roleInp) {
+        roleInp.addEventListener('keydown', async (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            await this.setPeerMeta(peer.id, { role: roleInp.value.trim() || '' });
+            close();
+          } else if (e.key === 'Escape') {
+            e.stopPropagation();
+            close();
+          }
+        });
+      }
+      if (!this.demo) this.refreshModelOptions();
+      SC.overlay.add({ id: 'wnd-menu', z: Number(z) > 0 ? Number(z) : 82, isOpen: () => pop.classList.contains('show'), close });
     },
 
-    /* 窗口拖拽归组：拖到另一个窗口 / 分组头上即并组（HTML5 DnD，与分组排序并存） */
+    /**
+     * 窗口从属树拖拽（HTML5 DnD）：
+     * - 拖到另一个 .wnd 上 → 改挂为其下级（不能拖到自己/自己的后代，后端拒绝并 toast）；
+     * - 拖到顶级根区域（.wt-root）或 #groups 空白处 → 脱离上级，回到顶级。
+     */
     bindWndDrag() {
       const box = $('#groups');
       if (!box || box._wndDrag) return;
       box._wndDrag = true;
-      const clearMarks = () => $$('#groups .drop-ok').forEach((el) => el.classList.remove('drop-ok'));
+      const clearMarks = () => {
+        $$('#groups .drop-ok, #groups .drop-no').forEach((el) => el.classList.remove('drop-ok', 'drop-no'));
+        box.classList.remove('drop-root');
+      };
       box.addEventListener('dragstart', (e) => {
+        if (this.demo) return;
         const w = e.target.closest('.wnd');
         if (!w || !w.dataset.peer) return;
         this._dragPeer = w.dataset.peer;
+        box.classList.add('dragging-tree');
         try {
           e.dataTransfer.setData('text/plain', w.dataset.peer);
           e.dataTransfer.effectAllowed = 'move';
@@ -1407,42 +1921,48 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       });
       box.addEventListener('dragend', () => {
         this._dragPeer = '';
+        box.classList.remove('dragging-tree');
         $$('#groups .wnd.dragging').forEach((el) => el.classList.remove('dragging'));
         clearMarks();
       });
       box.addEventListener('dragover', (e) => {
-        if (!this._dragPeer) return;
-        const t = e.target.closest('.wnd, .grp-h');
-        if (!t) return;
-        if (t.classList.contains('wnd') && t.dataset.peer === this._dragPeer) return;
+        if (!this._dragPeer || this.demo) return;
+        if (!e.target.closest || !e.target.closest('#groups')) return;
+        const w = e.target.closest('#groups .wnd');
+        // 拖到 .wnd 上 = 改挂为下级；拖到 .wt-root 或 #groups 空白处 = 回到顶级。
         e.preventDefault();
         try { e.dataTransfer.dropEffect = 'move'; } catch (_) { /* ignore */ }
         clearMarks();
-        t.classList.add('drop-ok');
+        if (w) {
+          const targetId = w.dataset.peer || '';
+          if (!targetId || targetId === this._dragPeer || this.descIdsOf(this._dragPeer).includes(targetId)) {
+            w.classList.add('drop-no');
+            return;
+          }
+          w.classList.add('drop-ok');
+        } else {
+          // 顶级根区域 / 空白处：脱离上级
+          box.classList.add('drop-root');
+          const rz = box.querySelector('.wt-root');
+          if (rz) rz.classList.add('drop-ok');
+        }
       });
       box.addEventListener('dragleave', (e) => {
-        const t = e.target.closest('.wnd, .grp-h');
-        if (t) t.classList.remove('drop-ok');
+        const related = e.relatedTarget;
+        if (!related || !box.contains(related)) clearMarks();
       });
       box.addEventListener('drop', async (e) => {
-        const t = e.target.closest('.wnd, .grp-h');
-        if (!t || !this._dragPeer) return;
+        if (!this._dragPeer || this.demo) return;
+        if (!e.target.closest || !e.target.closest('#groups')) return;
         e.preventDefault();
         const from = this._dragPeer;
+        this._dragPeer = '';
         clearMarks();
-        const peers = (this.hub && this.hub.peers) || [];
-        let name = '';
-        let alsoId = '';
-        if (t.classList.contains('grp-h')) {
-          name = (t.parentNode && t.parentNode.dataset.g) || '';
-        } else {
-          const tp = peers.find((p) => p.id === t.dataset.peer);
-          if (!tp || tp.id === from) return;
-          name = (tp.windowGroup && String(tp.windowGroup).trim()) || this.toolOf(tp, peers) || '';
-          alsoId = tp.id;
-        }
-        if (!name) return;
-        await this.assignPeerToGroup(from, name, alsoId);
+        const w = e.target.closest('#groups .wnd');
+        const targetId = w && w.dataset.peer ? w.dataset.peer : '';
+        if (targetId && targetId === from) return;
+        // 自指/后代不在这里吞掉：调用后端 setWindowMeta，由后端拒绝并 toast。
+        await this.reparentPeer(from, targetId);
       });
     },
 
@@ -1503,8 +2023,9 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       (res.active || []).forEach((v) => {
         if (!v || !v.rel) return;
         const ttl = Number(v.ttl) || HOT_TTL;
-        const exp = (v.at || now) + ttl;
-        if (exp > now) this.activity.set((v.project || this.scannedProject) + '\n' + v.rel, { exp, by: v.by || '' });
+        const at = v.at || now;
+        const exp = at + ttl;
+        if (exp > now) this.activity.set((v.project || this.scannedProject) + '\n' + v.rel, { exp, by: v.by || '', at });
       });
     },
 
@@ -1512,17 +2033,49 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       if (!ev) return;
       if (ev.type === 'activity' && ev.rel) {
         const ttl = Number(ev.ttl) || HOT_TTL;
-        this.activity.set((ev.project || '') + '\n' + ev.rel, { exp: Date.now() + ttl, by: ev.by || '' });
+        const now = Date.now();
         const hk = (ev.project || '') + '\n' + ev.rel;
+        // 文件监听器常会对一次带署名的 Agent 写入再补发一条无署名（by=''）的回声：
+        // 1.8 秒内保留刚登记的作者名，避免把 Nova / Grok Bot 改写成「外部」。
+        const prevAct = this.activity.get(hk);
+        const prevEdit = this.edits.get(hk);
+        const recentBy = (rec) => rec && rec.by && rec.by !== '外部' && rec.by !== '外部 AI' && now - Number(rec.at || 0) < 1800;
+        const rawBy = ev.by || '';
+        const by = rawBy || (recentBy(prevAct) ? prevAct.by : '') || (recentBy(prevEdit) ? prevEdit.by : '') || '外部';
+        const at = rawBy ? now : (recentBy(prevAct) ? Number(prevAct.at) || now : recentBy(prevEdit) ? Number(prevEdit.at) || now : now);
+        this.activity.set(hk, { exp: now + ttl, by, at });
         this.hits.set(hk, (this.hits.get(hk) || 0) + 1);
-        if (ev.by && ev.action) this.noteEdit(ev);
-        this.scheduleFiles();
+        this.noteLiveFile(Object.assign({}, ev, { by }), '外部');
       } else if (ev.type === 'blocks' && ev.rel) {
         const hk = (ev.project || '') + '\n' + ev.rel;
         this.hits.set(hk, (this.hits.get(hk) || 0) + 1);
-        this.noteEdit(ev);
-        this.scheduleFiles();
+        this.noteLiveFile(ev, '外部');
       }
+    },
+
+    /** 其它本地 Agent 直接写盘 / MCP 写入都走这里：立即登记改动；新文件自动重扫，保证文档页马上列出。 */
+    noteLiveFile(ev, fallbackBy) {
+      if (!ev || !ev.rel) return;
+      const rel = String(ev.rel).replace(/\\/g, '/');
+      if (/(^|\/)\.sansan-archive(\/|$)/.test(rel)) return;
+      const now = Date.now();
+      const rawBy = ev.by || '';
+      const key = this.demo ? ('\n' + rel) : ((ev.project || this.scannedProject || '') + '\n' + rel);
+      const prev = this.edits.get(key);
+      // 盘外监听回声（无署名 / 只剩兜底「外部」）不覆盖刚刚带署名的 Agent 改动。
+      const keepPrev = (!rawBy || rawBy === fallbackBy || rawBy === '外部') && prev && prev.by && prev.by !== '外部' && prev.by !== '外部 AI' && now - Number(prev.at || 0) < 1800;
+      const by = keepPrev ? prev.by : (rawBy || fallbackBy || '外部');
+      const action = keepPrev && !ev.action ? prev.action : (ev.action || ev.event || (keepPrev ? prev.action : '') || 'change');
+      this.noteEdit(Object.assign({}, ev, { rel, by, action }));
+      const known = (this.files || []).some((f) => f && f.rel === rel);
+      if (!known && !this.demo && this.scannedProject && typeof this.scanProject === 'function') {
+        if (this._rescanTimer) clearTimeout(this._rescanTimer);
+        this._rescanTimer = setTimeout(() => {
+          this._rescanTimer = 0;
+          this.scanProject(this.scannedProject);
+        }, 220);
+      }
+      if (this.scheduleFiles) this.scheduleFiles();
     },
 
     /** 登记「AI / 用户刚改过哪个文件」：活动时效过后仍留在「已经改动」列表里，直到刷新工程。 */
@@ -1544,8 +2097,14 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       if (!ev || ev.type !== 'collab' || !ev.rel) return;
       if (/(^|\/)\.sansan-archive(\/|$)/.test(String(ev.rel))) return;
       if (ev.ok === false) return;
+      // 协作事件带 root：不是当前工程的事件不记进当前工程列表。
+      if (ev.root) {
+        const proj = (this.wb && (this.wb.projects || []).find((p) => p.id === this.wb.active)) || (this.scan && this.scan.project) || null;
+        const norm = (v) => String(v || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+        if (proj && proj.root && norm(proj.root) !== norm(ev.root)) return;
+      }
       const by = ev.agentName || ev.agentId || '外部 AI';
-      this.noteEdit({ project: this.scannedProject || '', rel: ev.rel, by, action: ev.action || 'collab', kind: 'AI协作', at: Date.now() });
+      this.noteLiveFile({ project: this.scannedProject || '', rel: ev.rel, by, action: ev.action || 'collab', kind: 'AI协作', at: Date.now() }, '外部 AI');
       const hk = (this.scannedProject || '') + '\n' + ev.rel;
       this.hits.set(hk, (this.hits.get(hk) || 0) + 1);
       if (this.scheduleFiles) this.scheduleFiles();
@@ -1742,18 +2301,39 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       const rank = { writing: 0, conflict: 1, changed: 2, added: 3 };
       const rows = (this.files || []).map((f) => ({ f, st: this.statusOf(f) })).filter((x) => Object.prototype.hasOwnProperty.call(rank, x.st.cls));
       rows.sort((a, b) => (rank[a.st.cls] - rank[b.st.cls]) || String(a.f.rel || a.f.name || '').localeCompare(String(b.f.rel || b.f.name || '')));
-      const writing = rows.filter((x) => x.st.cls === 'writing');
-      const changed = rows.filter((x) => x.st.cls !== 'writing');
-      const sec = (title, list, hint) => '<div class="doc-sec"><div class="doc-sec-h"><span>' + title + '</span><b>' + list.length + '</b></div>' +
-        (list.length ? '<div class="rows">' + list.map((x) => this.docRow(x.f, x.st)).join('') + '</div>' : '<div class="doc-empty">' + hint + '</div>') + '</div>';
-      box.innerHTML = sec('正在改动', writing, '暂无正在改写的文件') + sec('已经改动', changed, '暂无已经改动的文件');
+      // 文档抽屉：单区「并行改动」——所有被 Agent / 用户改过的文件（正在写的排最前，带呼吸灯）。
+      // 不再单独放「正在改动」大区块；正在改写的实时列表移到「工程文件」面板底部。
+      box.innerHTML = '<div class="doc-sec doc-par"><div class="doc-sec-h"><span class="par-t"><i class="par-ic"></i>并行改动</span><b>' + rows.length + '</b></div>' +
+        (rows.length
+          ? '<div class="rows">' + rows.map((x) => this.docRow(x.f, x.st)).join('') + '</div>'
+          : '<div class="doc-empty">暂无并行改动</div>') + '</div>';
       const n = $('#docN');
       if (n) n.textContent = String(rows.length);
+      // 工程文件面板底部：正在改动（实时），文件多时上下滑动。
+      this.renderLiveRegion();
+    },
+
+    /** 工程文件面板底部的「正在改动」实时区（独立渲染，文档抽屉停在版本面板时也能刷新）。 */
+    renderLiveRegion() {
+      const liveBox = $('#fcLiveList');
+      if (!liveBox) return;
+      const rank = { writing: 0, conflict: 1, changed: 2, added: 3 };
+      const writing = (this.files || [])
+        .map((f) => ({ f, st: this.statusOf(f) }))
+        .filter((x) => x.st.cls === 'writing' && Object.prototype.hasOwnProperty.call(rank, x.st.cls))
+        .sort((a, b) => String(a.f.rel || a.f.name || '').localeCompare(String(b.f.rel || b.f.name || '')));
+      liveBox.innerHTML = writing.length
+        ? '<div class="rows">' + writing.map((x) => this.docRow(x.f, x.st)).join('') + '</div>'
+        : '<div class="doc-empty fc-live-empty">暂无正在改写的文件</div>';
+      const ln = $('#fcLiveN');
+      if (ln) ln.textContent = String(writing.length);
+      const liveSec = $('#fcLive');
+      if (liveSec) liveSec.classList.toggle('empty', !writing.length);
     },
 
     markSelected(rel) {
       this.selectedRel = rel || '';
-      $$('#files .f, #docList .f').forEach((x) => x.classList.toggle('sel', !!rel && x.dataset.rel === rel));
+      $$('#files .f, #docList .f, #fcLiveList .f').forEach((x) => x.classList.toggle('sel', !!rel && x.dataset.rel === rel));
     },
 
     renderFiles() {
@@ -1919,6 +2499,13 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
           e.stopPropagation();
           const w = m.closest('.wnd');
           if (w) this.openWndMenu(w);
+          return;
+        }
+        const fold = e.target.closest('[data-wnd-fold]');
+        if (fold) {
+          e.stopPropagation();
+          const node = fold.closest('.wt-node');
+          if (node && node.dataset.node) this.toggleTreeCollapsed(node.dataset.node);
           return;
         }
         const h = e.target.closest('.grp-h');
@@ -2090,13 +2677,16 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
         SC.emit('file-open', { rel: row.dataset.rel });
       });
 
-      const docList = $('#docList');
-      if (docList) docList.addEventListener('click', (e) => {
+      const openChangeRow = (e) => {
         const row = e.target.closest('.f');
         if (!row) return;
         this.markSelected(row.dataset.rel);
         SC.emit('file-open', { rel: row.dataset.rel });
-      });
+      };
+      const docList = $('#docList');
+      if (docList) docList.addEventListener('click', openChangeRow);
+      const liveList = $('#fcLiveList');
+      if (liveList) liveList.addEventListener('click', openChangeRow);
       // 工程文件面板已移至右侧抽屉，由「工程文件」轨键控制展开。
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#mcpPop') && !e.target.closest('#mcpBtn')) $('#mcpPop')?.classList.remove('show');
@@ -2154,6 +2744,11 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
     setProject(id) {
       $('#projPop')?.classList.remove('show');
       if (!id || this.demo) return;
+      // 编辑未保存时切换工程会触发 project-changed 清空草稿：直接拒绝并提示先保存/取消。
+      if (SC.code && typeof SC.code.isEditing === 'function' && SC.code.isEditing()) {
+        SC.toast('正在编辑，请先保存或取消（Esc）');
+        return;
+      }
       SC.api.wb('setActive', { id }).then(() => {
         SC.store.refreshWb();
         SC.emit('project-changed', id);

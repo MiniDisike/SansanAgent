@@ -19,6 +19,23 @@ function endpointUrl() {
 
 let session = '';
 let initMsg = null;
+const AGENT_KEY = String(process.env.SANSAN_AGENT_KEY || '').trim().slice(0, 60);
+
+function prepareLine(line) {
+  if (!AGENT_KEY) return line;
+  try {
+    const msg = JSON.parse(line);
+    if (msg && msg.method === 'initialize' && msg.params && typeof msg.params === 'object') {
+      const meta = msg.params._meta && typeof msg.params._meta === 'object' ? msg.params._meta : {};
+      if (!meta.sansanAgentKey) meta.sansanAgentKey = AGENT_KEY;
+      msg.params._meta = meta;
+      return JSON.stringify(msg);
+    }
+  } catch (_) {
+    /* 非 JSON 行原样交给服务端报错 */
+  }
+  return line;
+}
 
 function post(body) {
   const url = new URL(endpointUrl());
@@ -40,7 +57,33 @@ function post(body) {
   });
 }
 
-async function forward(line) {
+function deleteSession() {
+  if (!session) return Promise.resolve();
+  const sid = session;
+  session = '';
+  let url;
+  try {
+    url = new URL(endpointUrl());
+  } catch (_) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    try {
+      const req = http.request(
+        { host: url.hostname, port: url.port, path: url.pathname, method: 'DELETE', headers: { 'Mcp-Session-Id': sid }, timeout: 1500 },
+        (res) => { res.resume(); res.on('end', resolve); },
+      );
+      req.on('error', resolve);
+      req.on('timeout', () => { try { req.destroy(); } catch (_) {} resolve(); });
+      req.end();
+    } catch (_) {
+      resolve();
+    }
+  });
+}
+
+async function forward(line0) {
+  const line = prepareLine(line0);
   let msg = null;
   try {
     msg = JSON.parse(line);
@@ -50,6 +93,8 @@ async function forward(line) {
   if (msg && msg.method === 'initialize') initMsg = line;
   let r = await post(line);
   if (r.status === 404 && initMsg && !(msg && msg.method === 'initialize')) {
+    // 服务端重启导致会话号丢失（404）：自动重新 initialize 并重放本次请求。
+    // 401 表示用户在 Sansan 里主动关闭了连接/已阻断：不能偷偷重连，把错误原样交给客户端。
     session = '';
     await post(initMsg);
     r = await post(line);
@@ -69,4 +114,4 @@ rl.on('line', (line) => {
     if (id != null) process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, error: { code: -32002, message: 'Sansan not reachable: ' + err.message } }) + '\n');
   });
 });
-rl.on('close', () => chain.then(() => process.exit(0)));
+rl.on('close', () => chain.then(() => deleteSession()).then(() => process.exit(0), () => process.exit(0)));

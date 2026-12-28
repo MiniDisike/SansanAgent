@@ -133,7 +133,7 @@
     dot.className = 'wb-dev-dot';
     dot.id = 'wbDevDot';
     dot.setAttribute('role', 'img');
-    dot.setAttribute('aria-label', 'dev');
+    dot.setAttribute('aria-label', '开发模式');
     dot.hidden = true;
     const panel = document.createElement('section');
     panel.className = 'wb-panel';
@@ -153,9 +153,14 @@
 
   function applyDevDot() {
     const d = $('wbDevDot');
-    if (d) d.hidden = !(S.state && S.state.devMode);
+    const on = !!(S.state && S.state.devMode);
+    if (d) {
+      d.hidden = !on;
+      d.title = on ? '开发模式已开启：AI 可申请软件级权限' : '';
+      d.setAttribute('aria-label', on ? '开发模式已开启' : '开发模式已关闭');
+    }
     const tog = $('wbDevToggle');
-    if (tog) tog.checked = !!(S.state && S.state.devMode);
+    if (tog) tog.checked = on;
   }
 
   function decorateGroups() {

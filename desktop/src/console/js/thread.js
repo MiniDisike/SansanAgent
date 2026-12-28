@@ -35,6 +35,16 @@
     historyRetry: 0,
     historyRetryTimer: 0,
     stick: true,
+    sessionModel: '',
+    sessionModelName: '',
+    sessionModelOverride: false,
+    sessionLoading: false,
+    sessionLoaded: false,
+    modelsList: [],
+    authProviders: [],
+    modelsLoading: false,
+    modelsLoaded: false,
+    sendJob: null,
   };
 
   let els = {};
@@ -59,6 +69,8 @@
       targetName: SC.$('#compTargetName'),
       mode: SC.$('#compMode'),
       modeName: SC.$('#compModeName'),
+      modelBtn: SC.$('#compModel'),
+      modelName: SC.$('#compModelName'),
       clip: SC.$('#compClip'),
     };
     if (!els.body || !els.input) return;
@@ -71,6 +83,9 @@
       state.demoRun = true;
       state.demoStartedAt = Date.now() - 760000;
       state.stick = false;
+      state.sessionModel = 'opencode-go/subq-savant-1.4-free';
+      state.sessionModelName = 'SubQ Savant 1.4 Free';
+      state.sessionModelOverride = true;
     }
 
     bind();
@@ -94,6 +109,7 @@
     });
     els.target.addEventListener('click', toggleTargetPop);
     if (!(SC.mode && typeof SC.mode.togglePop === 'function')) els.mode.addEventListener('click', toggleMode);
+    if (els.modelBtn) els.modelBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleModelPop(); });
     els.clip.addEventListener('click', () => {
       if (fileInput) fileInput.click();
     });
@@ -116,9 +132,15 @@
     els.body.addEventListener('click', onBodyClick);
     document.addEventListener('click', (e) => {
       const pop = SC.$('#thTargetPop');
-      if (!pop || !pop.classList.contains('show')) return;
-      const hit = closestOf(e, '#thTargetPop') || closestOf(e, '#compTarget');
-      if (!hit) pop.classList.remove('show');
+      if (pop && pop.classList.contains('show')) {
+        const hit = closestOf(e, '#thTargetPop') || closestOf(e, '#compTarget');
+        if (!hit) pop.classList.remove('show');
+      }
+      const mp = SC.$('#modelPop');
+      if (mp && mp.classList.contains('show')) {
+        const hit = closestOf(e, '#modelPop') || closestOf(e, '#compModel');
+        if (!hit) closeModelPop();
+      }
     });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
@@ -126,6 +148,7 @@
       if (pop) pop.classList.remove('show');
     });
     SC.overlay.add({ id: 'target-pop', z: 30, isOpen: () => { const p = SC.$('#thTargetPop'); return !!(p && p.classList.contains('show')); }, close: () => { const p = SC.$('#thTargetPop'); if (p) p.classList.remove('show'); } });
+    SC.overlay.add({ id: 'model-pop', z: 32, isOpen: () => { const p = SC.$('#modelPop'); return !!(p && p.classList.contains('show')); }, close: closeModelPop });
 
     fileInput = SC.el('input', { type: 'file', style: 'display:none' });
     document.body.appendChild(fileInput);
@@ -167,8 +190,13 @@
     renderHeader();
     if (state.tab === 'env') renderBody();
     if (state.demo) return;
+    if (isGatewayReady()) {
+      flushQueuedSend();
+      if (!state.config) loadConfig();
+      else loadSessionModel();
+      loadModelCatalog();
+    }
     maybeLoadHistory();
-    if (isGatewayReady() && !state.config) loadConfig();
   }
 
   function gatewayState() {
@@ -185,6 +213,7 @@
     if (ev.event === 'chat') onChat(ev.payload || {});
     else if (ev.event === 'agent') onAgent(ev.payload || {});
     else if (ev.event === 'config.changed' || ev.event === 'models.snapshot') scheduleConfig();
+    else if (/^sessions?[.:]/.test(String(ev.event || '')) || ev.event === 'session.changed') loadSessionModel(true);
   }
 
   function scheduleConfig() {
@@ -202,7 +231,62 @@
     } finally {
       state.configLoading = false;
     }
+    renderHeader();
     if (state.tab === 'env') renderBody();
+    if (state.config && isGatewayReady()) {
+      loadSessionModel();
+      loadModelCatalog();
+    }
+  }
+
+  async function loadSessionModel(force) {
+    if (state.demo || !SC.api.gateway || state.sessionLoading) return;
+    if (state.sessionLoaded && !force) return;
+    if (!isGatewayReady()) return;
+    state.sessionLoading = true;
+    try {
+      const res = await SC.api.rpc('sessions.list', { limit: 100 }, { timeoutMs: 10000 });
+      const rows = (res && (res.sessions || res.items)) || [];
+      const row = rows.find((r) => r && (r.key === SESSION_KEY || r.sessionKey === SESSION_KEY)) || null;
+      if (row) applySessionRow(row);
+      state.sessionLoaded = true;
+    } catch (_) {
+      /* 会话尚未创建或网关刚启动：保留默认模型显示 */
+    } finally {
+      state.sessionLoading = false;
+    }
+    renderModelChip();
+    if (state.tab === 'env') renderBody();
+  }
+
+  function applySessionRow(row) {
+    if (!row) return;
+    const provider = row.modelProvider || row.activeModelProvider || '';
+    const model = row.model || row.activeModel || '';
+    if (model) state.sessionModel = provider && !String(model).startsWith(provider + '/') ? provider + '/' + model : String(model);
+    if (row.modelDisplayName) state.sessionModelName = String(row.modelDisplayName);
+    state.sessionModelOverride = row.modelOverrideSource === 'user' || row.modelOverrideSource === 'auto' || row.modelOverrideSource === 'inherited';
+  }
+
+  async function loadModelCatalog(force) {
+    if (state.demo || !SC.api.gateway || state.modelsLoading) return;
+    if (state.modelsLoaded && !force) return;
+    if (!isGatewayReady()) return;
+    state.modelsLoading = true;
+    try {
+      const [ml, auth] = await Promise.all([
+        SC.api.rpc('models.list', { view: 'all' }, { timeoutMs: 12000 }).catch(() => null),
+        SC.api.rpc('models.authStatus', {}, { timeoutMs: 10000 }).catch(() => null),
+      ]);
+      state.modelsList = ((ml && ml.models) || []).filter(Boolean);
+      state.authProviders = ((auth && auth.providers) || []).map((p) => p && p.provider).filter(Boolean);
+      state.modelsLoaded = true;
+    } catch (_) {
+      /* 目录读取失败时仍保留已配置的自定义模型与默认模型 */
+    } finally {
+      state.modelsLoading = false;
+    }
+    renderModelChip();
   }
 
   async function maybeLoadHistory(force) {
@@ -211,7 +295,7 @@
     if (!isGatewayReady()) return;
     state.historyLoading = true;
     try {
-      const hist = await SC.api.rpc('chat.history', { sessionKey: SESSION_KEY, limit: 100 }, { timeoutMs: 15000 });
+      const hist = await SC.api.rpc('chat.history', { sessionKey: SESSION_KEY, limit: 100 }, { timeoutMs: 45000 });
       if (state.messages.some((m) => m.pending)) return;
       state.messages = ((hist && hist.messages) || []).map(mapHistoryMessage).filter(Boolean).slice(-MAX_MESSAGES);
       state.historyLoaded = true;
@@ -222,7 +306,7 @@
       renderAll();
     } catch (err) {
       const msg = shortErr(err);
-      if (/startup inspection|UNAVAILABLE|not ready|starting|未就绪|启动/i.test(msg) && state.historyRetry < 60) {
+      if (/startup inspection|UNAVAILABLE|not ready|starting|during gateway startup|has not completed startup|timed out|超时|未就绪|启动/i.test(msg) && state.historyRetry < 60) {
         state.historyRetry += 1;
         state.error = '';
         state.historyWait = true;
@@ -246,6 +330,208 @@
     if (msg.role === 'user') return { id: uid(), role: 'user', text: stripInjection(text), at };
     if (msg.role === 'assistant') return { id: uid(), role: 'agent', text, at };
     return null;
+  }
+
+  /* ---------- 模型：显示当前模型 / 选择切换 ---------- */
+
+  function parsedConfig() {
+    const cfg = state.config;
+    return (cfg && cfg.parsed) || cfg || {};
+  }
+
+  function configDefaultModel() {
+    const defaults = (parsedConfig().agents && parsedConfig().agents.defaults) || {};
+    const model = defaults.model;
+    if (typeof model === 'string') return model;
+    if (model && typeof model.primary === 'string') return model.primary;
+    return '';
+  }
+
+  function configModel() {
+    return configDefaultModel();
+  }
+
+  function shortRef(ref) {
+    const s = String(ref || '');
+    const i = s.indexOf('/');
+    return i >= 0 ? s.slice(i + 1) : s;
+  }
+
+  function lookupModelName(ref) {
+    const s = String(ref || '');
+    if (!s) return '';
+    const i = s.indexOf('/');
+    const provider = i >= 0 ? s.slice(0, i) : '';
+    const modelId = i >= 0 ? s.slice(i + 1) : s;
+    const providers = (parsedConfig().models && parsedConfig().models.providers) || {};
+    const p = provider ? providers[provider] : null;
+    if (p && Array.isArray(p.models)) {
+      for (const m of p.models) {
+        const id = typeof m === 'string' ? m : (m && (m.id || m.model));
+        if (id === modelId || id === s) return (m && m.name) || id;
+      }
+    }
+    for (const m of state.modelsList || []) {
+      const mp = m.provider || m.providerId || m.providerKey || '';
+      const mid = m.id || m.model || '';
+      if (mp === provider && mid === modelId) return m.name || mid;
+    }
+    if (state.sessionModel === s && state.sessionModelName) return state.sessionModelName;
+    return shortRef(s);
+  }
+
+  function effectiveModelRef() {
+    if (state.demo) return configDefaultModel() || state.sessionModel || '';
+    return state.sessionModel || configDefaultModel() || '';
+  }
+
+  function modelChoices() {
+    const out = [];
+    const seen = new Set();
+    const add = (ref, name) => {
+      const r = String(ref || '').trim();
+      if (!r || seen.has(r)) return;
+      seen.add(r);
+      out.push({ ref: r, name: String(name || lookupModelName(r) || shortRef(r)), provider: r.split('/')[0] || '' });
+    };
+    const providers = (parsedConfig().models && parsedConfig().models.providers) || {};
+    const configured = new Set(state.authProviders || []);
+    for (const id of Object.keys(providers)) configured.add(id);
+    for (const [pid, p] of Object.entries(providers)) {
+      if (!p || !Array.isArray(p.models)) continue;
+      for (const m of p.models) {
+        const id = typeof m === 'string' ? m : (m && (m.id || m.model));
+        if (!id) continue;
+        add(pid + '/' + id, (m && m.name) || id);
+      }
+    }
+    if (configured.size) {
+      for (const m of state.modelsList || []) {
+        const provider = m.provider || m.providerId || m.providerKey || '';
+        const id = m.id || m.model || '';
+        if (!provider || !id || !configured.has(provider)) continue;
+        add(provider + '/' + id, m.name || id);
+      }
+    }
+    const cur = effectiveModelRef();
+    if (cur) add(cur, lookupModelName(cur));
+    return out;
+  }
+
+  function renderModelChip() {
+    if (!els.modelBtn || !els.modelName) return;
+    const ref = effectiveModelRef();
+    const label = ref ? lookupModelName(ref) : '选择模型';
+    els.modelName.textContent = label;
+    els.modelBtn.classList.toggle('none', !ref);
+    els.modelBtn.title = ref ? '当前会话模型：' + ref + '（点击切换）' : '尚未选择模型（点击选择）';
+  }
+
+  function closeModelPop() {
+    const p = SC.$('#modelPop');
+    if (p) p.classList.remove('show');
+  }
+
+  function renderModelPopList(query) {
+    const pop = SC.$('#modelPop');
+    if (!pop) return;
+    const list = pop.querySelector('.mp-list');
+    if (!list) return;
+    const q = String(query || '').trim().toLowerCase();
+    const def = configDefaultModel();
+    const selected = state.sessionModelOverride ? (state.sessionModel || '') : '';
+    const rows = [];
+    if (!q) {
+      const defName = def ? lookupModelName(def) : '';
+      rows.push('<button type="button" class="mrow' + (!selected ? ' on' : '') + '" data-model-default="1" title="' + SC.esc(def ? '跟随默认：' + def : '跟随默认（未设置默认模型）') + '">' +
+        '<span class="m-name">' + SC.esc(def ? '跟随默认 · ' + defName : '跟随默认') + '</span><span class="m-prov">默认</span></button>');
+    }
+    const choices = modelChoices().filter((o) => !q || (o.name + ' ' + o.ref).toLowerCase().includes(q));
+    for (const o of choices) {
+      rows.push('<button type="button" class="mrow' + (o.ref === selected ? ' on' : '') + '" data-model-ref="' + SC.esc(o.ref) + '" title="' + SC.esc(o.ref) + '">' +
+        '<span class="m-name">' + SC.esc(o.name) + '</span><span class="m-prov">' + SC.esc(o.provider) + '</span></button>');
+    }
+    if (!q && !choices.length) rows.push('<div class="m-empty">还没有可用模型，先到设置里配置服务商和 API Key。</div>');
+    if (q && !rows.length) rows.push('<div class="m-empty">没有匹配的模型</div>');
+    list.innerHTML = rows.join('');
+    list.querySelectorAll('[data-model-default]').forEach((b) => b.addEventListener('click', () => selectModel('', true)));
+    list.querySelectorAll('[data-model-ref]').forEach((b) => b.addEventListener('click', () => selectModel(b.dataset.modelRef, false)));
+  }
+
+  function toggleModelPop() {
+    let pop = SC.$('#modelPop');
+    if (!pop) {
+      pop = SC.el('div', { id: 'modelPop', class: 'pop glass' });
+      pop.innerHTML = '<div class="mp-search">' + SC.ic('search') + '<input id="modelPopQ" type="search" placeholder="搜索模型" autocomplete="off" spellcheck="false" aria-label="搜索模型"></div>' +
+        '<div class="mp-list"></div><div class="m-foot"><button type="button" class="mrow mcfg" id="modelPopCfg"><span class="m-name">模型与 API 设置…</span></button></div>';
+      document.body.appendChild(pop);
+      pop.querySelector('#modelPopQ').addEventListener('input', () => renderModelPopList(pop.querySelector('#modelPopQ').value));
+      pop.querySelector('#modelPopCfg').addEventListener('click', () => {
+        closeModelPop();
+        if (SC.settings && typeof SC.settings.open === 'function') SC.settings.open('model');
+      });
+    }
+    if (pop.classList.contains('show')) { closeModelPop(); return; }
+    renderModelPopList('');
+    const qinput = pop.querySelector('#modelPopQ');
+    if (qinput) qinput.value = '';
+    const rect = els.modelBtn.getBoundingClientRect();
+    pop.style.left = Math.round(Math.max(8, Math.min(rect.left, window.innerWidth - 304))) + 'px';
+    pop.style.top = 'auto';
+    pop.style.bottom = Math.round(window.innerHeight - rect.top + 6) + 'px';
+    pop.classList.add('show');
+    setTimeout(() => { if (qinput && document.activeElement !== qinput) { try { qinput.focus({ preventScroll: true }); } catch (_) { qinput.focus(); } } }, 10);
+  }
+
+  async function selectModel(ref, isDefault) {
+    if (!isDefault && !ref) return;
+    if (state.demo) {
+      state.sessionModel = isDefault ? '' : ref;
+      state.sessionModelOverride = !isDefault;
+      state.sessionModelName = isDefault ? '' : lookupModelName(ref);
+      closeModelPop();
+      renderAll();
+      return;
+    }
+    if (!isGatewayReady()) {
+      closeModelPop();
+      SC.toast('网关正在启动，就绪后再切换模型', 'x');
+      return;
+    }
+    try {
+      await SC.api.rpc('sessions.patch', { key: SESSION_KEY, agentId: 'coordinator', model: isDefault ? null : ref }, { timeoutMs: 15000 });
+      if (isDefault) {
+        state.sessionModelOverride = false;
+        state.sessionModel = '';
+        state.sessionModelName = '';
+      } else {
+        state.sessionModelOverride = true;
+        state.sessionModel = ref;
+        state.sessionModelName = lookupModelName(ref);
+      }
+      closeModelPop();
+      const shown = isDefault ? ('跟随默认' + (configDefaultModel() ? ' · ' + lookupModelName(configDefaultModel()) : '')) : lookupModelName(ref);
+      SC.toast('当前会话模型：' + shown);
+      renderHeader();
+      if (state.tab === 'env') renderBody();
+      await loadSessionModel(true);
+    } catch (err) {
+      const msg = friendlyErrorText(err);
+      if (!isDefault && /not found|unknown session|no such session|不存在/i.test(msg)) {
+        try {
+          const cfg = await SC.api.rpc('config.get', {}, { timeoutMs: 12000 });
+          await SC.api.rpc('config.patch', { raw: JSON.stringify({ agents: { defaults: { model: { primary: ref } } } }), baseHash: cfg && cfg.hash }, { timeoutMs: 15000 });
+          state.sessionModel = ref;
+          state.sessionModelName = lookupModelName(ref);
+          closeModelPop();
+          await loadConfig();
+          SC.toast('已设为默认模型：' + lookupModelName(ref));
+          renderAll();
+          return;
+        } catch (_) { /* 走下面统一报错 */ }
+      }
+      SC.toast('切换模型失败：' + msg, 'x');
+    }
   }
 
   /* ---------- 对话事件 ---------- */
@@ -317,7 +603,7 @@
     });
     if (kind === 'error') {
       m.error = true;
-      m.text = '出错：' + shortErr(reason || '未知错误');
+      m.text = '出错：' + friendlyErrorText(reason || '未知错误');
     } else if (kind === 'aborted') {
       if (!m.text) m.text = '已中止';
       m.result = { kind: 'aborted', duration };
@@ -325,6 +611,7 @@
       m.result = { kind: 'done', duration };
     }
     if (state.active && state.active.messageId === m.id) state.active = null;
+    if (state.sendJob && state.sendJob.pendingId === m.id) state.sendJob = null;
     renderAll();
   }
 
@@ -412,31 +699,136 @@
       id: uid(), role: 'agent', text: '', placeholder: true, pending: true, streaming: true,
       startedAt: Date.now(), steps: [], runId: '', phase: '',
     };
-    push({ id: uid(), role: 'user', text: raw, at: Date.now() });
+    const userMsg = { id: uid(), role: 'user', text: raw, at: Date.now() };
+    push(userMsg);
     push(pending);
     state.error = '';
     state.active = { messageId: pending.id, startedAt: pending.startedAt, runId: '' };
+    const job = {
+      raw, userId: userMsg.id, pendingId: pending.id, idempotencyKey: uuid(),
+      queuedAt: 0, sent: false, cancelled: false,
+    };
+    state.sendJob = job;
     els.input.value = '';
     state.stick = true;
     renderAll();
+    await dispatchSend(job);
+  }
 
-    try {
-      const res = await SC.api.rpc('chat.send', {
-        sessionKey: SESSION_KEY,
-        message: outbound(raw),
-        idempotencyKey: uuid(),
-      }, { timeoutMs: 20000 });
-      const runId = (res && res.runId) || '';
-      if (state.active && state.active.messageId === pending.id) state.active.runId = runId;
-      if (!pending.done) pending.runId = runId;
-    } catch (err) {
-      if (!pending.done) {
-        removeMessage(pending.id);
-        state.active = null;
-        setError('发送失败：' + shortErr(err));
+  function dispatchSend(job) {
+    return (async () => {
+      const m = state.messages.find((x) => x.id === job.pendingId);
+      if (!m || m.done || job.cancelled || state.sendJob !== job) return;
+      if (!isGatewayReady()) {
+        job.queuedAt = job.queuedAt || Date.now();
+        job.sent = false;
+        updateQueuedMessage(job);
+        renderBody();
+        armGatewayWaitTimer();
+        return;
       }
+      m.queued = false;
+      m.placeholder = true;
+      m.phase = 'queued';
+      m.text = '';
+      job.sent = true;
+      renderBody();
+      try {
+        const res = await SC.api.rpc('chat.send', {
+          sessionKey: SESSION_KEY,
+          message: outbound(job.raw),
+          idempotencyKey: job.idempotencyKey,
+        }, { timeoutMs: 20000 });
+        const runId = (res && res.runId) || '';
+        if (state.active && state.active.messageId === m.id) state.active.runId = runId;
+        if (!m.done) m.runId = runId;
+        if (job.cancelled) {
+          try {
+            await SC.api.rpc('sessions.abort', Object.assign(
+              { key: SESSION_KEY, agentId: 'coordinator', userInitiated: true },
+              runId ? { runId } : {}
+            ), { timeoutMs: 10000 });
+          } catch (_) { /* 已中止或尚未开始 */ }
+        }
+        if (state.sendJob === job) state.sendJob = null;
+      } catch (err) {
+        if (!m.done && !job.cancelled) {
+          if (isGatewayWarmupError(err)) {
+            job.sent = false;
+            job.lastWarmupError = shortErr(err);
+            if (!job.queuedAt) job.queuedAt = Date.now();
+            updateQueuedMessage(job);
+            renderBody();
+            armGatewayWaitTimer();
+            return;
+          }
+          removeMessage(m.id);
+          if (state.active && state.active.messageId === m.id) state.active = null;
+          if (state.sendJob === job) state.sendJob = null;
+          setError('发送失败：' + friendlyErrorText(err));
+        } else if (state.sendJob === job) {
+          state.sendJob = null;
+        }
+      }
+      renderAll();
+    })();
+  }
+
+  let gatewayWaitTimer = 0;
+
+  function clearGatewayWaitTimer() {
+    if (gatewayWaitTimer) {
+      clearTimeout(gatewayWaitTimer);
+      gatewayWaitTimer = 0;
     }
-    renderAll();
+  }
+
+  function armGatewayWaitTimer() {
+    clearGatewayWaitTimer();
+    gatewayWaitTimer = setTimeout(() => {
+      gatewayWaitTimer = 0;
+      const job = state.sendJob;
+      if (!job) return;
+      const m = state.messages.find((x) => x.id === job.pendingId);
+      if (!m || m.done) {
+        state.sendJob = null;
+        return;
+      }
+      if (isGatewayReady()) dispatchSend(job);
+      else {
+        updateQueuedMessage(job);
+        armGatewayWaitTimer();
+      }
+    }, job && job.lastWarmupError ? 3000 : 1200);
+    if (gatewayWaitTimer && typeof gatewayWaitTimer.unref === 'function') gatewayWaitTimer.unref();
+  }
+
+  function updateQueuedMessage(job) {
+    const m = state.messages.find((x) => x.id === job.pendingId);
+    if (!m || m.done) return;
+    const waited = Math.max(0, Math.round((Date.now() - (job.queuedAt || Date.now())) / 1000));
+    const sec = waited >= 3 ? '（已等待 ' + waited + ' 秒）' : '';
+    m.placeholder = true;
+    m.pending = true;
+    m.streaming = true;
+    m.queued = true;
+    m.text = (job.lastWarmupError ? '网关正在完成启动检查' : '网关启动中') + sec + '，就绪后自动发送…';
+    updateStreaming(m);
+  }
+
+  function flushQueuedSend() {
+    const job = state.sendJob;
+    if (!job) return;
+    const m = state.messages.find((x) => x.id === job.pendingId);
+    if (!m || m.done) {
+      state.sendJob = null;
+      return;
+    }
+    if (!isGatewayReady()) return;
+    if (!job.sent) {
+      clearGatewayWaitTimer();
+      dispatchSend(job);
+    }
   }
 
   function outbound(text) {
@@ -447,6 +839,22 @@
   async function abort() {
     const active = state.active;
     if (!active) return;
+    const job = state.sendJob;
+    if (job && !job.sent) {
+      job.cancelled = true;
+      clearGatewayWaitTimer();
+      const m = state.messages.find((x) => x.id === job.pendingId);
+      if (m) removeMessage(m.id);
+      const u = state.messages.find((x) => x.id === job.userId);
+      if (u) removeMessage(u.id);
+      if (els.input && !els.input.value) els.input.value = job.raw;
+      state.active = null;
+      state.sendJob = null;
+      SC.toast('已取消发送，内容已放回输入框');
+      renderAll();
+      return;
+    }
+    if (job) job.cancelled = true;
     const msg = state.messages.find((m) => m.id === active.messageId);
     try {
       await SC.api.rpc('sessions.abort', Object.assign(
@@ -464,7 +872,8 @@
         msg.placeholder = false;
       }
       state.active = null;
-      setError('停止失败：' + shortErr(err));
+      if (state.sendJob) state.sendJob = null;
+      setError('停止失败：' + friendlyErrorText(err));
     }
     renderAll();
   }
@@ -480,6 +889,7 @@
     if (!els.title) return;
     els.title.textContent = headerTitle();
     renderAvatars();
+    renderModelChip();
     if (els.meta) els.meta.textContent = headerMetaText();
     updateClock();
     if (els.chip) els.chip.hidden = !runStartedAt();
@@ -488,6 +898,11 @@
   }
 
   function updateClock() {
+    if (state.sendJob) {
+      const job = state.sendJob;
+      const m = state.messages.find((x) => x.id === job.pendingId);
+      if (m && m.queued && !m.done) updateQueuedMessage(job);
+    }
     if (!els.elapsed) return;
     const started = runStartedAt();
     els.elapsed.hidden = !started;
@@ -577,8 +992,8 @@
         (done ? '' : '<button type="button" class="btn sm" data-onb="' + key + '">' + cta + '</button>') +
       '</div>';
     return '<div class="onb">' +
-      '<div class="onb-h">快速上手<span>三步开始多 AI 并行</span></div>' +
-      step(1, 'project', '打开项目文件夹', hasProject ? '已打开：' + SC.esc(activeProjectName()) : '选择或添加一个本地工程目录', hasProject, '打开项目') +
+      '<div class="onb-h"><b>快速上手</b><span>三步开始多 AI 并行</span></div>' +
+      step(1, 'project', '打开项目文件夹', hasProject ? '已打开工程文件夹' : '选择或添加一个本地工程目录', hasProject, '打开项目') +
       step(2, 'mcp', '接入 AI 工具', hasAi ? '已有 ' + peerEntries().length + ' 个 AI 在线' : '复制 MCP 接入地址，或在「其它 AI 抽屉」手动登记', hasAi, '查看接入') +
       step(3, 'drawer', '查看并确认多 AI 并行修改', '块号占位 + 确认门：提交前先看清谁改了哪一段', false, '打开抽屉') +
       '</div>';
@@ -676,15 +1091,13 @@
   }
 
   function envHtml() {
-    const model = configModel();
+    const model = effectiveModelRef();
     const modeInfo = SC.mode && SC.mode.MODES && SC.mode.MODES[SC.mode.current];
-    const project = activeProjectName();
     const rows = [
       ['网关', gatewayText()],
-      model ? ['模型', model] : null,
+      ['模型', model || '尚未选择'],
       ['会话', SESSION_KEY],
       modeInfo ? ['模式', modeInfo.label || modeInfo.short || SC.mode.current] : null,
-      project ? ['工作区', project] : null,
     ].filter(Boolean);
     return '<div class="th-env">' + rows.map(([k, v]) =>
       '<div class="er"><span>' + SC.esc(k) + '</span><b class="mono">' + SC.esc(v) + '</b></div>').join('') + '</div>';
@@ -701,24 +1114,7 @@
     return '未连接';
   }
 
-  function configModel() {
-    const cfg = state.config;
-    const parsed = (cfg && cfg.parsed) || cfg || {};
-    const defaults = (parsed.agents && parsed.agents.defaults) || {};
-    const model = defaults.model;
-    if (typeof model === 'string') return model;
-    if (model && typeof model.primary === 'string') return model.primary;
-    return '';
-  }
-
-  function activeProjectName() {
-    const wb = SC.store.wb;
-    const active = wb && (wb.projects || []).find((p) => p.id === wb.active);
-    return (active && active.name) || '';
-  }
-
   function headerTitle() {
-    // 顶栏固定为产品名：不再显示当前项目名（真实项目名不外露，项目名只在工作区下拉里看）
     return 'SanSan Project Team';
   }
 
@@ -910,6 +1306,22 @@
     if (raw && typeof raw === 'object') raw = raw.message || raw.error || raw.reason || '';
     const s = String(raw == null ? '' : raw).split('\n')[0].replace(/\s+/g, ' ').trim();
     return s.length > 140 ? s.slice(0, 139) + '…' : (s || '未知错误');
+  }
+
+  function friendlyErrorText(v) {
+    const s = shortErr(v);
+    if (/No model is configured/i.test(s)) {
+      return '尚未配置模型：点击输入框下方的模型按钮选择，或打开 设置 → 模型与 API 配置';
+    }
+    if (/not supported on this endpoint/i.test(s)) {
+      return '模型不可用：当前模型 ID 不被该服务商支持，请在下方模型按钮里重新选择';
+    }
+    return s;
+  }
+
+  function isGatewayWarmupError(err) {
+    const s = shortErr(err);
+    return !!(err && err.notReady) || /Gateway 正在启动|Gateway 尚未启动|Gateway 未就绪|网关未就绪|网关正在启动|Gateway 连接已断开|Gateway RPC 响应超时|响应超时|gateway.*(starting|not ready|unavailable)|unavailable during gateway startup|has not completed startup|startup inspection|before the Gateway is ready|timed out|UNAVAILABLE|ECONNREFUSED|not ready/i.test(s);
   }
 
   function pick(...vals) {

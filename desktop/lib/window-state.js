@@ -1,7 +1,9 @@
 'use strict';
 
-
-
+/*
+ * 窗口几何状态：记住上次尺寸 / 位置 / 最大化，下次启动按同一份几何开窗。
+ * 只负责读写与校验（不碰 BrowserWindow），主进程负责在事件里调用保存。
+ */
 
 const fs = require('fs');
 const path = require('path');

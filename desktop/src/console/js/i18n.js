@@ -1,21 +1,29 @@
 'use strict';
 
-
-
+/*
+ * 中英双语（默认英文，可切回中文）。
+ *
+ * 设计：源码与字典 key 一律保持简体中文，英文只在「渲染之后」覆盖到 DOM 上。
+ *  - 好处：几千处调用点一行都不用改；后端吐到界面的中文（toast / 错误 / 日志）走同一条路；
+ *  - 回到中文：直接把翻译前的原文还回去（WeakMap 存原文），不需要刷新页面；
+ *  - 覆盖判定：只要文本里还有中文，就继续查字典；查不到的留在 pending() 里供测试断言「翻干净了」。
+ *
+ * 字典：window.SANSAN_I18N_EN（见 js/i18n-en.js），中文原文 -> 英文。
+ */
 (function () {
   const LS_KEY = 'sansan-ui-lang';
   // 元素上需要跟着翻的属性（提示、占位、无障碍标签）
   const ATTRS = ['title', 'placeholder', 'aria-label', 'data-tip', 'alt', 'label'];
   const HAN = /[一-龥「」『』（）【】《》]/;
 
-  let lang = 'en';
+  let lang = 'zh';
   try {
     const q = /[?&]lang=(en|zh)\b/.exec(String(location.search || ''));
-    lang = (q && q[1]) || localStorage.getItem(LS_KEY) || 'en';
+    lang = (q && q[1]) || localStorage.getItem(LS_KEY) || 'zh';
   } catch (_) {
-    lang = 'en';
+    lang = 'zh';
   }
-  if (lang !== 'en' && lang !== 'zh') lang = 'en';
+  if (lang !== 'en' && lang !== 'zh') lang = 'zh';
 
   const DICT = window.SANSAN_I18N_EN || {};
   // 正则交替是「最左优先」，必须长 key 在前，否则长句会被短 key 截断

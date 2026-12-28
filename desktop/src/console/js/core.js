@@ -84,8 +84,9 @@
   };
   SC.bus = { on: SC.on, emit: SC.emit };
 
-  
-
+  /* 浮层栈：Esc 一次只关最上层（一个取消手势只做一件事）。
+   * 各模块在 init 时登记 {id, z, isOpen, close}；z 越大越靠上。
+   * shell.init 最先注册 keydown，因此分发器先于各模块自己的 Esc 兜底执行。 */
   const overlays = [];
   SC.overlay = {
     add(entry) {
@@ -147,7 +148,7 @@
       if (persist !== false) { try { localStorage.setItem(THEME_KEY, theme); } catch (_) {} }
       const desk = window.sansanDesktop;
       if (desk && typeof desk.setTheme === 'function') {
-        Promise.resolve(desk.setTheme(DARK.has(theme) ? 'dark' : 'light')).catch(() => {});
+        Promise.resolve(desk.setTheme(theme)).catch(() => {});
       }
       SC.emit('theme', theme);
     },

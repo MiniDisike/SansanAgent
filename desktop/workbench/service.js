@@ -43,7 +43,16 @@ function createWorkbench(options) {
   return path.join(__dirname, 'mcp-stdio.js').replace(/([\\\\/])app\.asar([\\\\/])/, '$1app.asar.unpacked$2');
 }
 
-let endpoint = { url: '', stdio: externalStdioPath() };
+  function stdioNode() {
+    // 安装版自带 resources/node/node.exe：生成接入片段时优先用它，干净机器没全局 node 也能连。
+    try {
+      const r = require('../lib/paths').nodeRuntime();
+      if (r && r.exe) return r.exe;
+    } catch (_) { /* 回退到系统 node */ }
+    return 'node';
+  }
+
+let endpoint = { url: '', stdio: externalStdioPath(), node: stdioNode() };
 
   function blocksOf(p) {
     let b = blocksByRoot.get(p.root);
@@ -104,10 +113,15 @@ let endpoint = { url: '', stdio: externalStdioPath() };
     if (watchers.has(p.id)) return;
     const stop = cluster.watch(p.root, (ch) => {
       if (ch.archive && !ch.exists) return;
+      // 目录事件 / 已删除条目（exists=false）不当作「正在改写的文件」：
+      // 写入子文件时递归监听常会附带父目录事件，不能让它顶掉真正要显示的文件。
+      if (!ch.exists) return;
       const recent = activity.get(p.id + '\n' + ch.rel);
-      const by = recent && Date.now() - recent.at < 1500 ? recent.by : '';
+      // 工作台 / 协作写入（touch）已经发过带作者与块号的 activity 事件；监听器迟到的回声直接忽略，
+      // 否则会重复触发自动打开，甚至覆盖「编辑保存后补放待刷新事件」。
+      if (recent && Date.now() - recent.at < 1500) return;
       emit({
-        type: 'activity', project: p.id, rel: ch.rel, by, at: Date.now(), ttl: ACTIVE_MS,
+        type: 'activity', project: p.id, rel: ch.rel, by: '', at: Date.now(), ttl: ACTIVE_MS,
         exists: ch.exists, event: ch.event, action: ch.event, kind: 'external', source: 'watch',
       });
     });
@@ -250,6 +264,18 @@ let endpoint = { url: '', stdio: externalStdioPath() };
     if (out && out.file) {
       const m = typeof meta === 'function' ? meta(out) : (meta || {});
       emit(Object.assign({ type: 'blocks', project: p.id, rel: out.file, at: Date.now() }, m || {}));
+      // 工作台写盘也登记活动（touch）：文件监听器随后收到的回声会被跳过，
+      // 不会把切版本/确认/保存误当成盘外改动去清掉版本面板或待刷新事件。
+      if (m && m.by) {
+        touch(p, out.file, m.by, {
+          action: m.action || '',
+          kind: m.kind || '',
+          block: m.block || '',
+          version: m.version || '',
+          added: typeof m.added === 'number' ? m.added : out.added,
+          removed: typeof m.removed === 'number' ? m.removed : out.removed,
+        });
+      }
     }
     return out;
   }
@@ -289,7 +315,7 @@ let endpoint = { url: '', stdio: externalStdioPath() };
     applyVersion: ({ project, rel, id, version, by }) => blockOp(project, (b) => b.applyVersion(id, version, { by: by || '版本切换' }), (out) => ({ by: by || '版本切换', action: 'applyVersion', kind: '版本切换', block: String(id || '').slice(0, 5), version: version || '', applied: out.applied || '' })),
     restore: ({ project, id, index }) => blockOp(project, (b) => b.restore(id, index, { by: '恢复' }), (out) => ({ by: '恢复', action: 'restore', kind: '恢复', block: String(id || '').slice(0, 5), index })),
     bumpVersion: ({ project, id }) => blockOp(project, (b) => b.bumpVersion(id, { by: '用户' }), (out) => ({ by: '用户', action: 'bumpVersion', kind: '升版本', block: String(id || '').slice(0, 5) })),
-    saveUserEdit: ({ project, rel, text, by }) => {
+    saveUserEdit: ({ project, rel, text, oldText, by }) => {
       const p = projectRef(project);
       const hit = fileIn(p, rel);
       if (isArchivePath(hit.rel)) throw fail(403, '归档目录只能由 Sansan 写入', 'ARCHIVE_LOCKED');
@@ -297,6 +323,14 @@ let endpoint = { url: '', stdio: externalStdioPath() };
       if (typeof text !== 'string') throw fail(400, '保存内容必须是文本', 'invalid_text');
       if (Buffer.byteLength(text, 'utf8') > MAX_READ * 2) throw fail(413, '文件过大', 'too_large');
       assertTextFile(hit.abs, hit.rel);
+      // 用户编辑期间若磁盘文件被其它 Agent 改写：拒绝静默覆盖，保留草稿让用户取消后重新打开再改。
+      if (typeof oldText === 'string') {
+        let diskNow = '';
+        try { diskNow = fs.readFileSync(hit.abs, 'utf8'); } catch (_) { diskNow = ''; }
+        if (diskNow.replace(/\r\n/g, '\n') !== oldText.replace(/\r\n/g, '\n')) {
+          throw fail(409, '文件在编辑期间已被外部修改，未保存覆盖；请取消编辑后重新打开文件再改', 'file.stale');
+        }
+      }
       const who = by || '用户';
       const out = blockOp(p.id, (b) => b.saveUserEdit(hit.rel, text, { by: who, kind: '用户' }), (o) => ({
         by: who, action: 'saveUserEdit', kind: '用户编辑',
@@ -304,7 +338,6 @@ let endpoint = { url: '', stdio: externalStdioPath() };
         changed: o.changed || [], created: o.created || [], pending: o.pending || [],
         added: o.added, removed: o.removed,
       }));
-      touch(p, hit.rel, who, { action: 'saveUserEdit', kind: '用户编辑', block: (out.changed && out.changed[0]) || (out.created && out.created[0]) || '', added: out.added, removed: out.removed });
       return out;
     },
     archiveList: ({ project }) => archiveOf(projectRef(project)).list(),
@@ -329,9 +362,15 @@ let endpoint = { url: '', stdio: externalStdioPath() };
       return archiveOf(p).moveOut(dest);
     },
     extList: () => extensions.list(),
-    extInspect: ({ source }) => extensions.inspect(source),
-    extInstall: ({ sources, replace }) => {
-      const out = extensions.install(sources, { replace });
+    extInspect: async ({ source }) => (typeof extensions.inspectAny === 'function' ? extensions.inspectAny(source) : extensions.inspect(source)),
+    extInstall: async ({ sources, replace }) => {
+      const out = typeof extensions.installAny === 'function' ? await extensions.installAny(sources, { replace }) : extensions.install(sources, { replace });
+      emit({ type: 'ext' });
+      return out;
+    },
+    extMarket: ({ source }) => extensions.market(source),
+    extMarketInstall: async ({ source, ids, replace }) => {
+      const out = await extensions.installMarket(source, { ids: Array.isArray(ids) ? ids : [], replace: !!replace });
       emit({ type: 'ext' });
       return out;
     },
@@ -454,7 +493,7 @@ let endpoint = { url: '', stdio: externalStdioPath() };
   };
 
   function setEndpoint(url) {
-    endpoint = { url, stdio: externalStdioPath() };
+    endpoint = { url, stdio: externalStdioPath(), node: stdioNode() };
     try {
       writeJson(path.join(settings.dir, 'endpoint.json'), { url, pid: process.pid, at: new Date().toISOString() });
     } catch (_) {}

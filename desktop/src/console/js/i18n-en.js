@@ -1,5 +1,8 @@
-
-
+/*
+ * 中英字典：key 必须与源码里的中文字面量**逐字一致**（含标点与空格）。
+ * 由 i18n.js 在渲染后覆盖到 DOM；新增中文文案时在此补一条即可。
+ * 追加块写在文件末尾的标记下方，避免整文件重写。
+ */
 window.SANSAN_I18N_EN = window.SANSAN_I18N_EN || {};
 
 window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
@@ -1283,3 +1286,146 @@ window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
 });
 
 /* === APPEND === */
+
+window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
+  /* ── 2026-12-28 模型选择 / 排队发送 / 掩码 ── */
+  '当前会话模型（点击切换）': 'Current session model (click to switch)',
+  '切换模型': 'Switch model',
+  '已设置窗口模型：': 'Window model set: ',
+  '窗口模型：跟随默认': 'Window model: follow default',
+  '选择模型': 'Choose model',
+  '当前会话模型：': 'Current session model: ',
+  '（点击切换）': ' (click to switch)',
+  '尚未选择模型（点击选择）': 'No model selected (click to choose)',
+  '搜索模型': 'Search models',
+  '网关正在启动，就绪后再切换模型': 'Gateway is starting; switch models once it is ready',
+  '已设为默认模型：': 'Set as default model: ',
+  '切换模型失败：': 'Failed to switch model: ',
+  '（已等待 ': ' (waited ',
+  ' 秒）': 's)',
+  '网关启动中': 'Gateway starting',
+  '，就绪后自动发送…': '; will send automatically when ready…',
+  '已取消发送，内容已放回输入框': 'Send cancelled; text restored to input',
+  '已打开工程文件夹': 'Project folder opened',
+  '模型目录为空': 'Model catalog is empty',
+  '已保存 · 输入新 Key 可替换': 'Saved · enter a new key to replace',
+  '可留空（不发送鉴权）': 'Optional (no auth header sent)',
+  '已保存的 API Key（仅显示首尾）': 'Saved API Key (first and last characters only)',
+});
+
+window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
+  '侧栏已收起为图标栏（点顶部按钮展开）': 'Sidebar collapsed to icon rail (click the top button to expand)',
+});
+
+window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
+  '网关正在完成启动检查': 'Gateway is finishing startup checks',
+});
+
+window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
+  /* ── 2026-12-28 窗口层级 / 工作区 / 权限 ── */
+  '权限 ': 'Permissions ',
+  '全部权限（免除询问）': 'Full access (no prompts)',
+  '受限权限': 'Restricted access',
+  '工作区 ': 'Workspace ',
+  '工作区 未设置': 'Workspace not set',
+  '继承自 ': 'Inherited from ',
+  '旧工作区 ': 'Previous workspace ',
+  '（保留访问）': ' (access kept)',
+  '（不可访问）': ' (no access)',
+  '上级 ': 'Parent ',
+  '顶级窗口': 'Top-level',
+  '下级 ': 'Subordinates ',
+  '窗口设置：角色 / 模型 / 隶属与工作区': 'Window settings: role / model / hierarchy & workspace',
+  '全部权限 免除询问': 'Full access · no prompts',
+  '顶级窗口 · 把窗口拖到这里（或下方空白处）即可脱离上级，回到顶级': 'Top-level · drag a window here (or onto empty space below) to detach it and make it top-level',
+  '（附属「': ' (subordinate of "',
+  '该窗口已在顶级': 'This window is already top-level',
+  '已挂到「': 'Attached under "',
+  '」下面': '"',
+  '已脱离上级，回到顶级窗口': 'Detached and moved back to top-level',
+  '已开启继承上级工作区': 'Parent workspace inheritance enabled',
+  '已关闭继承，改用自身项目文件夹': 'Inheritance disabled; using own project folder',
+  '已保留之前工作区的访问权限': 'Access to previous workspace kept',
+  '已关闭之前工作区的访问权限': 'Access to previous workspace disabled',
+  '已切换为全部权限（免除询问）': 'Switched to full access (no prompts)',
+  '已切换为受限权限': 'Switched to restricted access',
+  '已迁移/修正 ': 'Migrated/fixed ',
+  ' 个窗口的上下级关系（旧工作组 → 上级窗口，parentId 落盘）': ' window hierarchy links (legacy group -> parent window, parentId persisted)',
+  '不能把窗口挂到自己下面': 'A window cannot be attached under itself',
+  '上级窗口不存在': 'Parent window does not exist',
+  '不能把窗口挂到自己的下级窗口下面（会形成环）': 'Cannot attach a window under its own descendant (would create a cycle)',
+  '权限模式只能是 restricted 或 full': 'Permission mode must be restricted or full',
+  '上级=': 'Parent=',
+  '脱离上级（顶级窗口）': 'Detach parent (make top-level)',
+  '」改挂到「': '" reattached under "',
+  '」下面（线程/记忆/序列码保持不变）': '" (thread/memory/serial unchanged)',
+  '」脱离上级，回到顶级窗口': '" detached to top-level',
+  '继承上级工作区': 'Inherit parent workspace',
+  '不继承上级工作区（使用自己的项目文件夹）': 'Do not inherit parent workspace (use own project folder)',
+  '保留之前工作区权限': 'Keep previous workspace access',
+  '不再保留之前工作区权限': 'Stop keeping previous workspace access',
+  '之前工作区访问权限': 'Previous workspace access',
+  '权限=': 'Permission=',
+  '」权限模式设为': '" permission mode set to',
+});
+
+window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
+  '窗口列表': 'Window list',
+  '展开全部下级': 'Expand all subordinates',
+  '折叠全部下级': 'Collapse all subordinates',
+});
+
+window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
+  '<h5>窗口列表</h5>': '<h5>Window list</h5>',
+});
+
+window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
+  '已连接的本地 Agent': 'Connected local agents',
+  '连接后显示本地图标，点击打开对应软件的窗口': 'Shows local icons once connected; click to open that app window',
+  '切换到 ': 'Switch to ',
+  '点击激活 ': 'Click to activate ',
+  ' 窗口': ' window',
+  '点击启动 ': 'Click to launch ',
+  '已打开 ': 'Opened ',
+  '正在识别本机软件：': 'Identifying local app: ',
+  '在其它 AI 抽屉中打开 ': 'Open in Other AI drawer: ',
+  '已切换到 ': 'Switched to ',
+  '窗口': 'Window',
+  '已启动 ': 'Launched ',
+  '未找到本机软件窗口，已在其它 AI 抽屉打开 ': 'No local app window found; opened in Other AI drawer: ',
+  '未找到 ': 'Not found: ',
+  ' 的本地窗口': ' local window',
+});
+
+window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
+  '文档：并行改动': 'Documents: parallel changes',
+  '连接后显示本地图标，点击打开对应软件的窗口；右键可关闭连接': 'Shows local icons once connected; click to open that app window; right-click to close the connection',
+  '打开 ': 'Open ',
+  '关闭连接失败：': 'Failed to close connection: ',
+  '已关闭连接：': 'Connection closed: ',
+  '（当前接入已阻断）': ' (current connection blocked)',
+  '并行改动': 'Parallel changes',
+  '暂无并行改动': 'No parallel changes yet',
+  '改文件优先用 POST /other-ai/collab/edit（同一文件可按函数/标题拆写单元，多子代理可同时并行改写同一文件以节省时间；同区段互斥不覆盖），改动会自动显示在桌面软件「文档」页；需要找其它 AI/群聊先 GET /other-ai/bus/peers。': 'Prefer POST /other-ai/collab/edit for edits (split one file into write units by function/heading so multiple sub-agents can edit the same file in parallel to save time; the same unit is exclusive and never overwritten). Changes appear automatically in the desktop app Documents panel. To find other AIs or group chat, call GET /other-ai/bus/peers first.',
+  '实时可见（默认开启）：你写入/改写的文件会自动显示在桌面软件右侧「文档」面板（正在改动 / 已经改动），无需手动上报。': 'Live visibility (on by default): files you write or edit appear automatically in the Documents panel on the right side of the desktop app (being changed / already changed); no manual reporting needed.',
+  '同文件并行优先（默认推荐）：多人/多子代理一起改代码时，按函数/标题/独立区段拆写单元并行编辑同一文件，不要只为避免冲突把任务拆成互不相干的文件；多子代理同时同写一个文件是节省时间的默认方式。': 'Same-file parallelism first (recommended default): when several people or sub-agents edit code, split write units by function, heading or independent section and edit the same file in parallel instead of splitting work into unrelated files just to avoid conflicts; multiple sub-agents writing the same file at once is the default way to save time.',
+});
+
+window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
+  '粘贴插件市场 / Git 仓库 / npm 包 / 压缩包地址': 'Paste a plugin marketplace / Git repo / npm package / archive URL',
+  ' 解析 / 安装': ' Resolve / Install',
+  ' 项</small>': ' items</small>',
+  '请先粘贴插件市场或插件地址': 'Paste a marketplace or plugin URL first',
+  '演示市场': 'Demo marketplace',
+  '演示安装（真实模式会解析市场清单 / 远程压缩包）': 'Demo install (real mode resolves marketplace manifests / remote archives)',
+  '演示模式：已解析地址': 'Demo mode: URL resolved',
+  '已解析插件市场「': 'Parsed plugin marketplace "',
+  '」，共 ': '": ',
+  '解析失败：': 'Resolve failed: ',
+});
+
+window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
+  '已归档 · 只读历史': 'Archived · read-only history',
+  '工作区越界：root 不在该窗口允许的工作区根内': 'Workspace boundary exceeded: root is outside the workspace roots allowed for this window',
+  ' 工作区越界被拒': ' rejected: workspace boundary exceeded',
+});

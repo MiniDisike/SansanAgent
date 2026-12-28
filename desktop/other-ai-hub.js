@@ -2765,7 +2765,7 @@ function createOtherAiHub(options) {
           ok: true,
           name: 'Sansan 本地其它AI消息',
           hubUrl: hubUrl(),
-          hint: 'POST /other-ai/join {"name":"你的名字","kind":"hermes","group":"本地"} 获取 id 与 token；随后用 token 调用 heartbeat / refresh / inbox / reply / leave。',
+          hint: 'POST /other-ai/join {"name":"你的名字","kind":"nova","group":"本地"} 获取 id 与 token；随后用 token 调用 heartbeat / refresh / inbox / reply / leave。',
           endpoints: ['GET /other-ai/info', 'GET /other-ai/discover', 'POST /other-ai/join', 'POST /other-ai/refresh', 'POST /other-ai/heartbeat', 'GET /other-ai/inbox?id=&token=', 'POST /other-ai/reply', 'POST /other-ai/leave', 'GET /other-ai/transcript?id=&token=', 'POST /other-ai/prune'],
         });
         return;
@@ -2876,8 +2876,8 @@ function createOtherAiHub(options) {
           quickstart: [
             '1) GET /other-ai/collab 读本规则；或直接 POST /other-ai/collab/edit 走一键写单元。',
             '2) POST /other-ai/collab/edit {"id":"p-...","token":"...","root":"<项目根>","file":"src/foo.ts","start_anchor":"export function a() {","content":"...","alt_start_anchors":["function a() {"]}（content 与 patch 二选一）。',
-            '3) 查看谁在线/在改哪：GET /other-ai/bus/peers?id=&token=；问同伴：POST /other-ai/bus/send {"id":"...","token":"...","to":"OpenCode","text":"你改哪一段？","expects_reply":true,"wait_ms":15000}。',
-            '4) 收回复：GET /other-ai/bus/inbox?id=&token=；群聊：POST /other-ai/bus/rooms {"action":"create","name":"...","members":["OpenCode"]} 后 send 传 room。',
+            '3) 查看谁在线/在改哪：GET /other-ai/bus/peers?id=&token=；问同伴：POST /other-ai/bus/send {"id":"...","token":"...","to":"Nova","text":"你改哪一段？","expects_reply":true,"wait_ms":15000}。',
+            '4) 收回复：GET /other-ai/bus/inbox?id=&token=；群聊：POST /other-ai/bus/rooms {"action":"create","name":"...","members":["Nova"]} 后 send 传 room。',
             '5) 任务收尾：POST /other-ai/leave 可顺手 feedback。',
           ],
           edit: {

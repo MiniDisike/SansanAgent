@@ -6,7 +6,7 @@ import path from "node:path";
 export const PROMPT_BLOCK = [
   "【Sansan 并行协作】",
   "- 改文件必须走 occupy → write_unit/write_patch → commit_unit/seal_unit；多人/子代理做同一个文件时，按函数/标题拆不同写单元并行，不要为此拆文件。",
-  "- 同伴可能来自 OpenCode/Hermes/DeepSeek Harness/Claude/Codex 或其它内部子代理：先 collab_peers 看谁在线，再 collab_send 单聊或发群聊；等待答复用 expects_reply + wait_ms，收消息用 collab_inbox。",
+  "- 同伴可能来自外部工具或其它内部子代理：先 collab_peers 看谁在线，再 collab_send 单聊或发群聊；等待答复用 expects_reply + wait_ms，收消息用 collab_inbox。",
   "- 目标离线/超时且需要答复时，总线会自动发“协作兜底”给总调度；总调度只由内部 openclaw:coordinator 担任。",
 ].join("\n");
 

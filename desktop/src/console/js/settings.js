@@ -766,9 +766,9 @@
     const now = Date.now();
     if (tab === 'agents') {
       return { defaultId: 'coordinator', agents: [
-        { id: 'coordinator', identity: { name: '总调度' }, model: { primary: 'opencode-go/subq-savant-1.4-free' }, subagents: { allowAgents: ['hermes', 'opencode'] } },
-        { id: 'hermes', identity: { name: 'Hermes' }, model: { primary: 'opencode-go/kimi-k3' }, subagents: { allowAgents: [] } },
-        { id: 'opencode', identity: { name: 'OpenCode' }, model: { primary: 'opencode-go/deepseek-v4-pro' }, subagents: { allowAgents: ['hermes'] } },
+        { id: 'coordinator', identity: { name: '总调度' }, model: { primary: 'opencode-go/subq-savant-1.4-free' }, subagents: { allowAgents: ['nova', 'orbit'] } },
+        { id: 'nova', identity: { name: 'Nova' }, model: { primary: 'opencode-go/kimi-k3' }, subagents: { allowAgents: [] } },
+        { id: 'orbit', identity: { name: 'Orbit' }, model: { primary: 'opencode-go/deepseek-v4-pro' }, subagents: { allowAgents: ['nova'] } },
       ] };
     }
     if (tab === 'skills') {
@@ -804,8 +804,8 @@
     if (tab === 'sessions') {
       return { totalCount: 3, sessions: [
         { key: 'agent:coordinator:main', label: '总调度', agentId: 'coordinator', isMain: true, model: 'subq-savant-1.4-free', modelProvider: 'opencode-go', updatedAt: now - 60000, messageCount: 24, lastMessagePreview: '把设置面板接进控制台' },
-        { key: 'agent:coordinator:ui-hermes', label: 'Hermes', agentId: 'coordinator', model: 'kimi-k3', modelProvider: 'opencode-go', updatedAt: now - 300000, messageCount: 12 },
-        { key: 'agent:coordinator:ui-opencode', agentId: 'coordinator', model: 'deepseek-v4-pro', modelProvider: 'opencode-go', updatedAt: now - 3600000, messageCount: 8 },
+        { key: 'agent:coordinator:ui-nova', label: 'Nova', agentId: 'coordinator', model: 'kimi-k3', modelProvider: 'opencode-go', updatedAt: now - 300000, messageCount: 12 },
+        { key: 'agent:coordinator:ui-orbit', agentId: 'coordinator', model: 'deepseek-v4-pro', modelProvider: 'opencode-go', updatedAt: now - 3600000, messageCount: 8 },
       ] };
     }
     if (tab === 'gateway') {

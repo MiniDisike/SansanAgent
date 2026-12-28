@@ -4,7 +4,7 @@
 
 ### 2026-12-27 补丁：外部改动前台可见 + 窗口体验（同版本重建安装器）
 
-对照 OpenCode / Hermes 标准做的三件事，详见 `docs/对照与改进方案-20261227.md`：
+本轮体验改造的三件事，详见 `docs/对照与改进方案-20261227.md`：
 
 - **外部 Agent 的改动不再只留在后台**：分离模式（安装版默认）下 daemon 里 Hub 与工作台的 `emit` 原是空函数，事件直接丢弃。现在 daemon 有事件环形缓冲与 `GET /sansan/daemon/events` 长轮询（令牌鉴权），主进程新增可单测的事件泵 `lib/daemon-events.js` 把事件分流到 `sansan:other-ai-event` / `sansan:wb-event`。前台新增：状态栏常驻「最近改动」条目（`js/activity.js`，点击才跳转）、其它 AI 抽屉入口未读徽标 + 提示 + 窗口未聚焦时任务栏闪 4 秒、顶栏「待确」灯接上真实待确认段数（此前是死灯）。
 - **窗口更好用**：`SC.overlay` 浮层栈让 Esc 一次只关最上层（原先按一次会同时关掉指令面板、其它 AI 抽屉与指派弹层）；6 个原本 Esc 关不掉的小弹层纳入分层；其它 AI 抽屉可点外面关；指令面板关闭还原焦点、动作 11→17 条；Ctrl+1..5 切页面、Ctrl+, 打开设置；最大化按钮图标随状态切换、标题栏双击最大化；窗口记住上次尺寸 / 位置 / 最大化（`lib/window-state.js`，屏幕外自动回默认）。
@@ -36,7 +36,7 @@
 - **本电脑其它Agent消息抽屉**：接入、一次性令牌、已连接 / 未连接分组、对话与日志、锁定、仅窗口上下文与已核验摘要、一键关闭。
 - **设置面板**：九个分类（模型与 API、智能体、技能、插件、通道、会话、权限、网关、外观），厂商目录 23 家 / 242 模型，权限风险确认，网关重启与目录直达。
 - **九月项目团模式**：内核新增 `mode: pipeline | chat`（存 `policy.json`，仅人类可切，网关方法 `warden.mode.set/get`）；chat 模式跳过原话认领、需求闸、简报对齐与合并锁，保留权限档、闸文件与账本完整性；桌面输入区与状态栏可切换。
-- **多生态插件兼容**：`workbench/plugin-adapters.js` 识别 OpenClaw（龙虾）、Claude Code、Codex、OpenCode、Hermes 的插件 / 技能 / 命令 / 代理 / MCP 描述符，标注 native / bridged / read-only；原生路径优先，只读格式明确拒绝运行。
+- **多生态插件兼容**：`workbench/plugin-adapters.js` 识别 OpenClaw（龙虾）、Claude Code、Codex 等生态的插件 / 技能 / 命令 / 代理 / MCP 描述符，标注 native / bridged / read-only；原生路径优先，只读格式明确拒绝运行。
 
 ### 测试
 
@@ -58,7 +58,7 @@
 - **AI 自造技能**：`设置 → 技能` 顶部新增「AI 造技能」紧凑表单：输入想让 AI 学会的做法 → 新建独立会话 `agent:coordinator:ui-skill-smith-…` 让 AI 只输出 JSON（`name` / `description` / `content` 完整 SKILL.md）→ 容错解析与校验（名称白名单、重名自动 `-2`、描述 ≤160 字符、正文 ≥12 字符、≤60 KB、重建 frontmatter 且保留其它字段）→ 主进程窄 IPC `sansan:ai-skill-save/info/remove` 写入 `<userData>/ai-skills/<name>/SKILL.md`（原子替换、≤64 KB、必须含 frontmatter）→ `skills.load.extraDirs` 追加技能目录（`config.patch` 带 baseHash）→ `skills.status { refresh: true }` 刷新列表，显示“AI 自造 · 已启用”结果卡与列表“AI 自造 / 可用”徽标；提供「在对话中使用」（关闭设置并填入 `请使用 <name> 技能：`；点击后下一条主消息前注入一次性【使用技能 · <name>（AI 自造）】+ 说明 + `SKILL.md` 位置并清除 `useHint`）与删除按钮。OpenClaw 技能快照（`buildSkillSnapshot`）会列出该技能；已有会话的系统提示通过 `System prompt update` 增量刷新。
 - **窗口任务工作色条灯效**：窗口有任务在途（主对话 `pending` / `streaming`，或该窗口精修请求在途）时，侧栏窗口行与顶栏当前窗口胶囊的色条内部由下往上循环掠过白色光迹（`stripLampUp` 1.25 秒循环，`overflow: hidden` 裁切在 5×20 色条内）；按追评**不放大色条、不向外扩散光、不加边框**，全部底色使用同一白色光迹，`prefers-reduced-motion` 下静态高亮；`owSyncWorkingStrips()` 在渲染与主对话 / 精修事件后同步全部窗口的 `working` 状态。
 - **权限设置（完全权限默认关闭）**：设置新增第 9 个分类「权限」（盾牌图标），完全权限细条开关默认关闭；开启前弹出“确认启用完全权限？”风险确认弹层（警示图标、说明敏感操作 / 文件修改 / 外部命令、“我已了解风险，并愿意继续”复选框未勾选时禁用「启用完全权限」、取消 / 启用完全权限；Esc / 遮罩 / × 均可取消且不落盘）；确认后从 Gateway `tools.deny` 移除 `write` / `edit` / `apply_patch` 并写 `localStorage["sansan-permission-full"]="1"`，关闭时恢复三项禁用并写回 `"0"`。
-- **AI 工具调用清单（准备）**：新增 [`docs/AI工具调用清单.md`](docs/AI工具调用清单.md)：以本机 OpenClaw 运行时 `tool-catalog`（fs / runtime / web / memory / sessions / ui / messaging / automation / nodes / agents / media、runtime-only 工具与 `skill_workshop`）、九月项目团三插件工具、Hermes Agent 源码 95 个注册工具、OpenCode 2.6.3 与 Claude Code / Codex 公开工具表汇总横向对照，并列出 `OW_TOOL_META` 显示映射、审批卡片、计划 / 子代理 / MCP / 媒体 / 自动化等后续准备优先级。
+- **AI 工具调用清单（准备）**：新增 [`docs/AI工具调用清单.md`](docs/AI工具调用清单.md)：以本机 OpenClaw 运行时 `tool-catalog`（fs / runtime / web / memory / sessions / ui / messaging / automation / nodes / agents / media、runtime-only 工具与 `skill_workshop`）、九月项目团三插件工具、Claude Code 与 Codex 公开工具表汇总横向对照，并列出 `OW_TOOL_META` 显示映射、审批卡片、计划 / 子代理 / MCP / 媒体 / 自动化等后续准备优先级。
 - **设计文档**：新增 [`docs/AI自造技能-设计与实现.md`](docs/AI自造技能-设计与实现.md)、[`docs/权限设置-说明.md`](docs/权限设置-说明.md)；更新 [`docs/精修回复-设计与取证.md`](docs/精修回复-设计与取证.md) 记录软件原理标注与 v0.6.0 取证。
 
 ### 改进
@@ -81,7 +81,7 @@
 
 ### 新增
 
-- **自绘 SVG 图标系统**：在 `src/index.html` 内定义统一的 `<svg><symbol>` 图标集（24 格、1.7 描边、`currentColor`、圆角端点），覆盖文档头（打开文件夹、投影、注释、新功能、确认、查找、删除、收起）、左侧栏折叠 / 菜单 / 关闭、对话顶栏加窗、输入框附件与发送、设置抽屉八个导航图标 / 浅深色太阳月亮 / 关闭、消息动作与其它 Agent 抽屉（分组与折叠箭头、锁定、关闭、复制、电源、缓存目录、发送、加号）；消息下方的“开一支线”文字按钮替换为分支图标，并新增复制图标与精修图标动作行。参考 Hermes / OpenCode / ChatGPT / Grok 一类工具“多图标、少文字”的呈现方式，图标全部自绘，不照抄截图。
+- **自绘 SVG 图标系统**：在 `src/index.html` 内定义统一的 `<svg><symbol>` 图标集（24 格、1.7 描边、`currentColor`、圆角端点），覆盖文档头（打开文件夹、投影、注释、新功能、确认、查找、删除、收起）、左侧栏折叠 / 菜单 / 关闭、对话顶栏加窗、输入框附件与发送、设置抽屉八个导航图标 / 浅深色太阳月亮 / 关闭、消息动作与其它 Agent 抽屉（分组与折叠箭头、锁定、关闭、复制、电源、缓存目录、发送、加号）；消息下方的“开一支线”文字按钮替换为分支图标，并新增复制图标与精修图标动作行。参考 ChatGPT / Grok 一类工具“多图标、少文字”的呈现方式，图标全部自绘，不照抄截图。
 - **精简界面提示**：设置抽屉移除各页长副标题、模型表单的密钥 / Base URL / 模型 ID 提示行、服务商简介段落与底部说明；服务商卡片仅保留名字、状态徽标、候选数量与类型；“读取模型列表”“刷新状态”等次要操作改为带 `title` 的图标按钮；通道空状态、会话说明、外观页说明与对话提示条文案收紧为必要状态；OAI 抽屉的关闭全部、关闭、分组折叠、文字记录折叠、令牌复制 / 收起、缓存目录、发送等改为图标按钮，同时保留“其它AI不可读 / 该AI可读”“一键关闭 / 已关闭”等必要状态文字；原生复选框的“仅窗口上下文”也换成同款 26×12 细条滑动开关。
 - **AI 消息精修回复（内联子对话）**：每条已完成的 AI 回复下方有精修图标，点击在该消息下展开精修面板（不新建、不重建、不删除后续消息）：
   - 默认开关关：**仅窗口上下文**——独立 Gateway 子会话 `agent:coordinator:ui-ref-<sessionKey>-<hash>-<epoch>-<win|full>` 的提示词只含目标原文、当前精修版（若有）、本精修窗口已有对话（剔除被拒回复）与本次要求；
@@ -138,7 +138,7 @@
 - **日志与有界缓存**：`cache/other-ai/logs.json` 上限 300 条且 ≤ 256 KB（只记元数据，不含令牌与消息正文，心跳不入日志）；窗口记录每窗口 ≤ 200 条、单文件 ≤ 512 KB、单条 ≤ 4000 字符；窗口数 ≤ 40；摘要 ≤ 1200 字符；仅窗口上下文最多最近 80 条且 ≤ 14000 字符并显式截断。面板「日志」页显示缓存路径、上限、当前条数、最近日志与「打开缓存目录」。
 - **安全边界**：只绑定 `127.0.0.1`；拒绝带 `Origin` 的浏览器来源请求与非本机 `Host`（防网页跨站调用与 DNS 重绑定）；JSON 请求体上限 64 KB；令牌只存内存不落盘不入日志；动态文本全部 `esc()` 纯文本渲染，不套 Markdown、不加载远程图片。
 - **设计文档与子代理推演**：新增 `docs/本电脑其它Agent消息-设计与推演.md`（v0.4.1 更名），记录两个子代理（安全/协议边界与 UI/交互/测试）的推演、已采纳项与未照搬理由。
-- **测试**：新增 `test/other-ai-hub.test.js`（35 项）与 `test/e2e-other-ai.js`（26 项，`SANSAN_NO_GATEWAY=1` 快速运行；v0.4.1 扩至 27 项）；`npm run compare` 在对照试用 Hermes / OpenCode 后依次执行 `e2e-sim-user`（51 项）与 `e2e-other-ai`。`package.json` 新增 `test:hub`、`e2e:other-ai` 脚本，`npm test` 串联 flow 49 项、hub 35 项、e2e 51 项、other-ai e2e。
+- **测试**：新增 `test/other-ai-hub.test.js`（35 项）与 `test/e2e-other-ai.js`（26 项，`SANSAN_NO_GATEWAY=1` 快速运行；v0.4.1 扩至 27 项）；依次执行 `e2e-sim-user`（51 项）与 `e2e-other-ai`。`package.json` 新增 `test:hub`、`e2e:other-ai` 脚本，`npm test` 串联 flow 49 项、hub 35 项、e2e 51 项、other-ai e2e。
 - 深色主题同步 Windows 原生标题栏、默认演示文件可删除并持久化（v0.3.0 延续项）；`models` 厂商目录（v0.3.0）保持不变。
 
 ### 改进
@@ -148,11 +148,11 @@
 
 ## 0.3.0 · 2026-12-18
 
-模型与 API 配置参考 OpenCode 扩充厂商目录；保留原有设计、并行写代码与九月项目团机制。
+模型与 API 配置扩充厂商目录；保留原有设计、并行写代码与九月项目团机制。
 
 ### 新增
 
-- **模型厂商目录（参考 OpenCode / models.dev）**：内置 23 家厂商、242 个候选模型，提供搜索、分组筛选（全部 / 套餐与聚合 / 国际厂商 / 国产模型 / 本地模型）与两列厂商卡片；卡片标出「已配置」，选中后展示模型候选（名称、模型 ID、推理 / 视觉标签、上下文刻度），点击填入或手填任意模型 ID。
+- **模型厂商目录（参考 models.dev）**：内置 23 家厂商、242 个候选模型，提供搜索、分组筛选（全部 / 套餐与聚合 / 国际厂商 / 国产模型 / 本地模型）与两列厂商卡片；卡片标出「已配置」，选中后展示模型候选（名称、模型 ID、推理 / 视觉标签、上下文刻度），点击填入或手填任意模型 ID。
 - **OpenCode Go 套餐**：作为首组厂商提供内置 API Key 接入（`opencode-go`），候选覆盖 Kimi K3 / K3.1 Pro、DeepSeek V4 / V4.1 Flash、MiMo V2.6 Pro / Flash、GLM-5.4、Qwen4 Max、Claude Haiku 5.5、GPT-6 Luna、Gemini 4 Argon 等 51 个模型；点击「使用文档」可在系统浏览器打开对应文档。
 - **国产模型**：内置 DeepSeek（V4 Pro / V4 Flash / V4.1 Flash）、小米 MiMo（V2.6 Pro / Flash / Pro UltraSpeed）、月之暗面 Kimi（K3 / K3.1 Pro / K2.7 Code）、通义千问 Qwen（阿里云百炼）、智谱 GLM、MiniMax（Anthropic Messages 协议）、硅基流动 SiliconFlow、火山方舟（豆包）、阶跃星辰 StepFun 的官方 Base URL、文档与模型候选；密钥与兼容配置写入 `models.providers.<id>`。
 - **国际厂商与聚合平台**：OpenRouter、Together AI、OpenAI、Anthropic、Google Gemini、xAI、Groq、Mistral（内置接入走 `models.authSetApiKey`，其余走 OpenAI 兼容配置）。
@@ -160,7 +160,6 @@
 - **已有配置的增量保存**：内置服务商已配置时留空 Key 即可只切换默认模型；自定义 / 本地厂商合并已有模型列表并保留已存密钥，未填 Key 且已有密钥时沿用。
 - **深色模式原生标题栏**：切换浅 / 深色时经窄桥同步主进程 `nativeTheme.themeSource` 与窗口背景色，Windows 原生标题栏随深色主题变暗（实测 `DwmGetWindowAttribute` 由 0 变为 1）。
 - **默认演示文件可删除**：查看演示 `src/hello.ts` 或 `README` 时文档头出现「删除」按钮；删除后对应标签与文档立即移除，全部删除后显示空状态；删除状态记入本地存储，刷新后也不会自动补回。原设计其余行为不变。
-- **对照试用脚本**：`npm run compare`（`test/bench-explore.js`）以隔离配置先启动本机 Hermes Desktop 记录首次引导（`Set up Hermes Desktop`）并截图，再运行本机 OpenCode CLI（本机 v2.6.3）指向本地 mock 模型完成一轮对话，最后执行本应用 E2E。
 - **目录生成脚本**：`npm run catalog:build`（`scripts/build-chat-catalog.mjs`）由 `models.dev/api.json` 重新生成离线 `OW_CATALOG` 区块。
 
 ### 改进

@@ -18,7 +18,7 @@ SansanCodeAgent 仓库随附的 Windows 桌面应用源码，位于 `desktop/` �
 - **模型状态标签**：对话区上方标签行右侧显示当前默认模型；未配置时以警示色提示「未配置模型 · 去设置」，点击即打开设置。
 - **对话提示条**：Gateway 启动中、Gateway 未就绪或尚未配置模型时，在卷轴上方显示一行说明与直达按钮（「配置模型」/「查看网关」），正常后自动隐藏。
 - **设置抽屉**：由右侧栏「设置」或模型标签打开，左侧九个分类：模型与 API、智能体、技能、插件、通道、会话、权限、网关、外观；全部使用现有 CSS 变量与浅/深主题。
-- **模型与 API 厂商目录**：设置第一页采用类似 OpenCode 的厂商 / 模型选择：搜索框、分组筛选（全部 / 套餐与聚合 / 国际厂商 / 国产模型 / 本地模型）、两列厂商卡片（标出「已配置」）与所选厂商的模型候选列表（名称、模型 ID、推理 / 视觉标签与上下文刻度）。点击候选即填入模型 ID，也可直接手填任意模型 ID。
+- **模型与 API 厂商目录**：设置第一页提供厂商 / 模型选择：搜索框、分组筛选（全部 / 套餐与聚合 / 国际厂商 / 国产模型 / 本地模型）、两列厂商卡片（标出「已配置」）与所选厂商的模型候选列表（名称、模型 ID、推理 / 视觉标签与上下文刻度）。点击候选即填入模型 ID，也可直接手填任意模型 ID。
 - **消息增强**：Agent 回复支持代码块、行内代码、粗体与 http(s) 链接的安全渲染；生成中显示「停止生成」，工具活动以独立小标签列出；出错时在气泡内说明原因与排查入口。
 - **演示文件可删除**：查看默认演示文件（`src/hello.ts`、`README`）时文档头显示「删除」按钮；删除后对应标签与文档立即移除，全部删除后显示空状态，并记住删除状态（刷新后也不自动补回）。原有的原始设计交互与验收行为保持不变。
 - **【本电脑其它Agent消息】入口**：新建窗口上方只显示两条不明显的短横杠（不点时收起，无文字、无状态胶囊）；点击后从底部向上展开抽屉（`left: 228px; right: 0; bottom: 0; height: min(72vh, 680px)`），保留左侧栏可继续操作，标题为【本电脑其它Agent消息】。
@@ -62,7 +62,7 @@ SansanCodeAgent 仓库随附的 Windows 桌面应用源码，位于 `desktop/` �
 面向“让本电脑其它 Agent 接入、对话与提醒”的功能。界面保持克制：不常驻接入说明、协议示例、记录提示条或常规操作提示。
 
 - **收起态与上下抽屉**：入口位于新建窗口上方，收起时只有两条细短横杠；展开为从底部向上滑出的抽屉，0.16 秒上移淡入（`prefers-reduced-motion` 下关闭动画）。与设置抽屉互斥（打开设置会收起抽屉，打开抽屉会收起设置 / 查找 / 名称弹窗）；点击抽屉外主界面或按 Esc 收起，Esc 后焦点回到横杠入口。
-- **轻松进入与状态**：主进程在 `127.0.0.1:18790`（`SANSAN_OTHER_AI_PORT` 可覆盖，占用时自动顺延）提供极简 HTTP JSON 桥。其它 Agent 只需 `POST /other-ai/join {"name":"Hermes","kind":"hermes"}` 即获得 `id` 与 `token`，随后 `heartbeat` / `inbox` / `reply` / `leave`；界面实时显示在线 / 不在线（默认 45 秒无心跳或活动自动离线）与上次发消息时间。界面也可通过左栏底部「＋ 接入新 Agent」（名称 / 类型两个输入）创建窗口并显示一次性令牌（仅本次显示，「复制 / 收起」）。
+- **轻松进入与状态**：主进程在 `127.0.0.1:18790`（`SANSAN_OTHER_AI_PORT` 可覆盖，占用时自动顺延）提供极简 HTTP JSON 桥。其它 Agent 只需 `POST /other-ai/join {"name":"Nova","kind":"nova"}` 即获得 `id` 与 `token`，随后 `heartbeat` / `inbox` / `reply` / `leave`；界面实时显示在线 / 不在线（默认 45 秒无心跳或活动自动离线）与上次发消息时间。界面也可通过左栏底部「＋ 接入新 Agent」（名称 / 类型两个输入）创建窗口并显示一次性令牌（仅本次显示，「复制 / 收起」）。
 - **左侧分组与折叠文字记录**：抽屉左栏按「在线 / 不在线」分组并可折叠（带数量徽标）；每个 Agent 卡片只显示颜色条、名字、状态点与 `在线/不在线 · 上次 MM-DD HH:mm`（无消息为「暂无消息」），右侧折叠按钮可单独展开最近 5 条文字记录（时间 + 发送者 + 文本，空时「暂无记录」）并选中该 Agent。
 - **右栏与精简提示**：窗口头部显示名字、状态、上次时间、可点击的锁定状态按钮（「其它AI不可读」/「该AI可读」）与「一键关闭 / 已关闭」；页签为「对话（N）」「日志（N）」。对话页不设常驻提示条，空对话仅显示「暂无消息」；下方是「仅窗口上下文」细条滑动开关与发送框（`maxlength=4000`）。常规操作成功不弹提示条，仅失败时显示一行错误；复制成功短暂显示「已复制」约 1.6 秒后消失。
 - **单独保存、不混入上下文**：每个窗口的对话单独保存在 `<userData>/cache/other-ai/threads/<peerId>.json`，不写入 OpenClaw 会话、不调用 `chat.send`、不自动进入 Agent 上下文或系统提示；`peers.json` 只存窗口元数据与摘要，`logs.json` 为有界日志。全部按条数 + UTF-8 字节双上限裁剪并原子写，损坏文件自动恢复为空记录。
@@ -76,7 +76,7 @@ SansanCodeAgent 仓库随附的 Windows 桌面应用源码，位于 `desktop/` �
 
 | 能力 | 生成方式 | 说明 |
 | --- | --- | --- |
-| 模型与 API 配置 | `config.get` / `config.patch` / `models.authStatus` / `models.authSetApiKey` / `models.list` / IPC `probeModels` | 参考 OpenCode / models.dev 的内置离线目录（`scripts/build-chat-catalog.mjs` 生成）覆盖 23 家厂商、242 个候选模型：**OpenCode Go 套餐**（内置接入，填 Key 即用，目录含 Kimi K3 / DeepSeek V4 / MiMo V2.6 等 51 个模型）、OpenRouter、Together AI、OpenAI、Anthropic、Google Gemini、xAI、Groq、Mistral，以及 **DeepSeek、小米 MiMo、月之暗面 Kimi（Kimi K3）、通义千问 Qwen、智谱 GLM、MiniMax、硅基流动 SiliconFlow、火山方舟（豆包）、阶跃星辰 StepFun**；**本地模型**预置 Ollama（`127.0.0.1:11434/v1`）、LM Studio（`1234/v1`）、vLLM（`8000/v1`）、llama.cpp（`8080/v1`）与任意自定义 OpenAI 兼容接口。内置服务商密钥经 `models.authSetApiKey` 存入 OpenClaw 认证配置；其余厂商与本地模型写入 `models.providers.<id>`（OpenAI Chat Completions 或 Anthropic Messages 协议，无鉴权本地服务保存为 `auth: "none"`），默认模型写入 `agents.defaults.model.primary`。本地与自定义接口可点「读取模型列表」由主进程 GET `<baseUrl>/models` 并自动填入首个模型 |
+| 模型与 API 配置 | `config.get` / `config.patch` / `models.authStatus` / `models.authSetApiKey` / `models.list` / IPC `probeModels` | 基于 models.dev 的内置离线目录（`scripts/build-chat-catalog.mjs` 生成）覆盖 23 家厂商、242 个候选模型：**OpenCode Go 套餐**（内置接入，填 Key 即用，目录含 Kimi K3 / DeepSeek V4 / MiMo V2.6 等 51 个模型）、OpenRouter、Together AI、OpenAI、Anthropic、Google Gemini、xAI、Groq、Mistral，以及 **DeepSeek、小米 MiMo、月之暗面 Kimi（Kimi K3）、通义千问 Qwen、智谱 GLM、MiniMax、硅基流动 SiliconFlow、火山方舟（豆包）、阶跃星辰 StepFun**；**本地模型**预置 Ollama（`127.0.0.1:11434/v1`）、LM Studio（`1234/v1`）、vLLM（`8000/v1`）、llama.cpp（`8080/v1`）与任意自定义 OpenAI 兼容接口。内置服务商密钥经 `models.authSetApiKey` 存入 OpenClaw 认证配置；其余厂商与本地模型写入 `models.providers.<id>`（OpenAI Chat Completions 或 Anthropic Messages 协议，无鉴权本地服务保存为 `auth: "none"`），默认模型写入 `agents.defaults.model.primary`。本地与自定义接口可点「读取模型列表」由主进程 GET `<baseUrl>/models` 并自动填入首个模型 |
 | 并行写代码与九月项目团 | 设计页既有逻辑 + 四个产品插件 | 保留两段同时写（行号区前面始终显示全部文件行标，旁边另列写作者着色的内部行标；各自从 1 起算内部行标、他人段不可代标完成、确认门与上一轮记录）、功能号自动赋值、三类注释；保留总调度 / 组员窗口组与派送（派送只进入目标窗口会话，同组其他窗口不串消息）；`sansan.state` 可读到 roles 插件的名册、项目与表单状态。桌面化与模型配置改造均不替换这些机制 |
 | 本电脑其它Agent消息 | `other-ai-hub.js`（127.0.0.1 HTTP 桥）+ 窄 IPC `otherAi` + 细横杠入口与底部抽屉 | 新建窗口上方两条细横杠（收起态无文字）与向上展开抽屉；在线 / 不在线、上次消息时间、可折叠分组与文字记录、对话发送与实时回复、精简日志页、一键关闭 / 全部关闭、默认不可读锁与跨窗口 403、独立窗口记录不混入上下文、仅窗口上下文（本窗口消息 + 已核验摘要 + 具体任务）；数据落在 `cache/other-ai/` |
 | 图标与精简提示 | 自绘 `<svg><symbol>` 图标集（45 个） | 文档头 / 侧栏 / 提示按钮 / 设置导航与主题 / 消息动作 / 其它 Agent 抽屉统一图标；分支图标为下方小圆 + 上方两个小箭头；去掉“开一支线”等文字入口、设置副标题、提示行、简介与底部说明；两处上下文开关为 26×12 细条滑动开关 |
@@ -173,7 +173,6 @@ desktop/
 │   ├── shot.js                设计页结构抓图自检
 │   ├── flow.js + flow-inpage.js  行为自检 68 项（原设计 49 项 + 图标 / 精修面板 10 项 + 灯效 / 权限 9 项）
 │   ├── mock-model-server.js   本地 OpenAI 兼容模拟模型服务（含内存请求取证 /__requests 与小修 / 造技能夹具，测试用）
-│   ├── bench-explore.js       对照试用：隔离启动 Hermes Desktop、用 OpenCode CLI 完成一轮模拟对话，再运行本应用 E2E
 │   ├── e2e-sim-user.js        模拟用户端到端测试（真实 Electron + 网关 + 模拟模型，87 项）
 │   ├── other-ai-hub.test.js   其它 AI 消息中心单元测试（35 项）
 │   ├── e2e-other-ai.js        本电脑其它Agent消息端到端测试（真实 Electron，不启动 Gateway，27 项）
@@ -193,7 +192,6 @@ npm run flow             # 行为自检（68 项：原设计 49 项 + 图标 / �
 npm run test:hub         # 其它 AI 消息中心单元测试（35 项，不启动 Electron）
 npm run e2e              # 模拟用户端到端测试（真实 Electron + 内嵌 Gateway + 模拟模型，87 项）
 npm run e2e:other-ai     # 本电脑其它Agent消息端到端测试（真实 Electron，不启动 Gateway，27 项）
-npm run compare          # 对照试用：先隔离试用 Hermes Desktop 与 OpenCode，再运行本应用 E2E 与其它AI消息 E2E
 npm test                 # flow + test:hub + e2e + e2e:other-ai
 npm run shot             # 设计页浅/深色抓图
 npm run catalog:build    # 由 models.dev/api.json 重新生成模型厂商目录并写回 src/index.html
@@ -239,10 +237,6 @@ release/Sansan-win32-x64/
 ## 测试
 
 - `npm run flow`：在 Electron 内加载 `src/index.html`（不加载 preload），用真实 DOM 点击、表单提交与指针拖拽走查原设计页验收项 1–9（含并行写代码时前面全部文件行标与旁边内部行标同时显示），并检查自绘 SVG 图标集、文档头图标按钮、设置抽屉 9 个导航图标与无长副标题 / 提示行、消息动作图标行（无“开一支线”文字）、精修面板与细条滑动开关的展开 / 切换 / 收起、窗口色条工作灯效（白色光迹方向 / 循环 / 不放大 / 无外扩光与边框 / 全色适配）与权限页（完全权限默认关闭、风险确认弹层、未勾选不可启用、取消不落盘），共 **68 项**全部通过。
-- `npm run compare`（`test/bench-explore.js`）：先让模拟用户以**隔离配置**试用两款参考工具，再使用本应用，不触碰真实用户配置与会话：
-  - **Hermes Desktop**：用隔离的 `HERMES_HOME` / 用户目录启动本机 `Hermes.exe`，经调试端口读取首屏并截图，记录新用户会看到的首次引导（「Set up Hermes Desktop」：连接已有 Hermes 或本机安装）；截图写入 `test/screenshots/bench-hermes-onboarding.png`；
-  - **OpenCode**：用隔离的 `OPENCODE_CONFIG` 与 XDG 目录运行本机 `opencode-cli.exe`，以自定义 mock 提供商指向本地模拟模型完成一轮 `run` 对话（本机实测 v2.6.3 返回 `【模拟模型】 已收到：…`）；不干扰用户正在运行的 OpenCode 桌面实例；
-  - 最后依次执行下面的 `npm run e2e` 与 `npm run e2e:other-ai`；加 `--no-ours` 可只跑前两步。结果写入 `test/screenshots/bench-explore-report.json`。
 - `npm run e2e`：启动本地模拟模型服务（`test/mock-model-server.js`，OpenAI Chat Completions 兼容，支持流式；内存记录最近 40 个真实模型请求并提供 `GET /__requests` 供断言）、独立用户数据目录与真实 Electron 应用；由脚本扮演模拟用户，共 **87 项**检查：
   - **U1 初次使用者**：冷启动 → 识别未配置模型 → 浏览 23 家厂商目录并按分组 / 关键词筛选 → 检查 OpenCode Go 套餐候选（Kimi K3、DeepSeek V4.1 Flash、MiMo V2.6 Pro）、DeepSeek / 小米 MiMo / 月之暗面 Kimi / Ollama 本地预设 → 对自定义兼容接口点击「读取模型列表」（图标按钮）自动填入 `mock-1` → 保存为默认模型 → 发送首条消息并收到流式回复；
   - **U2 探索功能的用户**：浏览智能体、技能、插件、通道、会话、权限、网关、外观（9 个分类）；验证会话新建 / 回到默认、主题切换、内置服务商 Anthropic 的 API Key 与 Claude 模型候选入口；
@@ -254,14 +248,12 @@ release/Sansan-win32-x64/
   - **U8 权限设置（7 项）**：设置“权限”页完全权限默认关闭、Gateway 配置保留 `write`/`edit`/`apply_patch` 禁用、点击开关弹风险确认（文案、未勾选不可启用）、勾选后可点启用、取消不落盘、确认后配置移除禁用并持久化、关闭后恢复禁用、Esc 取消弹层保持关闭；
   - 收尾验证关闭窗口后应用进程退出且 18789 端口无残留。结果写入 `test/screenshots/e2e-sim-user-report.json`，过程截图保留在 `test/screenshots/e2e-*.png`（含 `e2e-11-refine-panel.png`、`e2e-12-refine-multi.png`、`e2e-13-working-lamp.png`、`e2e-14-ai-skill.png`）。
 - `npm run test:hub`：直接加载 `other-ai-hub.js`，在真实回环端口上验证默认上限（日志 300 条 / 256 KB、窗口 200 条 / 512 KB）、Origin / Host 拒绝、非法名称与畸形 JSON、极简 join、收件箱一次性投递与 after、错误令牌 403、默认锁定与跨窗口 403、解锁与重新锁定、仅窗口上下文与摘要篡改拒绝、超长截断、一键关闭 / 全部关闭 / 同名重连、心跳超时离线、重启持久化与损坏缓存恢复，共 **35 项**全部通过。
-- `npm run e2e:other-ai`：以 `SANSAN_NO_GATEWAY=1` 启动真实 Electron（独立用户数据目录、独立端口），由脚本模拟外部 Agent（Hermes、OpenCode 通过 HTTP join / inbox / reply，另一个通过界面「接入新 Agent」）与用户一起走完：新建窗口上方两条细横杠入口、标题【本电脑其它Agent消息】与底部向上抽屉定位、空状态与接入表单无说明文字、在线 / 离线与上次消息时间、分组与文字记录折叠、界面发送与实时回复、默认不可读锁与解锁后仅本窗口可读、跨窗口 403、开启仅窗口上下文自动生成摘要并核验且只保留精简标签、收件箱只收到本窗口消息 + 已核验摘要 + 具体任务且不混入其它窗口 / 主对话、缓存独立文件与日志有界且不含令牌与正文、日志页、一键关闭 / 全部关闭且无多余提示、界面接入新 Agent 与一次性令牌、抽屉与设置互斥、Esc 关闭还焦点、退出后端口释放，共 **27 项**全部通过。
+- `npm run e2e:other-ai`：以 `SANSAN_NO_GATEWAY=1` 启动真实 Electron（独立用户数据目录、独立端口），由脚本模拟外部 Agent（外部 AI 通过 HTTP join / inbox / reply，另一个通过界面「接入新 Agent」）与用户一起走完：新建窗口上方两条细横杠入口、标题【本电脑其它Agent消息】与底部向上抽屉定位、空状态与接入表单无说明文字、在线 / 离线与上次消息时间、分组与文字记录折叠、界面发送与实时回复、默认不可读锁与解锁后仅本窗口可读、跨窗口 403、开启仅窗口上下文自动生成摘要并核验且只保留精简标签、收件箱只收到本窗口消息 + 已核验摘要 + 具体任务且不混入其它窗口 / 主对话、缓存独立文件与日志有界且不含令牌与正文、日志页、一键关闭 / 全部关闭且无多余提示、界面接入新 Agent 与一次性令牌、抽屉与设置互斥、Esc 关闭还焦点、退出后端口释放，共 **27 项**全部通过。
 - E2E 需要一个可用 Agent 目录：优先使用 `release/Sansan-win32-x64/resources/agent`（带模板与预热缓存，启动更快），否则回退到仓库根目录（需先准备模板）。
 
 ## 参考与致谢
 
 - [OpenClaw](https://github.com/openclaw/openclaw)：内嵌 Gateway 运行时与工作区模板（MIT）。
-- [Hermes Agent](https://github.com/NousResearch/hermes-agent) 与 Hermes Desktop（MIT）：无头 Agent + 窄桥 Electron 外壳、流式与工具活动呈现、首次引导与设置入口、可观测性等设计参考。
-- [OpenCode](https://github.com/anomalyco/opencode)（MIT）：服务商 / 模型目录、会话与能力入口组织的设计参考。
 
 ## 许可证
 

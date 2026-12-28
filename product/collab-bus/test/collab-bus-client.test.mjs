@@ -72,20 +72,20 @@ test("collab-bus client: 身份/注册/花名册/私聊/兜底注入/群聊", as
     assert.notEqual(regRes.participantId, regChild.participantId);
     assert.equal(bus.coordinator().id, regCoord.participantId);
 
-    const aJoin = await call(port, "POST", "/other-ai/join", { name: "Hermes", kind: "hermes", agentKey: "hermes-test" });
+    const aJoin = await call(port, "POST", "/other-ai/join", { name: "Nova", kind: "nova", agentKey: "nova-test" });
     assert.equal(aJoin.status, 200);
     const A = aJoin.body;
 
     const peers = await client.peers(researcherCtx);
     assert.equal(peers.you.name, "研究员");
     assert.equal(peers.coordinator.name, "总调度");
-    assert.ok(peers.peers.some((p) => p.name === "Hermes"));
+    assert.ok(peers.peers.some((p) => p.name === "Nova"));
     assert.ok(peers.peers.some((p) => p.name === "总调度·子代理 1234"));
 
     const prompt0 = client.beforePrompt(childCtx);
     assert.ok(prompt0.includes("【Sansan 并行协作】") && prompt0.includes("collab_send"));
 
-    const sent = await client.send(researcherCtx, { to: "Hermes", text: "请改 parseConfig，先说你占哪段", expects_reply: true, wait_ms: 0, timeout_ms: 5000 });
+    const sent = await client.send(researcherCtx, { to: "Nova", text: "请改 parseConfig，先说你占哪段", expects_reply: true, wait_ms: 0, timeout_ms: 5000 });
     assert.equal(sent.ok, true);
     assert.equal(sent.request.status, "pending");
     const inboxA = await call(port, "GET", `/other-ai/bus/inbox?id=${A.id}&token=${A.token}`);
@@ -97,7 +97,7 @@ test("collab-bus client: 身份/注册/花名册/私聊/兜底注入/群聊", as
     const inboxRes = await client.inbox(researcherCtx);
     assert.ok(inboxRes.messages.some((m) => m.text.includes("上半段") && m.fromId === A.id));
 
-    const askTimeout = await client.send(researcherCtx, { to: "Hermes", text: "超时问题 TIMEOUT_PLUGIN", expects_reply: true, wait_ms: 220, timeout_ms: 120 });
+    const askTimeout = await client.send(researcherCtx, { to: "Nova", text: "超时问题 TIMEOUT_PLUGIN", expects_reply: true, wait_ms: 220, timeout_ms: 120 });
     assert.equal(askTimeout.request.status, "escalated");
     const coordPrompt = client.beforePrompt(coordCtx);
     assert.ok(coordPrompt.includes("协作总线") && coordPrompt.includes("未读") && coordPrompt.includes("总调度兜底") && coordPrompt.includes("超时问题 TIMEOUT_PLUGIN"), coordPrompt.slice(0, 700));
@@ -105,7 +105,7 @@ test("collab-bus client: 身份/注册/花名册/私聊/兜底注入/群聊", as
     assert.equal(coordInbox.status, 200);
     assert.ok(coordInbox.body.messages.some((m) => m.kind === "fallback" && m.fallback && m.fallback.originalText.includes("TIMEOUT_PLUGIN")));
 
-    const roomCreated = await client.rooms(researcherCtx, { action: "create", name: "同文件并行", purpose: "协调", members: ["Hermes"] });
+    const roomCreated = await client.rooms(researcherCtx, { action: "create", name: "同文件并行", purpose: "协调", members: ["Nova"] });
     assert.equal(roomCreated.ok, true);
     assert.equal(roomCreated.room.memberCount, 2);
     const roomSent = await client.send(researcherCtx, { room: roomCreated.room.id, text: "大家报一下各自要改的函数" });

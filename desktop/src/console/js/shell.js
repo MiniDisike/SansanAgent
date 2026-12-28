@@ -139,7 +139,7 @@
       shell.setLamps({ connected: d.ais.filter((a) => a.on).length, writing: d.FILES.filter((f) => f.s === 'writing').length, pending: 2 });
       shell.setDevDot(true);
       $('#wsName').textContent = 'CoMo 工作区';
-      $('#stAgent').innerHTML = '<b>Hermes</b> S1 写入';
+      $('#stAgent').innerHTML = '<b>Nova</b> S1 写入';
       $('#stMode').textContent = '流水线';
     },
 

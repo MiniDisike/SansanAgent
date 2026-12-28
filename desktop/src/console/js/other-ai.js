@@ -425,7 +425,7 @@
       return {
         id: 'demo-' + (a.k || i),
         name: g.n || 'AI ' + (i + 1),
-        kind: a.k === 'H' ? 'hermes' : a.k === 'O' ? 'opencode' : a.k === 'C' ? 'codex' : 'custom',
+        kind: a.k === 'H' ? 'nova' : a.k === 'O' ? 'orbit' : a.k === 'C' ? 'codex' : 'custom',
         group: '本地',
         color: g.c || FALLBACK[i % FALLBACK.length],
         online: a.on === 1,
@@ -445,8 +445,8 @@
       [
         { from: 'system', author: '系统', text: '本机 Hub 已接受接入', at: t(48) },
         { from: 'user', author: '你', text: '多选边界那个改动怎么样了？', at: t(42), contextMode: 'window-only' },
-        { from: 'peer', author: 'Hermes', text: 'S3 已封板，多选路径没有越界；ime.rs 留给 OpenCode。', at: t(38) },
-        { from: 'peer', author: 'Hermes', text: '收到。', at: t(36) },
+        { from: 'peer', author: 'Nova', text: 'S3 已封板，多选路径没有越界；ime.rs 留给 Orbit。', at: t(38) },
+        { from: 'peer', author: 'Nova', text: '收到。', at: t(36) },
       ],
       [
         { from: 'user', author: '你', text: 'render.rs 的 diff 我放在块历史里了。', at: t(24) },
@@ -454,7 +454,7 @@
       ],
       [
         { from: 'system', author: '系统', text: '简报 v12 已对齐', at: t(16) },
-        { from: 'peer', author: 'OpenCode', text: 'tests/multi_select.rs 全过。', at: t(12) },
+        { from: 'peer', author: 'Orbit', text: 'tests/multi_select.rs 全过。', at: t(12) },
       ],
       [
         { from: 'user', author: '你', text: '下次接入后先读简报。', at: t(3000) },
@@ -472,10 +472,10 @@
       if (p.windowOnly) p.summary = demoSummary(p);
     });
     S.demoLogs = [
-      { at: t(0.5), level: 'info', kind: 'join', peerId: 'demo-H', text: '「Hermes」接入本地 Hub（端口 18790）' },
-      { at: t(1), level: 'info', kind: 'reply', peerId: 'demo-H', text: '收到「Hermes」的回复' },
+      { at: t(0.5), level: 'info', kind: 'join', peerId: 'demo-H', text: '「Nova」接入本地 Hub（端口 18790）' },
+      { at: t(1), level: 'info', kind: 'reply', peerId: 'demo-H', text: '收到「Nova」的回复' },
       { at: t(2), level: 'warn', kind: 'offline', peerId: 'demo-C', text: '「Codex CLI」心跳超时，已置为不在线' },
-      { at: t(3), level: 'info', kind: 'summary', peerId: 'demo-H', text: '已生成并核验「Hermes」窗口摘要（4 条消息，核验通过）' },
+      { at: t(3), level: 'info', kind: 'summary', peerId: 'demo-H', text: '已生成并核验「Nova」窗口摘要（4 条消息，核验通过）' },
     ];
   }
 
@@ -530,7 +530,7 @@
           '<div id="oaiToken"></div>' +
           '<form class="oai-join" id="oaiJoin" autocomplete="off">' +
             '<input class="oai-in" id="oaiJoinName" maxlength="40" placeholder="手动登记 AI 名称" title="手动登记一个 AI 窗口：填写名称后点 +" autocomplete="off" />' +
-            '<input class="oai-in" id="oaiJoinKind" maxlength="20" placeholder="类型（可选）" title="AI 类型，例如 hermes / opencode / custom" autocomplete="off" />' +
+            '<input class="oai-in" id="oaiJoinKind" maxlength="20" placeholder="类型（可选）" title="AI 类型，例如 nova / orbit / custom" autocomplete="off" />' +
             '<button type="submit" class="ib" id="oaiJoinBtn" title="接入并生成令牌">' + SC.ic('plus') + '</button>' +
           '</form>' +
         '</aside>' +
@@ -1074,7 +1074,7 @@
     S.unread[peerId] = (S.unread[peerId] || 0) + 1;
     renderUnread();
     SC.toast(peerName(peerId) + ' 发来消息');
-    // 不抢焦点、不改路由：只让任务栏按钮闪几下（Hermes / OpenCode 的“告知不劫持”）
+    // 不抢焦点、不改路由：只让任务栏按钮闪几下（“告知不劫持”）
     try {
       if (typeof document.hasFocus === 'function' && !document.hasFocus() && api.available) {
         Promise.resolve(api.win('attention')).catch(() => {});

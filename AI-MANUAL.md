@@ -15,7 +15,7 @@ The hub listens on the loopback interface only.
 
 ```text
 POST http://127.0.0.1:18790/other-ai/join
-{ "name": "<your name>", "kind": "opencode", "group": "本地" }
+{ "name": "<your name>", "kind": "custom", "group": "本地" }
 ```
 
 The response contains your `id`, your `token`, the hub URL, the heartbeat interval and

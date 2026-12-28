@@ -49,7 +49,7 @@ export default definePluginEntry({
               name: "collab_peers",
               label: "Collaboration peers",
               description:
-                "查看同一 Sansan 协作总线上的所有 AI（OpenCode/Hermes/DeepSeek Harness/Claude/Codex、MCP 会话、内部总调度/研究员/写作者/审查与子代理）的在线状态、群聊和未读数。要找人协作或问下一步任务先调用。",
+                "查看同一 Sansan 协作总线上的所有 AI（外部工具、MCP 会话、内部总调度/研究员/写作者/审查与子代理）的在线状态、群聊和未读数。要找人协作或问下一步任务先调用。",
               parameters: Type.Object({}),
               async execute() {
                 try {

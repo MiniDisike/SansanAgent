@@ -40,24 +40,24 @@ test("root 单一真相：请求 root > roles 当前项目 > SANSAN_WORKSPACE_DI
     const c = createCollab({ stateDir, resolveRoot: () => s.root, occupancy: occ });
     fs.mkdirSync(path.dirname(rolesFile), { recursive: true });
     fs.writeFileSync(rolesFile, JSON.stringify({ currentId: "rp", projects: [{ id: "rp", name: "rp", path: rolesRoot }] }));
-    let r = await call(c, "hermes", "context");
+    let r = await call(c, "nova", "context");
     assert.equal(r.body.root, rolesRoot);
     assert.equal(r.body.rootSource, "roles");
     assert.equal(r.body.rootMismatch, null);
 
     fs.writeFileSync(rolesFile, JSON.stringify({ currentId: "gone", projects: [] }));
-    r = await call(c, "hermes", "context");
+    r = await call(c, "nova", "context");
     assert.equal(r.body.root, envRoot);
     assert.equal(r.body.rootSource, "env");
 
     fs.writeFileSync(rolesFile, JSON.stringify({ currentId: "rp", projects: [{ id: "rp", path: rolesRoot }] }));
-    r = await call(c, "hermes", "context", { root: reqRoot });
+    r = await call(c, "nova", "context", { root: reqRoot });
     assert.equal(r.body.root, reqRoot);
     assert.equal(r.body.rootSource, "request");
     assert.equal(r.body.rootMismatch.code, "root.mismatch");
     assert.equal(r.body.rootMismatch.rolesProject, rolesRoot);
 
-    const bad = await call(c, "hermes", "context", { root: path.join(base, "does-not-exist") });
+    const bad = await call(c, "nova", "context", { root: path.join(base, "does-not-exist") });
     assert.equal(bad.status, 400);
     assert.equal(bad.body.code, "root.not_found");
     assert.equal(bad.body.message, bad.body.error);
@@ -70,11 +70,11 @@ test("root 单一真相：请求 root > roles 当前项目 > SANSAN_WORKSPACE_DI
 
 test("check 结构化对账：voices/requirements/counts 与 report/text 并存", async () => {
   const s = setup();
-  const v1 = s.collab.captureExternalVoice({ agentId: "hermes", text: "把 a 改成返回 10", root: s.root });
-  const v2 = s.collab.captureExternalVoice({ agentId: "hermes", text: "再给 b 加一行日志", root: s.root });
-  const cl = await call(s.collab, "hermes", "claim", { claims: [{ vid: v1.vid, quote: "把 a 改成返回 10", kind: "非要求", why: "只是测试用的改法说明" }] });
+  const v1 = s.collab.captureExternalVoice({ agentId: "nova", text: "把 a 改成返回 10", root: s.root });
+  const v2 = s.collab.captureExternalVoice({ agentId: "nova", text: "再给 b 加一行日志", root: s.root });
+  const cl = await call(s.collab, "nova", "claim", { claims: [{ vid: v1.vid, quote: "把 a 改成返回 10", kind: "非要求", why: "只是测试用的改法说明" }] });
   assert.equal(cl.status, 200, JSON.stringify(cl.body));
-  const c = await call(s.collab, "hermes", "check");
+  const c = await call(s.collab, "nova", "check");
   assert.equal(c.status, 200);
   assert.ok(c.body.report && typeof c.body.report.hash === "string");
   assert.equal(typeof c.body.text, "string");
@@ -92,9 +92,9 @@ test("check 结构化对账：voices/requirements/counts 与 report/text 并存"
   assert.equal(c.body.counts.settled, 1);
   assert.equal(c.body.counts.unsettled, 1);
 
-  const rq = await call(s.collab, "hermes", "require", { title: "保存按钮", quotes: [{ vid: v2.vid, quote: "再给 b 加一行日志" }], must: ["有日志"], acceptance: ["human"] });
+  const rq = await call(s.collab, "nova", "require", { title: "保存按钮", quotes: [{ vid: v2.vid, quote: "再给 b 加一行日志" }], must: ["有日志"], acceptance: ["human"] });
   assert.equal(rq.status, 200, JSON.stringify(rq.body));
-  const c2 = await call(s.collab, "hermes", "check");
+  const c2 = await call(s.collab, "nova", "check");
   assert.equal(c2.body.requirements.length, 1);
   assert.deepEqual(Object.keys(c2.body.requirements[0]).sort(), ["rid", "state", "title", "version"]);
   assert.equal(c2.body.requirements[0].rid, "R1");
@@ -103,15 +103,15 @@ test("check 结构化对账：voices/requirements/counts 与 report/text 并存"
 
 test("claim 按引文定位：唯一成功、歧义给候选、找不到报 anchor.not_found；显式 {vid,start,end} 仍可用", async () => {
   const s = setup();
-  const v = s.collab.captureExternalVoice({ agentId: "hermes", text: "把 a 改成 10，再把 a 改成 20", root: s.root });
+  const v = s.collab.captureExternalVoice({ agentId: "nova", text: "把 a 改成 10，再把 a 改成 20", root: s.root });
   const kind = { kind: "非要求", why: "只是测试用的引文定位" };
 
-  const missing = await call(s.collab, "hermes", "claim", { vid: v.vid, quote: "改成 30", ...kind });
+  const missing = await call(s.collab, "nova", "claim", { vid: v.vid, quote: "改成 30", ...kind });
   assert.equal(missing.status, 400);
   assert.equal(missing.body.code, "anchor.not_found");
   assert.equal(missing.body.vid, v.vid);
 
-  const ambiguous = await call(s.collab, "hermes", "claim", { vid: v.vid, quote: "把 a 改成", ...kind });
+  const ambiguous = await call(s.collab, "nova", "claim", { vid: v.vid, quote: "把 a 改成", ...kind });
   assert.equal(ambiguous.body.code, "anchor.ambiguous");
   assert.equal(ambiguous.body.candidates.length, 2);
   for (const cand of ambiguous.body.candidates) {
@@ -120,16 +120,16 @@ test("claim 按引文定位：唯一成功、歧义给候选、找不到报 anch
     assert.equal(v.text.slice(cand.start, cand.end), "把 a 改成");
   }
 
-  const unique = await call(s.collab, "hermes", "claim", { vid: v.vid, quote: "改成 10", ...kind });
+  const unique = await call(s.collab, "nova", "claim", { vid: v.vid, quote: "改成 10", ...kind });
   assert.equal(unique.status, 200, JSON.stringify(unique.body));
   assert.deepEqual(unique.body.resolved, [{ vid: v.vid, start: v.text.indexOf("改成 10"), end: v.text.indexOf("改成 10") + "改成 10".length }]);
 
-  const explicit = await call(s.collab, "hermes", "claim", { vid: v.vid, start: 0, end: 2, ...kind });
+  const explicit = await call(s.collab, "nova", "claim", { vid: v.vid, start: 0, end: 2, ...kind });
   assert.equal(explicit.status, 200, JSON.stringify(explicit.body));
   assert.equal(explicit.body.claims[0].start, 0);
   assert.equal(explicit.body.claims[0].end, 2);
 
-  const outOfRange = await call(s.collab, "hermes", "claim", { vid: v.vid, start: 0, end: 9999, ...kind });
+  const outOfRange = await call(s.collab, "nova", "claim", { vid: v.vid, start: 0, end: 9999, ...kind });
   assert.equal(outOfRange.body.code, "anchor.not_found");
   assert.equal(outOfRange.body.textLength, v.text.length);
 });
@@ -138,12 +138,12 @@ test("简报可重试：409 带 retryable/retryWith/nextActions/全文；ack 幂
   const s = setup();
   const p = s.collab.profiles(s.root);
   const acks = () => p.journal.records().filter((r) => r.type === "delivery.ack").length;
-  p.setProfile({ target: "ext:hermes", role: "后端审查员" }, HUMAN);
-  const c1 = await call(s.collab, "hermes", "context");
+  p.setProfile({ target: "ext:nova", role: "后端审查员" }, HUMAN);
+  const c1 = await call(s.collab, "nova", "context");
   assert.equal(c1.status, 200);
   p.upsertNote({ target: "ext:*", text: "不要动 m.js 里的 b()" }, HUMAN);
 
-  const stale = await call(s.collab, "hermes", "occupy", { file: "m.js", start_anchor: "function a() {" });
+  const stale = await call(s.collab, "nova", "occupy", { file: "m.js", start_anchor: "function a() {" });
   assert.equal(stale.status, 409);
   assert.equal(stale.body.code, "briefing.stale");
   assert.equal(stale.body.retryable, true);
@@ -152,12 +152,12 @@ test("简报可重试：409 带 retryable/retryWith/nextActions/全文；ack 幂
   assert.match(stale.body.briefing.text, /不要动 m\.js 里的 b\(\)/);
   assert.deepEqual(stale.body.nextActions, ["阅读简报后带 briefingRev 重试"]);
 
-  const retried = await call(s.collab, "hermes", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: stale.body.retryWith.briefingRev });
+  const retried = await call(s.collab, "nova", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: stale.body.retryWith.briefingRev });
   assert.equal(retried.status, 200, JSON.stringify(retried.body));
 
   const before = acks();
-  const a1 = await call(s.collab, "hermes", "ack", { rev: stale.body.briefingRev });
-  const a2 = await call(s.collab, "hermes", "ack", { rev: stale.body.briefingRev });
+  const a1 = await call(s.collab, "nova", "ack", { rev: stale.body.briefingRev });
+  const a2 = await call(s.collab, "nova", "ack", { rev: stale.body.briefingRev });
   assert.equal(a1.status, 200);
   assert.equal(a2.status, 200);
   assert.equal(a1.body.rev, a2.body.rev);
@@ -165,23 +165,23 @@ test("简报可重试：409 带 retryable/retryWith/nextActions/全文；ack 幂
   assert.equal(acks(), before, "ack 幂等：不重复记账");
 
   p.upsertStanding({ text: "所有界面文字必须中文" }, HUMAN);
-  const st1 = await call(s.collab, "hermes", "status");
+  const st1 = await call(s.collab, "nova", "status");
   assert.equal(st1.status, 200);
   assert.equal(st1.body.briefingAligned, false);
   assert.ok(st1.body.delivered && st1.body.delivered.rev);
   assert.notEqual(st1.body.briefingRev, st1.body.delivered.rev);
   const mid = acks();
-  await call(s.collab, "hermes", "status");
+  await call(s.collab, "nova", "status");
   assert.equal(acks(), mid, "status 不自动确认");
-  await call(s.collab, "hermes", "context");
-  const st2 = await call(s.collab, "hermes", "status");
+  await call(s.collab, "nova", "context");
+  const st2 = await call(s.collab, "nova", "status");
   assert.equal(st2.body.briefingAligned, true);
 });
 
 test("nextActions：pipeline 给出 claim/require/occupy，chat 模式带 mode 并标注不拦，简报更新后给 ack", async () => {
   const s = setup();
-  s.collab.captureExternalVoice({ agentId: "hermes", text: "把 a 改成 10，再做一个导出按钮", root: s.root });
-  let ctx = await call(s.collab, "hermes", "context");
+  s.collab.captureExternalVoice({ agentId: "nova", text: "把 a 改成 10，再做一个导出按钮", root: s.root });
+  let ctx = await call(s.collab, "nova", "context");
   assert.equal(ctx.body.mode, "pipeline");
   assert.equal(ctx.body.enforced, false);
   let acts = ctx.body.nextActions.map((a) => a.action);
@@ -191,35 +191,35 @@ test("nextActions：pipeline 给出 claim/require/occupy，chat 模式带 mode �
   assert.match(ctx.body.nextActions.find((a) => a.action === "claim").reason, /1 条未结清原话/);
 
   s.collab.kernel(s.root).setMode("chat", HUMAN);
-  ctx = await call(s.collab, "hermes", "context");
+  ctx = await call(s.collab, "nova", "context");
   assert.equal(ctx.body.mode, "chat");
   assert.match(ctx.body.nextActions.find((a) => a.action === "claim").reason, /对话模式不拦/);
 
-  s.collab.profiles(s.root).setProfile({ target: "ext:hermes", role: "审查员" }, HUMAN);
-  ctx = await call(s.collab, "hermes", "context");
+  s.collab.profiles(s.root).setProfile({ target: "ext:nova", role: "审查员" }, HUMAN);
+  ctx = await call(s.collab, "nova", "context");
   assert.ok(ctx.body.nextActions.some((a) => a.action === "ack"), JSON.stringify(ctx.body.nextActions));
 });
 
 test("nextActions present：需求满足且对账无阻断时出现", async () => {
   const s = setup();
-  const v = s.collab.captureExternalVoice({ agentId: "hermes", text: "做一个导出按钮", root: s.root });
-  const c0 = await call(s.collab, "hermes", "context");
+  const v = s.collab.captureExternalVoice({ agentId: "nova", text: "做一个导出按钮", root: s.root });
+  const c0 = await call(s.collab, "nova", "context");
   assert.equal(c0.status, 200);
-  const rq = await call(s.collab, "hermes", "require", { title: "导出按钮", quotes: [{ vid: v.vid, quote: "做一个导出按钮" }], must: ["有导出按钮"], acceptance: ["human"] });
+  const rq = await call(s.collab, "nova", "require", { title: "导出按钮", quotes: [{ vid: v.vid, quote: "做一个导出按钮" }], must: ["有导出按钮"], acceptance: ["human"] });
   assert.equal(rq.status, 200, JSON.stringify(rq.body));
   s.collab.kernel(s.root).signoff({ rid: "R1", note: "人工验收通过" }, HUMAN);
-  const c1 = await call(s.collab, "hermes", "context");
-  const rec = await call(s.collab, "hermes", "record", { rid: "R1", status: "done", evidence: "unit test evidence", briefingRev: c1.body.briefingRev });
+  const c1 = await call(s.collab, "nova", "context");
+  const rec = await call(s.collab, "nova", "record", { rid: "R1", status: "done", evidence: "unit test evidence", briefingRev: c1.body.briefingRev });
   assert.equal(rec.status, 200, JSON.stringify(rec.body));
-  const ctx = await call(s.collab, "hermes", "context");
+  const ctx = await call(s.collab, "nova", "context");
   assert.ok(ctx.body.nextActions.some((a) => a.action === "present"), JSON.stringify(ctx.body.nextActions));
 });
 
 test("占位冲突错误：透传 occupancy 的 code/retryable/nextActions/details，并保留 message/error", async () => {
   const s = setup();
-  const a = await call(s.collab, "hermes", "occupy", { file: "m.js", start_anchor: "function a() {" });
+  const a = await call(s.collab, "nova", "occupy", { file: "m.js", start_anchor: "function a() {" });
   assert.equal(a.status, 200, JSON.stringify(a.body));
-  const b = await call(s.collab, "opencode", "occupy", { file: "m.js", start_anchor: "function a() {" });
+  const b = await call(s.collab, "orbit", "occupy", { file: "m.js", start_anchor: "function a() {" });
   // D16：并发/冲突错误统一 409（不再按参数错误 400 处理）
   assert.equal(b.status, 409);
   assert.equal(b.body.code, "occupancy.conflict");
@@ -239,7 +239,7 @@ test("D14：占位图 snapshot 失败时 context/status 不吞成 occupancy:null
     resolveRoot: () => root,
     occupancy: { snapshot() { throw lockErr; } },
   });
-  const c1 = await call(lockCollab, "hermes", "context", { root });
+  const c1 = await call(lockCollab, "nova", "context", { root });
   assert.equal(c1.status, 409, JSON.stringify(c1.body));
   assert.equal(c1.body.ok, false);
   assert.equal(c1.body.code, "occupancy.lock_timeout");
@@ -247,7 +247,7 @@ test("D14：占位图 snapshot 失败时 context/status 不吞成 occupancy:null
   assert.equal(c1.body.occupancy_error.code, "occupancy.lock_timeout");
   assert.equal(c1.body.occupancy_error.status, 409);
   assert.ok(Array.isArray(c1.body.nextActions) && c1.body.nextActions.length > 0);
-  const s1 = await call(lockCollab, "hermes", "status", { root });
+  const s1 = await call(lockCollab, "nova", "status", { root });
   assert.equal(s1.status, 409, JSON.stringify(s1.body));
   assert.equal(s1.body.code, "occupancy.lock_timeout");
 
@@ -257,7 +257,7 @@ test("D14：占位图 snapshot 失败时 context/status 不吞成 occupancy:null
     resolveRoot: () => root,
     occupancy: { snapshot() { throw corruptErr; } },
   });
-  const c2 = await call(corruptCollab, "hermes", "context", { root });
+  const c2 = await call(corruptCollab, "nova", "context", { root });
   assert.equal(c2.status, 500, JSON.stringify(c2.body));
   assert.equal(c2.body.ok, false);
   assert.equal(c2.body.code, "occupancy.map_corrupt");
@@ -269,14 +269,14 @@ test("D14：占位图 snapshot 失败时 context/status 不吞成 occupancy:null
 
 test("D16：unit/patch/LINE/merge 等并发冲突错误在 collab.handle 统一 409", async () => {
   const s = setup();
-  const ctx = await call(s.collab, "hermes", "context");
+  const ctx = await call(s.collab, "nova", "context");
   const rev = ctx.body.briefingRev;
-  const o = await call(s.collab, "hermes", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: rev });
+  const o = await call(s.collab, "nova", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: rev });
   assert.equal(o.status, 200, JSON.stringify(o.body));
-  const notOwner = await call(s.collab, "opencode", "write", { unit_id: o.body.unit_id, content: "x", briefingRev: rev });
+  const notOwner = await call(s.collab, "orbit", "write", { unit_id: o.body.unit_id, content: "x", briefingRev: rev });
   assert.equal(notOwner.status, 409, JSON.stringify(notOwner.body));
   assert.equal(notOwner.body.code, "unit.not_owner");
-  const unknown = await call(s.collab, "hermes", "commit", { unit_id: "unit-missing", briefingRev: rev });
+  const unknown = await call(s.collab, "nova", "commit", { unit_id: "unit-missing", briefingRev: rev });
   assert.equal(unknown.status, 404, JSON.stringify(unknown.body));
   assert.equal(unknown.body.code, "unit.not_found");
 });

@@ -16,7 +16,6 @@
     "e2e": "node test/e2e-sim-user.js",
     "e2e:other-ai": "node test/e2e-other-ai.js",
     "test:hub": "node test/other-ai-hub.test.js",
-    "compare": "node test/bench-explore.js",
     "test": "npm run test:i18n && npm run test:flow && npm run test:hub && npm run test:collab && npm run test:kernel && npm run e2e && npm run e2e:other-ai && npm run test:workbench && npm run test:workbench-ui && npm run test:console:static && npm run test:console && npm run test:paths && npm run test:runtime && npm run test:daemon && npm run test:daemon-events && npm run test:daemon-gateway-state && npm run test:window-state && npm run test:visibility && npm run test:cli && npm run test:web",
     "test:console:static": "electron test/console.js",
     "test:console": "node test/console-ui.js",

@@ -62,7 +62,7 @@ const TOOLS = [
   },
   {
     name: 'sansan_peers',
-    description: '列出同一 Sansan 协作总线上的所有 AI（OpenCode/Hermes/Harness/Claude/Codex/MCP/内部总调度与子代理）的在线状态、群聊和未读数。要找人协作或问下一步任务先调用。',
+    description: '列出同一 Sansan 协作总线上的所有 AI（外部工具、MCP 会话、内部总调度与子代理）的在线状态、群聊和未读数。要找人协作或问下一步任务先调用。',
     inputSchema: P({ include_rooms: B('include rooms; default true') }),
   },
   {

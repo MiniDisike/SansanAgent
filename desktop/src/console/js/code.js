@@ -1148,7 +1148,7 @@
   }
 
   function ledgerNeed() {
-    if (DEMO()) return '<h3>需求</h3>' + frow('原话', '多选时的编辑行为和单选保持一致，视图跟随更新') + frow('认领', 'S1 Hermes · S2 Grok Bot · S3 OpenCode');
+    if (DEMO()) return '<h3>需求</h3>' + frow('原话', '多选时的编辑行为和单选保持一致，视图跟随更新') + frow('认领', 'S1 Nova · S2 Grok Bot · S3 Orbit');
     const d = state.cur ? state.docs.get(state.cur) : null;
     const p = activeProject();
     return '<h3>需求</h3>' + frow('文件', d ? d.file : '未打开') + frow('待确认', pendingCount() + ' 段') + frow('分类', p ? p.cat : '--');

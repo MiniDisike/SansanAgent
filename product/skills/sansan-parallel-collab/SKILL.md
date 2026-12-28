@@ -23,16 +23,16 @@ whenToUse: 要修改项目文件、要和其它 AI/子代理同时改同一个�
 ## 同伴通信
 
 - `collab_peers`：列出同一总线的内部/外部 AI、在线状态、群聊与未读数。
-- `collab_send({to: "OpenCode", text: "..."})`：单聊；`to: "coordinator"` 找总调度。
+- `collab_send({to: "Nova", text: "..."})`：单聊；`to: "coordinator"` 找总调度。
 - `collab_send({to: "...", text: "...", expects_reply: true, wait_ms: 15000})`：提问并等答复；超时/目标离线且 `fallback` 未关闭时，总线自动发 `[Sansan 协作兜底]` 给总调度。
 - 回复别人时带 `reply_to`（对方的 message id 或 `req-xxxx`）；收到消息用 `collab_inbox`；不要在同一对话链重复发相同提问。
-- 群聊：`collab_rooms({action:"create", name:"...", members:["OpenCode"]})`，之后 `collab_send({room:"<id或名称>", text:"..."})`。
+- 群聊：`collab_rooms({action:"create", name:"...", members:["Nova"]})`，之后 `collab_send({room:"<id或名称>", text:"..."})`。
 
 ## 冲突示例
 
 ```text
-occupy("src/foo.ts", "export function parseConfig(") → 400 occupancy.conflict（blocking_units 里是 OpenCode 的 unit）
-→ collab_send({to:"OpenCode", text:"你占着 parseConfig；我改 render，你改完 parseConfig 告诉我", expects_reply:true, wait_ms:15000})
+occupy("src/foo.ts", "export function parseConfig(") → 400 occupancy.conflict（blocking_units 里是 Nova 的 unit）
+→ collab_send({to:"Nova", text:"你占着 parseConfig；我改 render，你改完 parseConfig 告诉我", expects_reply:true, wait_ms:15000})
 → 同时 occupy("src/foo.ts", "export function render(") 并提交
 ```
 

@@ -47,38 +47,38 @@ test("显式 root 下相对 file 按请求 root 解析；缺文件 file.not_foun
   fs.writeFileSync(rolesFile, JSON.stringify({ currentId: "rp", projects: [{ id: "rp", path: rolesRoot }] }));
   try {
     const s = setup();
-    const ctx = await call(s.collab, "hermes", "context", { root: reqRoot });
+    const ctx = await call(s.collab, "nova", "context", { root: reqRoot });
     assert.equal(ctx.status, 200, JSON.stringify(ctx.body));
     assert.equal(ctx.body.rootMismatch.code, "root.mismatch");
     const rev = ctx.body.briefingRev;
-    const o = await call(s.collab, "hermes", "occupy", { root: reqRoot, file: "m.js", start_anchor: "function a() {", briefingRev: rev });
+    const o = await call(s.collab, "nova", "occupy", { root: reqRoot, file: "m.js", start_anchor: "function a() {", briefingRev: rev });
     assert.equal(o.status, 200, JSON.stringify(o.body));
     assert.equal(o.body.file, path.join(reqRoot, "m.js"));
-    const w = await call(s.collab, "hermes", "write", { root: reqRoot, unit_id: o.body.unit_id, content: "function a() {\n  return 9;\n}", briefingRev: rev });
+    const w = await call(s.collab, "nova", "write", { root: reqRoot, unit_id: o.body.unit_id, content: "function a() {\n  return 9;\n}", briefingRev: rev });
     assert.equal(w.status, 200, JSON.stringify(w.body));
-    const c = await call(s.collab, "hermes", "commit", { root: reqRoot, unit_id: o.body.unit_id, briefingRev: rev });
+    const c = await call(s.collab, "nova", "commit", { root: reqRoot, unit_id: o.body.unit_id, briefingRev: rev });
     assert.equal(c.status, 200, JSON.stringify(c.body));
     assert.match(fs.readFileSync(path.join(reqRoot, "m.js"), "utf8"), /return 9;/);
     assert.doesNotMatch(fs.readFileSync(path.join(rolesRoot, "m.js"), "utf8"), /return 9;/);
 
     fs.rmSync(path.join(reqRoot, "m.js"));
-    const miss = await call(s.collab, "hermes", "occupy", { root: reqRoot, file: "m.js", start_anchor: "function a() {", briefingRev: rev });
+    const miss = await call(s.collab, "nova", "occupy", { root: reqRoot, file: "m.js", start_anchor: "function a() {", briefingRev: rev });
     assert.equal(miss.status, 404, JSON.stringify(miss.body));
     assert.equal(miss.body.code, "file.not_found");
     assert.equal(miss.body.resolved, path.join(reqRoot, "m.js"));
     assert.ok(fs.readFileSync(path.join(rolesRoot, "m.js"), "utf8").includes("function a() {"));
 
-    const outside = await call(s.collab, "hermes", "occupy", { root: reqRoot, file: path.join(rolesRoot, "m.js"), start_anchor: "function a() {", briefingRev: rev });
+    const outside = await call(s.collab, "nova", "occupy", { root: reqRoot, file: path.join(rolesRoot, "m.js"), start_anchor: "function a() {", briefingRev: rev });
     assert.equal(outside.status, 400, JSON.stringify(outside.body));
     assert.equal(outside.body.code, "root.mismatch");
 
-    const badFile = await call(s.collab, "hermes", "occupy", { root: reqRoot, start_anchor: "x", briefingRev: rev });
+    const badFile = await call(s.collab, "nova", "occupy", { root: reqRoot, start_anchor: "x", briefingRev: rev });
     assert.equal(badFile.status, 400, JSON.stringify(badFile.body));
     assert.equal(badFile.body.code, "invalid_param");
 
     const notDir = path.join(base, "not-a-dir.txt");
     fs.writeFileSync(notDir, "x");
-    const badRoot = await call(s.collab, "hermes", "context", { root: notDir });
+    const badRoot = await call(s.collab, "nova", "context", { root: notDir });
     assert.equal(badRoot.status, 400, JSON.stringify(badRoot.body));
     assert.equal(badRoot.body.code, "root.not_found");
   } finally {
@@ -89,12 +89,12 @@ test("显式 root 下相对 file 按请求 root 解析；缺文件 file.not_foun
 test("write_patch 被拒默认 409 patch.rejected 且草稿不变；partial:true 才部分应用", async () => {
   resetMap();
   const s = setup();
-  const ctx = await call(s.collab, "hermes", "context");
+  const ctx = await call(s.collab, "nova", "context");
   const rev = ctx.body.briefingRev;
-  const o = await call(s.collab, "hermes", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: rev });
+  const o = await call(s.collab, "nova", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: rev });
   assert.equal(o.status, 200, JSON.stringify(o.body));
   const initialDraft = "function a() {\n  const x = 1;\n  return x;\n}";
-  const bad = await call(s.collab, "hermes", "write_patch", {
+  const bad = await call(s.collab, "nova", "write_patch", {
     unit_id: o.body.unit_id,
     patch: [{ start: 99, lines: ["+x"] }, { start: 3, lines: ["+  const z = 9;"] }],
     briefingRev: rev,
@@ -109,7 +109,7 @@ test("write_patch 被拒默认 409 patch.rejected 且草稿不变；partial:true
   assert.ok(bad.body.nextActions.some((x) => x.includes("partial:true")));
   assert.equal(occ.snapshot().units[o.body.unit_id].draft, initialDraft);
 
-  const partial = await call(s.collab, "hermes", "write_patch", {
+  const partial = await call(s.collab, "nova", "write_patch", {
     unit_id: o.body.unit_id,
     partial: true,
     patch: [{ start: 99, lines: ["+x"] }, { start: 3, lines: ["+  const z = 9;"] }],
@@ -125,22 +125,22 @@ test("write_patch 被拒默认 409 patch.rejected 且草稿不变；partial:true
 test("release/commit 稳定机器码：committed 409 unit.committed 且 release 不改状态；未知单元 404 unit.not_found", async () => {
   resetMap();
   const s = setup();
-  const ctx = await call(s.collab, "hermes", "context");
+  const ctx = await call(s.collab, "nova", "context");
   const rev = ctx.body.briefingRev;
-  const o = await call(s.collab, "hermes", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: rev });
-  await call(s.collab, "hermes", "write", { unit_id: o.body.unit_id, content: "function a() {\n  return 5;\n}", briefingRev: rev });
-  const c1 = await call(s.collab, "hermes", "commit", { unit_id: o.body.unit_id, briefingRev: rev });
+  const o = await call(s.collab, "nova", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: rev });
+  await call(s.collab, "nova", "write", { unit_id: o.body.unit_id, content: "function a() {\n  return 5;\n}", briefingRev: rev });
+  const c1 = await call(s.collab, "nova", "commit", { unit_id: o.body.unit_id, briefingRev: rev });
   assert.equal(c1.status, 200, JSON.stringify(c1.body));
-  const c2 = await call(s.collab, "hermes", "commit", { unit_id: o.body.unit_id, briefingRev: rev });
+  const c2 = await call(s.collab, "nova", "commit", { unit_id: o.body.unit_id, briefingRev: rev });
   assert.equal(c2.status, 409, JSON.stringify(c2.body));
   assert.equal(c2.body.ok, false);
   assert.equal(c2.body.code, "unit.committed");
   assert.ok(Array.isArray(c2.body.nextActions) && c2.body.nextActions.length > 0);
-  const rel = await call(s.collab, "hermes", "release", { unit_id: o.body.unit_id, briefingRev: rev });
+  const rel = await call(s.collab, "nova", "release", { unit_id: o.body.unit_id, briefingRev: rev });
   assert.equal(rel.status, 409, JSON.stringify(rel.body));
   assert.equal(rel.body.code, "unit.committed");
   assert.equal(occ.snapshot().units[o.body.unit_id].status, "committed");
-  const unk = await call(s.collab, "hermes", "commit", { unit_id: "unit-unknown", briefingRev: rev });
+  const unk = await call(s.collab, "nova", "commit", { unit_id: "unit-unknown", briefingRev: rev });
   assert.equal(unk.status, 404, JSON.stringify(unk.body));
   assert.equal(unk.body.code, "unit.not_found");
 });
@@ -148,12 +148,12 @@ test("release/commit 稳定机器码：committed 409 unit.committed 且 release 
 test("commit 遇盘外改动 → 409 unit.stale；release 后重新 occupy 恢复；overwrite:true 明示覆盖", async () => {
   resetMap();
   const s = setup();
-  const ctx = await call(s.collab, "hermes", "context");
+  const ctx = await call(s.collab, "nova", "context");
   const rev = ctx.body.briefingRev;
-  const o = await call(s.collab, "hermes", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: rev });
-  await call(s.collab, "hermes", "write", { unit_id: o.body.unit_id, content: "function a() {\n  return 7;\n}", briefingRev: rev });
+  const o = await call(s.collab, "nova", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: rev });
+  await call(s.collab, "nova", "write", { unit_id: o.body.unit_id, content: "function a() {\n  return 7;\n}", briefingRev: rev });
   fs.writeFileSync(s.file, s.read().replace("  return x;", "  return x; // external"));
-  const stale = await call(s.collab, "hermes", "commit", { unit_id: o.body.unit_id, briefingRev: rev });
+  const stale = await call(s.collab, "nova", "commit", { unit_id: o.body.unit_id, briefingRev: rev });
   assert.equal(stale.status, 409, JSON.stringify(stale.body));
   assert.equal(stale.body.ok, false);
   assert.equal(stale.body.code, "unit.stale");
@@ -163,24 +163,24 @@ test("commit 遇盘外改动 → 409 unit.stale；release 后重新 occupy 恢�
   assert.match(s.read(), /external/);
   assert.equal(occ.snapshot().units[o.body.unit_id].status, "occupied");
 
-  const rel = await call(s.collab, "hermes", "release", { unit_id: o.body.unit_id, briefingRev: rev });
+  const rel = await call(s.collab, "nova", "release", { unit_id: o.body.unit_id, briefingRev: rev });
   assert.equal(rel.status, 200, JSON.stringify(rel.body));
-  const o2 = await call(s.collab, "hermes", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: rev });
+  const o2 = await call(s.collab, "nova", "occupy", { file: "m.js", start_anchor: "function a() {", briefingRev: rev });
   assert.equal(o2.status, 200, JSON.stringify(o2.body));
-  await call(s.collab, "hermes", "write", { unit_id: o2.body.unit_id, content: "function a() {\n  const x = 1;\n  return x; // external\n}", briefingRev: rev });
-  const c2 = await call(s.collab, "hermes", "commit", { unit_id: o2.body.unit_id, briefingRev: rev });
+  await call(s.collab, "nova", "write", { unit_id: o2.body.unit_id, content: "function a() {\n  const x = 1;\n  return x; // external\n}", briefingRev: rev });
+  const c2 = await call(s.collab, "nova", "commit", { unit_id: o2.body.unit_id, briefingRev: rev });
   assert.equal(c2.status, 200, JSON.stringify(c2.body));
 
   const s2 = setup();
-  const ctx2 = await call(s2.collab, "opencode", "context");
+  const ctx2 = await call(s2.collab, "orbit", "context");
   const rev2 = ctx2.body.briefingRev;
-  const o3 = await call(s2.collab, "opencode", "occupy", { file: "m.js", start_anchor: "function b() {", briefingRev: rev2 });
-  await call(s2.collab, "opencode", "write", { unit_id: o3.body.unit_id, content: "function b() {\n  return 8;\n}", briefingRev: rev2 });
+  const o3 = await call(s2.collab, "orbit", "occupy", { file: "m.js", start_anchor: "function b() {", briefingRev: rev2 });
+  await call(s2.collab, "orbit", "write", { unit_id: o3.body.unit_id, content: "function b() {\n  return 8;\n}", briefingRev: rev2 });
   fs.writeFileSync(s2.file, s2.read().replace("  return 2;", "  return 2; // ext"));
-  const stale2 = await call(s2.collab, "opencode", "commit", { unit_id: o3.body.unit_id, briefingRev: rev2 });
+  const stale2 = await call(s2.collab, "orbit", "commit", { unit_id: o3.body.unit_id, briefingRev: rev2 });
   assert.equal(stale2.status, 409, JSON.stringify(stale2.body));
   assert.equal(stale2.body.code, "unit.stale");
-  const over = await call(s2.collab, "opencode", "commit", { unit_id: o3.body.unit_id, overwrite: true, briefingRev: rev2 });
+  const over = await call(s2.collab, "orbit", "commit", { unit_id: o3.body.unit_id, overwrite: true, briefingRev: rev2 });
   assert.equal(over.status, 200, JSON.stringify(over.body));
   assert.equal(over.body.overwrite, true);
   assert.match(s2.read(), /return 8;/);

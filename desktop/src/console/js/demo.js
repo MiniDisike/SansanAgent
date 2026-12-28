@@ -1,16 +1,16 @@
 'use strict';
 
-
-
+/* 演示数据：只在没有桌面桥（静态打开）或显式 ?demo 时使用。
+   正式运行时不加载任何演示内容。 */
 (function () {
   const SC = window.SansanConsole;
   const hasDesk = !!window.sansanDesktop;
   const explicit = /(?:\?|&|#)demo(?:=1)?(?:&|$)/.test(location.search + location.hash);
 
   const AG = {
-    H: { n: 'Hermes', c: 'var(--violet)', hex: '#7a5fc4', k: 'H' },
+    H: { n: 'Nova', c: 'var(--violet)', hex: '#7a5fc4', k: 'H' },
     G: { n: 'Grok Bot', c: 'var(--cobalt)', hex: '#3768c8', k: 'G' },
-    O: { n: 'OpenCode', c: 'var(--green)', hex: '#2c8a68', k: 'O' },
+    O: { n: 'Orbit', c: 'var(--green)', hex: '#2c8a68', k: 'O' },
     C: { n: 'Codex CLI', c: 'var(--amber)', hex: '#b5832c', k: 'C' },
     用户: { n: '用户', c: 'var(--amber)', hex: '#b5832c', k: '用' },
   };
@@ -107,8 +107,8 @@
   ];
 
   const PREVIEW = {
-    'block-history': ['{"id":"AA012-1-123","agent":"Hermes","at":"2026-12-21T16:41:08+08:00",', '  "file":"src/editor.rs","range":[842,859],"lines":18,"pad":1,', '  "replaced":"        if self.multi_select && sel.range_count() > 1 {",', '  "with":"        if self.multi_select {"}', '{"id":"AA012-1-122","agent":"Grok Bot","at":"2026-12-21T16:12:40+08:00",', '  "file":"src/editor.rs","range":[842,859],"lines":18,"pad":2}', '{"id":"AA012-1-121","agent":"Hermes","at":"2026-12-21T15:58:02+08:00",', '  "file":"src/editor.rs","range":[842,859],"lines":18,"pad":3}'],
-    annotations: ['# editor.rs', '', '## AA012 handle_selection', '- 多选与单选共用 update_multi_selection 路径', '- 空选区提前返回，避免 viewport 无效刷新', '', '## AA011 clear_selection', '- 由 OpenCode 封板，S0 只读', '- 行预算 8，占位 1'],
+    'block-history': ['{"id":"AA012-1-123","agent":"Nova","at":"2026-12-21T16:41:08+08:00",', '  "file":"src/editor.rs","range":[842,859],"lines":18,"pad":1,', '  "replaced":"        if self.multi_select && sel.range_count() > 1 {",', '  "with":"        if self.multi_select {"}', '{"id":"AA012-1-122","agent":"Grok Bot","at":"2026-12-21T16:12:40+08:00",', '  "file":"src/editor.rs","range":[842,859],"lines":18,"pad":2}', '{"id":"AA012-1-121","agent":"Nova","at":"2026-12-21T15:58:02+08:00",', '  "file":"src/editor.rs","range":[842,859],"lines":18,"pad":3}'],
+    annotations: ['# editor.rs', '', '## AA012 handle_selection', '- 多选与单选共用 update_multi_selection 路径', '- 空选区提前返回，避免 viewport 无效刷新', '', '## AA011 clear_selection', '- 由 Orbit 封板，S0 只读', '- 行预算 8，占位 1'],
     'production-docs': ['# 工作台设计', '', '## 左栏', '上栏：调度分组 / 本地 AI 条幅', '下栏：工程文件集群，可铺满', '', '## 代码块标号', '分类 + 序号 - 版本 - 修改次数', '确认后次数 +1，新代码区自动新序号'],
   };
 
@@ -121,9 +121,9 @@
       { label: '行数守恒', value: '100%', sub: '', color: 'var(--green)', spark: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9] },
     ],
     tracks: [
-      { k: 'H', name: 'Hermes', sub: '本地 · qwen3-coder', spans: [[2, 18], [24, 30], [60, 82, 1]], file: 'editor.rs', n: '42', live: 1 },
+      { k: 'H', name: 'Nova', sub: '本地 · qwen3-coder', spans: [[2, 18], [24, 30], [60, 82, 1]], file: 'editor.rs', n: '42', live: 1 },
       { k: 'G', name: 'Grok Bot', sub: '远端 · MCP', spans: [[8, 22], [36, 51], [66, 84, 1]], file: 'selection.rs', n: '17', live: 1 },
-      { k: 'O', name: 'OpenCode', sub: '本地 · stdio', spans: [[12, 26], [40, 58], [62, 79]], file: 'render.rs', n: '9', live: 1 },
+      { k: 'O', name: 'Orbit', sub: '本地 · stdio', spans: [[12, 26], [40, 58], [62, 79]], file: 'render.rs', n: '9', live: 1 },
       { k: 'C', name: 'Codex CLI', sub: '未连接', spans: [[4, 12]], file: '—', n: '0', live: 0 },
     ],
     matrixFiles: ['editor.rs', 'selection.rs', 'render.rs', 'ime.rs', 'atlas.rs', 'plugin.rs'],
@@ -141,7 +141,7 @@
     user: '多选时的编辑行为和单选保持一致，视图跟随更新，别动 render.rs 以外的渲染逻辑。',
     steps: [
       { kind: 'done', title: '检索相关文件', time: '0:42', tools: [['grep', 'multi_select · src/**', '14'], ['read', 'src/editor.rs  L800–900', '2.1k']] },
-      { kind: 'done', title: '分段派发', time: '1:05', tools: [['S1', 'editor.rs 842–859 → Hermes'], ['S2', 'selection.rs 31–88 → Grok Bot'], ['S3', 'render.rs 210–244 → OpenCode']] },
+      { kind: 'done', title: '分段派发', time: '1:05', tools: [['S1', 'editor.rs 842–859 → Nova'], ['S2', 'selection.rs 31–88 → Grok Bot'], ['S3', 'render.rs 210–244 → Orbit']] },
       { kind: 'run', title: '修改 editor.rs', time: '1:48', tools: [['patch', 'AA012 handle_selection', '+4 −3'], ['lines', '预算 18 · 占位 1', '守恒']], progress: 64 },
       { kind: 'wait', title: '运行测试' },
       { kind: 'wait', title: '确认并封板' },
@@ -225,19 +225,19 @@
         base.splice(Math.max(0, base.length - 1), 0, '        self.viewport.mark_dirty(Region::Selection);');
       }
       return [
-        { by: 'OpenCode', ago: 48, kind: '历史', body: base },
-        { by: 'Hermes', ago: 8, kind: 'active', body: cur },
+        { by: 'Orbit', ago: 48, kind: '历史', body: base },
+        { by: 'Nova', ago: 8, kind: 'active', body: cur },
         { by: 'Grok Bot', ago: 4, kind: '提案', body: demoReplaceLine(cur, 'self.ranges.clear();', 'self.ranges.truncate(0);') },
         { by: 'Codex CLI', ago: 1, kind: '提案', body: demoInsertAfter(cur, 'self.ranges.clear();', '        self.viewport.mark_dirty(Region::Selection);') },
       ];
     }
     if (id === 'AA012') {
       return [
-        { by: 'OpenCode', ago: 55, kind: '历史', body: demoReplaceLine(cur, 'if self.multi_select {', 'if self.multi_select && sel.range_count() > 1 {') },
+        { by: 'Orbit', ago: 55, kind: '历史', body: demoReplaceLine(cur, 'if self.multi_select {', 'if self.multi_select && sel.range_count() > 1 {') },
         { by: 'Grok Bot', ago: 36, kind: '历史', body: demoReplaceLine(cur, 'self.update_multi_selection(&sel);', 'self.update_multi_selection(sel);') },
-        { by: 'Hermes', ago: 10, kind: 'active', body: cur },
+        { by: 'Nova', ago: 10, kind: 'active', body: cur },
         { by: 'Grok Bot', ago: 6, kind: '提案', body: demoReplaceLine(cur, 'if sel.is_empty() {', 'if sel.is_empty() || sel.range_count() == 0 {') },
-        { by: 'OpenCode', ago: 3, kind: '提案', body: demoInsertAfter(cur, 'self.update_multi_selection(&sel);', '            self.ensure_selection_visible();') },
+        { by: 'Orbit', ago: 3, kind: '提案', body: demoInsertAfter(cur, 'self.update_multi_selection(&sel);', '            self.ensure_selection_visible();') },
         { by: 'Codex CLI', ago: 1, kind: '提案', body: demoReplaceLine(cur, 'self.notify_selection_changed();', 'self.notify_selection_changed(); // 批量通知') },
       ];
     }
@@ -247,12 +247,12 @@
       return [
         { by: 'Grok Bot', ago: 32, kind: '历史', body: base.length ? base : cur },
         { by: 'Grok Bot', ago: 9, kind: 'active', body: cur },
-        { by: 'Hermes', ago: 2, kind: '提案', body: alt },
+        { by: 'Nova', ago: 2, kind: '提案', body: alt },
       ];
     }
     return [
-      { by: 'OpenCode', ago: 24, kind: '历史', body: cur.concat(['        // 备用实现']) },
-      { by: 'Hermes', ago: 9, kind: 'active', body: cur },
+      { by: 'Orbit', ago: 24, kind: '历史', body: cur.concat(['        // 备用实现']) },
+      { by: 'Nova', ago: 9, kind: 'active', body: cur },
       { by: 'Grok Bot', ago: 1, kind: '提案', body: cur.concat(['        // 并行提案']) },
     ];
   }
@@ -378,7 +378,7 @@
         case 'archiveRead':
           return { path: args.path || '', text: (PREVIEW[(args.path || '').split('/')[0]] || []).join('\n') };
         case 'history':
-          return { id: args.id || 'AA012', label: 'AA012-1-123', file: 'editor.rs', ver: 1, mod: 123, total: 123, pending: 0, writers: ['Hermes', 'Grok Bot', 'OpenCode'], missing: false, current: true, entries: (demo.HIST[args.id] || demo.HIST.AA012).map((v, i) => ({ index: i, kind: 'edit', ver: 1, mod: v.c, at: v.t, by: AG[v.a].n, hash: String(i).repeat(8), lines: v.d.length })) };
+          return { id: args.id || 'AA012', label: 'AA012-1-123', file: 'editor.rs', ver: 1, mod: 123, total: 123, pending: 0, writers: ['Nova', 'Grok Bot', 'Orbit'], missing: false, current: true, entries: (demo.HIST[args.id] || demo.HIST.AA012).map((v, i) => ({ index: i, kind: 'edit', ver: 1, mod: v.c, at: v.t, by: AG[v.a].n, hash: String(i).repeat(8), lines: v.d.length })) };
         case 'historyBody':
           return { id: args.id || 'AA012', index: args.index || 0, ver: 1, mod: (demo.HIST[args.id] || demo.HIST.AA012)[args.index || 0].c, at: '', by: '', body: ((demo.HIST[args.id] || demo.HIST.AA012)[args.index || 0].d || []).join('\n') };
         case 'versions': {

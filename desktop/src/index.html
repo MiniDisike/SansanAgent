@@ -420,7 +420,7 @@
       .set-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
       .set-seg button { border: 0; background: var(--paper); color: var(--muted); padding: 5px 14px; font-size: 12px; }
       .set-seg button.on { background: var(--ink); color: var(--paper); font-weight: 600; }
-      /* 模型与 API：参考 OpenCode 的厂商 / 模型选择目录 */
+      /* 模型与 API：厂商 / 模型选择目录 */
       .set-prov-tools { display: flex; flex-direction: column; gap: 6px; }
       .set-search { width: 100%; border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 7px 9px; outline: none; font: inherit; color: var(--ink); }
       .set-search:focus { border-color: var(--ink); }
@@ -4076,7 +4076,7 @@ const owState = {
     expandedPeers: {},
     adding: false,
     addName: "",
-    addKind: "hermes",
+    addKind: "nova",
     addGroup: "本地",
     draft: "",
     sending: false,
@@ -4165,7 +4165,7 @@ function owOaiClip(text, max) {
 }
 
 function owOaiKindLabel(kind) {
-  const map = { hermes: "Hermes", opencode: "OpenCode", claude: "Claude", codex: "Codex", deepseek: "DeepSeek", custom: "本地 AI" };
+  const map = { nova: "Nova", orbit: "Orbit", claude: "Claude", codex: "Codex", deepseek: "DeepSeek", custom: "本地 AI" };
   const k = String(kind || "custom").toLowerCase();
   return map[k] || String(kind || "本地 AI");
 }
@@ -4183,7 +4183,7 @@ function owOaiJoinGuide() {
   const hb = info.heartbeatMs ? Math.max(1, Math.round(info.heartbeatMs / 1000)) : 15;
   return [
     `本地其它AI消息 · 接入地址 ${hub}`,
-    `POST ${hub}/join  {"name":"Hermes","kind":"hermes"}`,
+    `POST ${hub}/join  {"name":"Nova","kind":"nova"}`,
     "→ 返回 { id, token, heartbeatMs }，令牌只在本机回环使用",
     `POST ${hub}/heartbeat  {"id":"…","token":"…"}   每 ${hb} 秒一次`,
     "GET  " + hub + "/inbox?id=…&token=…   只读取发给自己的新消息（每条只投递一次）",
@@ -4697,7 +4697,7 @@ async function owOaiAct(act, ds) {
   if (act === "start-add") {
     o.adding = true;
     o.addName = "";
-    o.addKind = "hermes";
+    o.addKind = "nova";
     o.notice = "";
     o.noticeErr = false;
     owOaiRender(true);

@@ -1222,7 +1222,7 @@ function createPeerBus(options) {
       ],
       example: [
         'curl -s "http://127.0.0.1:<port>/other-ai/bus/peers?id=<id>&token=<token>"',
-        'curl -s -X POST "http://127.0.0.1:<port>/other-ai/bus/send" -H "content-type: application/json" -d \'{"id":"<id>","token":"<token>","to":"OpenCode","text":"请确认 src/foo.ts 的 parseConfig 你改哪一段","expects_reply":true,"wait_ms":15000}\'',
+        'curl -s -X POST "http://127.0.0.1:<port>/other-ai/bus/send" -H "content-type: application/json" -d \'{"id":"<id>","token":"<token>","to":"Nova","text":"请确认 src/foo.ts 的 parseConfig 你改哪一段","expects_reply":true,"wait_ms":15000}\'',
       ],
       limits: {
         maxTextChars: limits.maxTextChars,

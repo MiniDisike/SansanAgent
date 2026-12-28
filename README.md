@@ -163,13 +163,6 @@ Interface language defaults to English and can be switched to Chinese under
   as an MIT snapshot, together with its lobster mascot Clawd, whose identity and soul
   templates are referenced by the workspace templates in `docs/reference/templates`.
   Version and commit are recorded in `VERSION.txt`.
-- **[Hermes Agent](https://github.com/NousResearch/hermes-agent)** (Nous Research, MIT) —
-  the split between a headless agent process and a thin Electron shell, streaming replies,
-  tool activity and cancellation, first-run model onboarding, gateway observability and
-  retry behaviour.
-- **[OpenCode](https://github.com/anomalyco/opencode)** (MIT) — the provider and model
-  selection model derived from models.dev, and the organisation of session, agent, skill,
-  plugin and channel entry points.
 - **Electron**, **Node.js** and the components listed in `desktop/THIRD_PARTY_NOTICES.md`
   and `runtime/THIRD_PARTY_NOTICES.md`.
 

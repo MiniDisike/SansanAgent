@@ -1810,19 +1810,24 @@ function createOtherAiHub(options) {
     const agentKey = cleanName(body.agentKey, '', 60);
     fillToolFields();
     const keyed = agentKey ? peers.find((p) => p.agentKey === agentKey) : null;
+    // 同名席位（含乱码名被迁移后的原始串匹配）：仅在未带 agentKey 的旧客户端路径用于复用/顶号判断。
+    const sameNamePeer =
+      peers.find((p) => p.name.toLowerCase() === name.toLowerCase()) ||
+      (unreadableName(name) ? peers.find((p) => p.rawName && String(p.rawName).toLowerCase() === name.toLowerCase()) : null);
+    // 身份隔离：显式带 agentKey 时只按 agentKey 复用原席位，绝不按同名认领其它身份（另一个 agentKey 或无 key 旧席位）的 peer。
     // forceNew：新建窗口用（同名的旧窗口可能只是改了显示名，不能被认领复用）
     const existing =
       body.forceNew === true
         ? null
-        : keyed ||
-          peers.find((p) => p.name.toLowerCase() === name.toLowerCase()) ||
-          // 乱码名已被迁移成回退名时，按原始串认回原席位，避免同一客户端每次重连都新建窗口。
-          (unreadableName(name) ? peers.find((p) => p.rawName && String(p.rawName).toLowerCase() === name.toLowerCase()) : null);
+        : agentKey
+          ? keyed
+          : sameNamePeer;
     let peer = null;
     let peerExisted = false;
     let replaced = false;
     let reconnect = false;
     let duplicateOf = null;
+    let identityCollision = false;
     if (existing) {
       peerExisted = true;
       if (keyed) {
@@ -1836,7 +1841,15 @@ function createOtherAiHub(options) {
         replaced = replace;
       }
     } else {
-      peer = createPeer(name, kind, group);
+      let newName = name;
+      if (agentKey && body.forceNew !== true && sameNamePeer) {
+        // 不同 agentKey 同名：新建独立窗口并使用唯一名称，旧 peer 的 agentKey/令牌/工位完全不受影响。
+        duplicateOf = sameNamePeer;
+        identityCollision = true;
+        peerExisted = true;
+        newName = uniquePeerName(name);
+      }
+      peer = createPeer(newName, kind, group);
     }
     if (agentKey) peer.agentKey = agentKey;
     // MCP 客户端自报的软件提示（如 claude-code / cursor-vscode）：重连时更新，便于右侧小屏幕匹配本地图标。
@@ -1947,8 +1960,25 @@ function createOtherAiHub(options) {
         toolName: duplicateOf.toolName || duplicateOf.name,
         windowName: duplicateOf.windowName || '',
       };
-      out.hint = '同名席位「' + duplicateOf.name + '」仍在活跃：本次已新建窗口「' + (peer.windowName || '') + '」。若要顶替原席位并继续它的写单元，请带 replace:true 重新 join；下次接入带稳定的 agentKey 可自动复用原席位。';
-      out.nextActions = [{ action: 'join', endpoint: '/other-ai/join', body: { name, kind, replace: true }, reason: '复用原席位 ' + duplicateOf.id + '（旧令牌立即失效）' }];
+      if (identityCollision) {
+        out.identity_collision = true;
+        out.existing_peer.agentKey = duplicateOf.agentKey || null;
+        out.hint =
+          '同名席位「' + duplicateOf.name + '」已属于' + (duplicateOf.agentKey ? '另一个 agentKey' : '其它接入身份') +
+          '：本次已按你的 agentKey 新建独立窗口「' + (peer.windowName || '') + '」，不会复用或覆盖原席位。后续重连请继续带同一个 agentKey；如需区分显示名请换一个 name。';
+        out.nextActions = [
+          {
+            action: 'reuse_agent_key',
+            endpoint: '/other-ai/join',
+            body: { name, kind, agentKey },
+            reason: '继续带同一个 agentKey 重连，只会复用本次新建的独立席位 ' + peer.id + '，不影响同名旧席位',
+          },
+          { action: 'rename', reason: '若不想与其它 AI 同名，可换一个唯一的 name 后重新 join（仍带当前 agentKey）' },
+        ];
+      } else {
+        out.hint = '同名席位「' + duplicateOf.name + '」仍在活跃：本次已新建窗口「' + (peer.windowName || '') + '」。若要顶替原席位并继续它的写单元，请带 replace:true 重新 join；下次接入带稳定的 agentKey 可自动复用原席位。';
+        out.nextActions = [{ action: 'join', endpoint: '/other-ai/join', body: { name, kind, replace: true }, reason: '复用原席位 ' + duplicateOf.id + '（旧令牌立即失效）' }];
+      }
     }
     return out;
   }
@@ -3401,8 +3431,8 @@ function createOtherAiHub(options) {
           ],
           edit: {
             endpoint: 'POST /other-ai/collab/edit',
-            body: ['id', 'token', 'root?', 'file', 'start_anchor', 'end_anchor?', 'alt_start_anchors?', 'content?', 'patch?', 'commit?=true', 'seal?=false', 'overwrite?=false', 'briefingRev?', 'retry_ms?=600', 'max_attempts?=2'],
-            returns: 'status: committed | sealed | draft；冲突时返回 blocking/holder/nextActions，不覆盖；patch 被拒返回 patch.rejected；盘外改动返回 unit.stale（不自动覆盖）。',
+            body: ['id', 'token', 'root?', 'file', 'start_anchor', 'end_anchor?', 'end_inclusive?=true', 'end_exclusive?=false', 'alt_start_anchors?', 'content?', 'patch?', 'commit?=true', 'seal?=false', 'overwrite?=false', 'briefingRev?', 'retry_ms?=600', 'max_attempts?=2'],
+            returns: 'status: committed | sealed | draft；并回执实际写单元范围 global_start_line/global_end_line（1 基，闭区间）、end_inclusive/end_exclusive；冲突时返回 blocking/holder/nextActions，不覆盖；patch 被拒返回 patch.rejected（含拒绝 hunk 与单元内行号）；盘外改动返回 unit.stale（不自动覆盖）。',
           },
           rules: [
             '同文件并行优先：多人/多子代理一起改代码时，优先按函数/标题/独立区段拆写单元并行编辑同一文件，不要只为避免冲突把任务拆成互不相干的文件；最省事的是 POST /other-ai/collab/edit（自动 context/占用/写入/冲突等待/提交）。',
@@ -3410,9 +3440,10 @@ function createOtherAiHub(options) {
             '改文件只走写单元：occupy → write（或 write_patch 局部补丁）→ commit / seal；不要直接覆盖别人占着的段。',
             'seal（局部确定/封板）不改整文件总行数：变短自动补占位注释行；变长且下方有人在写返回 409 LINE_BUDGET_EXCEEDED。',
             '已封板模块只能 takeover 接手（行预算不变），不能 occupy 覆盖。',
-            '写单元范围：不带 end_anchor 时按代码结构判定（大括号配对；Markdown 到下一个同级或更高级标题）；occupy 回执的 unit_line_count 是准确行数。',
+            '写单元范围：不带 end_anchor 时按代码结构判定（大括号配对；Markdown 到下一个同级或更高级标题）。带 end_anchor 时默认 end_inclusive:true（包含 end_anchor 所在整行到行尾）；要排除 end_anchor 所在行传 end_inclusive:false 或 end_exclusive:true（此时结束于该行行首前一个字符，须配 end_anchor，否则 400 invalid_param）。范围为空返回 400 anchor.empty_range；成功回执带 global_start_line/global_end_line（1 基闭区间）、end_inclusive/end_exclusive 与 unit_line_count。',
+            'content 写单元必须非空（空字符串/仅空白返回 400 invalid_param，reason=empty_content，不产生空写单元）；需删除内容时请写保留的最小内容或 release。patch 的 hunk 行号是单元内 1 基行号（不是文件全局行号）；write_patch 默认全有或全无，partial:true 才部分应用。',
             '两种有效期：接入令牌约 45 秒无活动失效（heartbeat / refresh 续期）；写单元租约 15 分钟（occupy / write 续期）。令牌失效不等于单元释放。',
-            '令牌丢了：用 join 带 replace:true 回到原席位（id 不变，旧令牌立即失效），即可继续自己名下的写单元；更稳的做法是接入时带稳定的 agentKey，同 key 重连自动复用原席位。同名 re-join 若原席位仍活跃会新建窗口，响应里的 existing_peer / hint 会说明。',
+            '令牌丢了：用 join 带 replace:true 回到原席位（id 不变，旧令牌立即失效），即可继续自己名下的写单元；更稳的做法是接入时带稳定的 agentKey，同 key 重连自动复用原席位。显式传 agentKey 时只按该 agentKey 复用原席位，绝不按同名认领另一 agentKey/旧客户端的席位；若同名席位属于其它身份，会新建独立窗口（唯一名称）并在响应里返回 identity_collision:true、existing_peer、hint 与 nextActions。只有未传 agentKey 的旧客户端在同名且活跃时才会新建窗口/按 replace:true 顶替。',
             '补行与注释：cleanup_pads 清理系统补行（⟪sansan:pad⟫）；read_comments 读注释（reminder / full / ledger）；drop_comments 按编号、范围或类别删注释；活跃写单元内的注释请用 write/write_patch 在草稿里删。',
             '请求体与路径：单次请求 JSON ≤64KB；超限返回 413 request.too_large。大单元改一两行用 write_patch 只发改动 hunk（unit-local 行号），不要整段 write。显式传 root 时相对 file 按该 root 解析；文件不存在返回 404 file.not_found。',
             'write_patch 默认全有或全无：任一 hunk 被拒返回 409 patch.rejected 且草稿不变；确需部分应用显式传 partial:true。',

@@ -95,7 +95,7 @@ function scan(root, options) {
       const parts = rel.split('/');
       const archive = parts[0] === ARCHIVE_NAME;
       const ext = extName(e.name);
-      files.push({ rel, name: e.name, dir: parts.slice(0, -1).join('/'), top: parts.length > 1 ? parts[0] : '', ext, kind: archive ? 'archive' : kindOf(rel, ext), archive, binary: isBinaryName(rel), size: st.size, mtime: Math.round(st.mtimeMs) });
+      files.push({ rel, name: e.name, dir: parts.slice(0, -1).join('/'), top: parts.length > 1 ? parts[0] : '', ext, kind: archive ? 'archive' : kindOf(rel, ext), archive, binary: isBinaryName(rel), size: st.size, mtime: Math.round(st.mtimeMs), ctime: Math.round(st.ctimeMs) });
     }
   }
   files.sort((a, b) => a.rel.localeCompare(b.rel));
@@ -108,6 +108,19 @@ function ignoredRel(rel) {
 
 function watch(root, onChange, options) {
   const delay = (options && options.debounceMs) || 120;
+  const initial = options && Array.isArray(options.initial) ? options.initial : [];
+  const startedAt = Date.now();
+  const known = new Map();
+  const fingerprint = (st) => ({ size: st.size, mtime: Math.round(st.mtimeMs), ctime: Math.round(st.ctimeMs) });
+  const same = (a, b) => !!a && !!b && a.size === b.size && a.mtime === b.mtime && (a.ctime == null || b.ctime == null || a.ctime === b.ctime);
+  for (const f of initial) {
+    if (!f || !f.rel) continue;
+    const rel = toPosix(String(f.rel));
+    const mtime = Number(f.mtime);
+    const ctime = Number(f.ctime);
+    if (!Number.isFinite(mtime) || !Number.isFinite(Number(f.size))) continue;
+    known.set(rel, { size: Number(f.size), mtime: Math.round(mtime), ctime: Number.isFinite(ctime) ? Math.round(ctime) : null });
+  }
   const timers = new Map();
   let watcher = null;
   try {
@@ -120,13 +133,30 @@ function watch(root, onChange, options) {
         rel,
         setTimeout(() => {
           timers.delete(rel);
-          let exists = false;
+          let st = null;
           try {
-            exists = fs.statSync(path.join(root, rel)).isFile();
+            st = fs.statSync(path.join(root, rel));
           } catch (_) {
-            exists = false;
+            st = null;
           }
-          onChange({ rel, event, exists, archive: rel.split('/')[0] === ARCHIVE_NAME });
+          if (!st || !st.isFile()) {
+            if (known.has(rel)) known.delete(rel);
+            onChange({ rel, event, exists: false, archive: rel.split('/')[0] === ARCHIVE_NAME });
+            return;
+          }
+          // Windows 下读取文件更新 atime 也会触发 change；仅 size/mtime/ctime 变化才算改动。
+          const cur = fingerprint(st);
+          const prev = known.get(rel);
+          if (!prev) {
+            known.set(rel, cur);
+            const recent = Math.max(st.mtimeMs, st.ctimeMs, st.birthtimeMs || 0) >= startedAt - 2000;
+            if (!recent) return;
+            onChange({ rel, event, exists: true, archive: rel.split('/')[0] === ARCHIVE_NAME });
+            return;
+          }
+          if (same(prev, cur)) return;
+          known.set(rel, cur);
+          onChange({ rel, event, exists: true, archive: rel.split('/')[0] === ARCHIVE_NAME });
         }, delay),
       );
     });

@@ -109,10 +109,10 @@ let endpoint = { url: '', stdio: externalStdioPath(), node: stdioNode() };
     emit(Object.assign({ type: 'activity' }, rec));
   }
 
-  function watchProject(p) {
+  function watchProject(p, initialFiles) {
     if (watchers.has(p.id)) return;
     const stop = cluster.watch(p.root, (ch) => {
-      if (ch.archive && !ch.exists) return;
+      if (ch.archive) return;
       // 目录事件 / 已删除条目（exists=false）不当作「正在改写的文件」：
       // 写入子文件时递归监听常会附带父目录事件，不能让它顶掉真正要显示的文件。
       if (!ch.exists) return;
@@ -124,7 +124,7 @@ let endpoint = { url: '', stdio: externalStdioPath(), node: stdioNode() };
         type: 'activity', project: p.id, rel: ch.rel, by: '', at: Date.now(), ttl: ACTIVE_MS,
         exists: ch.exists, event: ch.event, action: ch.event, kind: 'external', source: 'watch',
       });
-    });
+    }, { initial: initialFiles });
     watchers.set(p.id, stop);
   }
 
@@ -182,7 +182,7 @@ let endpoint = { url: '', stdio: externalStdioPath(), node: stdioNode() };
     const hot = [];
     const nowMs = Date.now();
     for (const v of activity.values()) if (v.project === p.id && nowMs - v.at < ACTIVE_MS) hot.push(v);
-    watchProject(p);
+    watchProject(p, res.files);
     return Object.assign(res, { project: p, stats, writers, active: hot });
   }
 

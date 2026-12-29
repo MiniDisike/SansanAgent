@@ -71,7 +71,13 @@ export default definePluginEntry({
                   description: "Unique substring at the start of the unit (e.g. export function greet().",
                 }),
                 end_anchor: Type.Optional(Type.String({
-                  description: "Optional unique substring on the last line of the unit; overrides automatic range detection.",
+                  description: "Optional unique substring on the last line of the unit; overrides automatic range detection. 默认包含 end_anchor 所在整行到行尾。",
+                })),
+                end_inclusive: Type.Optional(Type.Boolean({
+                  description: "默认 true：包含 end_anchor 所在行到行尾；false 表示不包含 end_anchor 所在行（范围在上一行行尾结束）。",
+                })),
+                end_exclusive: Type.Optional(Type.Boolean({
+                  description: "默认 false；true 等价于 end_inclusive:false：不包含 end_anchor 所在行。与 end_inclusive 冲突或未传 end_anchor 时返回 400。",
                 })),
                 lease_ms: Type.Optional(Type.Integer({ minimum: 1000 })),
               }),
@@ -83,6 +89,8 @@ export default definePluginEntry({
                       file: params.file,
                       startAnchor: params.start_anchor,
                       endAnchor: params.end_anchor,
+                      endInclusive: params.end_inclusive,
+                      endExclusive: params.end_exclusive,
                       leaseMs: params.lease_ms,
                       workspaceDir,
                     }),
@@ -96,10 +104,10 @@ export default definePluginEntry({
               name: "write_unit",
               label: "Write occupied unit",
               description:
-                "Replace the occupied unit's draft. Line 1 is always the first line of this occupancy, not the file's global line number. Does not commit to disk.",
+                "Replace the occupied unit's draft. Line 1 is always the first line of this occupancy, not the file's global line number. Does not commit to disk. content 必须是字符串且归一化后不能为空（空内容/仅换行返回 400）。",
               parameters: Type.Object({
                 unit_id: Type.String(),
-                content: Type.String({ description: "Full unit text. First line is unit-local line 1." }),
+                content: Type.String({ description: "Full unit text (non-empty). First line is unit-local line 1." }),
               }),
               async execute(_id, params) {
                 try {

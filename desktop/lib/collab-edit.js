@@ -164,10 +164,16 @@ function shapeConflict(res, { agentId, anchor, file, root, input }) {
   });
 }
 
+function anchorText(v) {
+  // 锚点按原文精确匹配：保留多行锚点/首行缩进/内部空白，只拒绝空或纯空白。
+  if (typeof v !== 'string' || !v.trim()) return '';
+  return v;
+}
+
 function anchorsOf(input) {
   const out = [];
   const add = (v) => {
-    const s = cleanStr(v);
+    const s = anchorText(v);
     if (s && !out.includes(s)) out.push(s);
   };
   add(input.start_anchor);
@@ -188,7 +194,24 @@ async function editUnit({ collab, agentId, input, sleepImpl }) {
   if (!file) return fail(400, 'edit.file_required', '缺少 file');
   const candidates = anchorsOf(inp);
   if (!candidates.length) return fail(400, 'edit.anchor_required', '缺少 start_anchor（字符串）');
-  const hasContent = typeof inp.content === 'string' && inp.content.length > 0;
+  const contentProvided = inp.content !== undefined;
+  if (contentProvided) {
+    if (typeof inp.content !== 'string') {
+      return fail(400, 'invalid_param', 'content 必须是字符串（当前为 ' + (Array.isArray(inp.content) ? 'array' : inp.content === null ? 'null' : typeof inp.content) + '）', {
+        param: 'content',
+        reason: 'invalid_type',
+        nextActions: ['传完整单元文本字符串作为 content', '或改用 patch 传局部改动'],
+      });
+    }
+    if (!inp.content.replace(/\r\n?/g, '\n').trim()) {
+      return fail(400, 'edit.content_empty', 'content 不能为空字符串或仅换行/空白', {
+        param: 'content',
+        reason: 'empty_content',
+        nextActions: ['传完整的非空单元文本作为 content', '或改用 patch 传局部改动'],
+      });
+    }
+  }
+  const hasContent = contentProvided && typeof inp.content === 'string' && inp.content.length > 0;
   const hasPatch = (typeof inp.patch === 'string' && inp.patch.trim().length > 0) || (Array.isArray(inp.patch) && inp.patch.length > 0);
   if (hasContent === hasPatch) return fail(400, 'edit.content_required', 'content 与 patch 必须且只能传一个');
   const commit = inp.commit !== false;
@@ -264,6 +287,8 @@ async function editUnit({ collab, agentId, input, sleepImpl }) {
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       const body = { file, start_anchor: anchor };
       if (inp.end_anchor !== undefined && inp.end_anchor !== null) body.end_anchor = inp.end_anchor;
+      if (inp.end_inclusive !== undefined && inp.end_inclusive !== null) body.end_inclusive = inp.end_inclusive;
+      if (inp.end_exclusive !== undefined && inp.end_exclusive !== null) body.end_exclusive = inp.end_exclusive;
       if (inp.lease_ms !== undefined && inp.lease_ms !== null) body.lease_ms = inp.lease_ms;
       const r = await callFresh('occupy', body);
       if (okResult(r)) {
@@ -303,6 +328,14 @@ async function editUnit({ collab, agentId, input, sleepImpl }) {
     return fail(400, 'edit.occupy_failed', '占用写单元失败');
   }
 
+  const occBody = occ.body || {};
+  const rangeFields = {
+    global_start_line: occBody.global_start_line != null ? occBody.global_start_line : null,
+    global_end_line: occBody.global_end_line != null ? occBody.global_end_line : null,
+    end_inclusive: occBody.end_inclusive !== false,
+    end_exclusive: occBody.end_exclusive === true,
+  };
+
   const writeAction = hasContent ? 'write' : 'write_patch';
   const writeBody = hasContent ? { unit_id: unitId, content: inp.content } : { unit_id: unitId, patch: inp.patch };
   if (!hasContent && inp.partial === true) writeBody.partial = true;
@@ -321,6 +354,7 @@ async function editUnit({ collab, agentId, input, sleepImpl }) {
         file,
         root,
         unit_id: unitId,
+        ...rangeFields,
         applied: wb.applied,
         rejected: rejectedCount || wb.rejected,
         rejected_hunks: wb.rejected_hunks || wb.hunks || [],
@@ -328,7 +362,7 @@ async function editUnit({ collab, agentId, input, sleepImpl }) {
         retryable: true,
       });
     } else {
-      shaped = shapeError(wr, { file, root, unit_id: unitId, released });
+      shaped = shapeError(wr, { file, root, unit_id: unitId, ...rangeFields, released });
     }
     if (Array.isArray(shaped.body.nextActions)) shaped.body.nextActions = shaped.body.nextActions.slice();
     shaped.body.nextActions.push({ action: hasContent ? 'retry' : 'write_patch', reason: '草稿未提交；按最新文件调整补丁/内容后重试整段编辑' });
@@ -338,7 +372,7 @@ async function editUnit({ collab, agentId, input, sleepImpl }) {
   if (!commit) {
     return {
       status: 200,
-      body: {
+      body: Object.assign({
         ok: true,
         action: 'edit',
         status: 'draft',
@@ -346,10 +380,11 @@ async function editUnit({ collab, agentId, input, sleepImpl }) {
         root,
         unit_id: unitId,
         anchor: usedAnchor,
-        unit_line_count: occ.body.unit_line_count != null ? occ.body.unit_line_count : null,
+        unit_line_count: occBody.unit_line_count != null ? occBody.unit_line_count : null,
         write: { applied: wb.applied != null ? wb.applied : null, rejected: rejectedCount },
+      }, rangeFields, {
         nextActions: [{ action: seal ? 'seal' : 'commit', unit_id: unitId, reason: '草稿已写好，尚未落盘' }],
-      },
+      }),
     };
   }
 
@@ -374,6 +409,7 @@ async function editUnit({ collab, agentId, input, sleepImpl }) {
       root,
       unit_id: unitId,
       anchor: usedAnchor,
+      ...rangeFields,
       released,
       write: { applied: wb.applied != null ? wb.applied : null, rejected: rejectedCount },
     });
@@ -399,7 +435,7 @@ async function editUnit({ collab, agentId, input, sleepImpl }) {
   const finalBody = cr.body || {};
   return {
     status: 200,
-    body: {
+    body: Object.assign({
       ok: true,
       action: 'edit',
       status: seal ? 'sealed' : 'committed',
@@ -407,15 +443,16 @@ async function editUnit({ collab, agentId, input, sleepImpl }) {
       root,
       unit_id: unitId,
       anchor: usedAnchor,
-      unit_line_count: occ.body.unit_line_count != null ? occ.body.unit_line_count : null,
+      unit_line_count: occBody.unit_line_count != null ? occBody.unit_line_count : null,
       write: { applied: wb.applied != null ? wb.applied : null, rejected: rejectedCount },
       content_rev: finalBody.content_rev != null ? finalBody.content_rev : wb.content_rev,
       file_rev: finalBody.file_rev,
       total_before: finalBody.total_before,
       total_after: finalBody.total_after,
+    }, rangeFields, {
       result: finalBody,
       nextActions: Array.isArray(finalBody.nextActions) ? finalBody.nextActions : [],
-    },
+    }),
   };
 }
 

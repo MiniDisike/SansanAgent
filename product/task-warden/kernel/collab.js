@@ -498,7 +498,41 @@ export function createCollab({ stateDir, resolveRoot, occupancy, pluginRoots = [
         const ea = body.end_anchor !== undefined ? body.end_anchor : body.endAnchor;
         if (typeof sa !== "string" || !sa.trim()) return fail(400, "invalid_param", "start_anchor 必须是非空字符串（当前为 " + (sa === undefined || sa === null ? String(sa) : Array.isArray(sa) ? "array" : typeof sa) + "）", { param: "start_anchor", nextActions: ["把 start_anchor 作为单个字符串传入，例如文件中唯一的一行文本"] });
         if (ea !== undefined && ea !== null && typeof ea !== "string") return fail(400, "invalid_param", "end_anchor 若提供必须是字符串（当前为 " + (Array.isArray(ea) ? "array" : typeof ea) + "）", { param: "end_anchor", nextActions: ["把 end_anchor 作为单个字符串传入，或去掉 end_anchor"] });
-        const r = occupancy.occupy({ agent: actorKey, file: abs, startAnchor: sa, endAnchor: ea, leaseMs: body.lease_ms, workspaceDir: root, explicitRoot: rootSource === "request" });
+        const endInclusiveRaw = body.end_inclusive !== undefined ? body.end_inclusive : body.endInclusive;
+        const endExclusiveRaw = body.end_exclusive !== undefined ? body.end_exclusive : body.endExclusive;
+        if (endInclusiveRaw !== undefined && endInclusiveRaw !== null && typeof endInclusiveRaw !== "boolean") {
+          return fail(400, "invalid_param", "end_inclusive 必须是布尔值（当前为 " + (Array.isArray(endInclusiveRaw) ? "array" : typeof endInclusiveRaw) + "）", { param: "end_inclusive", nextActions: ["end_inclusive 传 true（默认，包含 end_anchor 整行）或 false（不包含 end_anchor 所在行）"] });
+        }
+        if (endExclusiveRaw !== undefined && endExclusiveRaw !== null && typeof endExclusiveRaw !== "boolean") {
+          return fail(400, "invalid_param", "end_exclusive 必须是布尔值（当前为 " + (Array.isArray(endExclusiveRaw) ? "array" : typeof endExclusiveRaw) + "）", { param: "end_exclusive", nextActions: ["end_exclusive 传 true（不包含 end_anchor 所在行）或 false（默认，包含整行）"] });
+        }
+        if (endInclusiveRaw != null && endExclusiveRaw != null && endInclusiveRaw === endExclusiveRaw) {
+          return fail(400, "invalid_param", "end_inclusive 与 end_exclusive 冲突：两者语义相反（end_inclusive:true 等价于 end_exclusive:false）", {
+            param: "end_inclusive/end_exclusive",
+            end_inclusive: endInclusiveRaw,
+            end_exclusive: endExclusiveRaw,
+            nextActions: ["只传一个：end_inclusive:false 或 end_exclusive:true 表示不包含 end_anchor 所在行", "或改成一致语义：end_inclusive:true + end_exclusive:false"],
+          });
+        }
+        const endExclusive = endExclusiveRaw != null ? endExclusiveRaw === true : endInclusiveRaw === false;
+        if (endExclusive && !ea) {
+          return fail(400, "invalid_param", "exclusive 结束位置需要同时提供 end_anchor（end_inclusive:false / end_exclusive:true 只对 end_anchor 生效）", {
+            param: "end_anchor",
+            reason: "end_anchor_required",
+            nextActions: ["同时传 end_anchor", "或去掉 end_inclusive:false / end_exclusive:true，按默认范围规则结束"],
+          });
+        }
+        const r = occupancy.occupy({
+          agent: actorKey,
+          file: abs,
+          startAnchor: sa,
+          endAnchor: ea,
+          endInclusive: endInclusiveRaw == null ? undefined : endInclusiveRaw === true,
+          endExclusive: endExclusiveRaw == null ? undefined : endExclusiveRaw === true,
+          leaseMs: body.lease_ms,
+          workspaceDir: root,
+          explicitRoot: rootSource === "request",
+        });
         return { status: 200, body: { ok: true, enforced, ...r } };
       }
 

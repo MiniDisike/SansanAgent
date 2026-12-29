@@ -36,7 +36,7 @@ const TOOLS = [
   { name: 'post_message', description: 'Send a message to the Sansan user (not to other AIs; use sansan_send for peers/rooms).', inputSchema: P({ text: S('message text') }, ['text']) },
   {
     name: 'collab',
-    description: 'Sansan parallel-collaboration kernel action. action: context | status | ack | occupy | write | write_patch | commit | seal | takeover | release | abandon | claim | require | record | patch | check | present | cleanup_pads | read_comments | drop_comments. body: action payload (root, file, start_anchor, unit_id, content, patch, briefingRev, ...). write 请求体 JSON ≤64KB，大单元用 write_patch（默认全有或全无，可 partial:true）；release 只释放 occupied/expired；commit/seal 遇盘外改动返回 unit.stale（可 overwrite:true）。多人同改一个文件时优先用 sansan_collab_edit。',
+    description: 'Sansan parallel-collaboration kernel action. action: context | status | ack | occupy | write | write_patch | commit | seal | takeover | release | abandon | claim | require | record | patch | check | present | cleanup_pads | read_comments | drop_comments. body: action payload (root, file, start_anchor, end_anchor?, end_inclusive?/end_exclusive?, unit_id, content, patch, briefingRev, ...). end_anchor 默认包含该行整行（end_inclusive:true）；end_inclusive:false 或 end_exclusive:true 排除该行（必须配 end_anchor）。write 请求体 JSON ≤64KB、content 不可为空；write_patch hunk 为单元内 1 基行号（默认全有或全无，可 partial:true）；release 只释放 occupied/expired；commit/seal 遇盘外改动返回 unit.stale（可 overwrite:true）。成功/错误回执带 global_start_line/global_end_line/end_inclusive/end_exclusive。多人同改一个文件时优先用 sansan_collab_edit。',
     inputSchema: P({ action: S('collab action'), body: { type: 'object', description: 'action payload' } }, ['action']),
   },
   {
@@ -46,12 +46,14 @@ const TOOLS = [
   },
   {
     name: 'sansan_collab_edit',
-    description: '一键并行写单元编辑（首选）：自动 context→occupy→write（传 content）或 write_patch（传 patch）→commit（或 seal:true）。同一文件中不同函数/标题可各占写单元并行，不要为此拆文件；同区段冲突返回 blocking/holder/nextActions（绝不覆盖）；briefingRev 过期与短暂冲突自动重试；patch 被拒返回 patch.rejected 且不落盘；盘外改动返回 unit.stale，不自动覆盖（确需覆盖显式 overwrite:true）。',
+    description: '一键并行写单元编辑（首选）：自动 context→occupy→write（传 content，必须非空）或 write_patch（传 patch，hunk 为单元内 1 基行号）→commit（或 seal:true）。同一文件中不同函数/标题可各占写单元并行，不要为此拆文件；end_anchor 默认包含整行，end_inclusive:false/end_exclusive:true 排除该行；回执带 global_start_line/global_end_line/end_inclusive/end_exclusive；同区段冲突返回 blocking/holder/nextActions（绝不覆盖）；briefingRev 过期与短暂冲突自动重试；patch 被拒返回 patch.rejected 且不落盘；盘外改动返回 unit.stale，不自动覆盖（确需覆盖显式 overwrite:true）。',
     inputSchema: P({
       file: S('relative path (resolved against root) or absolute path'),
       root: S('project root; optional but recommended with relative file'),
       start_anchor: S('unique substring at the start of the unit, e.g. export function greet() {'),
-      end_anchor: S('optional unique substring on the last line'),
+      end_anchor: S('optional unique substring on the last line; by default the whole end_anchor line is included'),
+      end_inclusive: B('default true: include the whole end_anchor line; false excludes the end_anchor line'),
+      end_exclusive: B('default false; true excludes the end_anchor line (equivalent to end_inclusive:false)'),
       alt_start_anchors: A({ type: 'string' }, 'optional fallback anchors tried in order when the anchor is not found/ambiguous'),
       content: S('full unit text (mutually exclusive with patch)'),
       patch: { description: 'unified diff string or [{start, lines, delete?}] hunks (unit-local lines); mutually exclusive with content', anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'object' } }] },

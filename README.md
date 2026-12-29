@@ -1,7 +1,6 @@
 # SanSan Project Team
 
-<details open>
-<summary><strong>English</strong></summary>
+**English** · [中文](README.zh-CN.md)
 
 **SanSan is a local multi-agent programming workbench** built on OpenClaw for long-running task execution, parallel multi-agent construction, and quality supervision.
 
@@ -28,36 +27,3 @@ In this model, agents only focus on the task itself. They no longer need to reas
 **Workbench interface:**
 
 ![Workbench interface: concurrent file edits](readme-parallel-work.jpg)
-
-</details>
-
-<details>
-<summary><strong>中文</strong></summary>
-
-**SanSan 是一个本地多 Agent 编程工作台**，基于 OpenClaw 扩展，面向长任务执行、多 Agent 并行施工与质量监督。
-
-### 为什么需要它
-
-大多数 Agent 工具默认“一个对话、一个文件”。一旦多个 Agent 并行，现实只有两种走向：要么只敢派发互不冲突的旁支任务，要么最终退回单窗口串行。SanSan 把这层协调做进了运行时，Agent 只需要专注任务本身，不需要自己判断“现在谁在写、我能不能写、写完会不会被别人盖掉”。
-
-### 怎么做到的
-
-它利用 `roles`、`occupancy`、`task-warden`、`notes` 四个产品层，将任务角色绑定、工作区占用与并发写协调、长任务保活与监督、项目上下文记录纳入同一运行时。
-
-**同一文件并行写。** 用写单元占位替代“最后写入者获胜”，保持文件总行数守恒；每个写单元带作者归属，冲突时明确返回持有者与下一步，不静默覆盖。右侧文档面板实时显示正在并行修改的文件与作者，外部或 MCP 写入时自动展开相关上下文。
-
-**窗口与多子 Agent 持续执行长任务。** 用户的需求原话锁定保证跨窗口可读取，无需重复交代，并让原话得到认领。窗口以固定序列码（如 `W-0001`）标识，跨窗口引用不依赖显示名。主窗口可向同项目团队的其他窗口派发任务，派发范围不跨项目团队。
-
-在该模型下，Agent 只需关注任务本身，无需自行判断“谁正在写、我是否可以写、写入后是否会被覆盖”。文件冲突的发现、排序和接管已交给工作台处理，窗口任务的稳定性因此得到更充足的保障。
-
-### 界面截图
-
-**多个子 Agent 并行编辑同一个文件** — Orbit 与 Nova 同时在 `src/editor.rs` 的不同写单元中输入，右侧文档面板实时显示并行改动文件与作者：
-
-![多个子 Agent 并行编辑同一个文件](readme-parallel-work.gif)
-
-**工作台界面：**
-
-![工作台界面：文件并行改动](readme-parallel-work.jpg)
-
-</details>

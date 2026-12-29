@@ -163,6 +163,7 @@
       endLine: end,
       lines: draft ? draft.split('\n') : [],
       draftTruncated: !!raw.draft_truncated,
+      expiresAt: Number(raw.lease_expires_at || raw.leaseExpiresAt || 0) || 0,
       at: now,
     };
   }
@@ -211,8 +212,17 @@
     const now = Date.now();
     const out = [];
     map.forEach((u) => {
-      if (u.status === 'occupied' || now - u.at < 600000) out.push(u);
-      else map.delete(u.unitId);
+      if (u.status === 'occupied') {
+        if ((u.expiresAt && now > u.expiresAt) || now - u.at > 20 * 60000) {
+          map.delete(u.unitId);
+          return;
+        }
+        out.push(u);
+      } else if (now - u.at < 600000) {
+        out.push(u);
+      } else {
+        map.delete(u.unitId);
+      }
     });
     if (!map.size) state.liveUnits.delete(rel);
     return out;
@@ -2678,6 +2688,7 @@
         return;
       }
       const seg = e.target.closest('.seg-h');
+      if (seg && seg.classList.contains('live-unit')) return;
       if (seg && seg.dataset.block && !e.target.closest('button')) { selectDocBlock(seg.dataset.block); return; }
       const ln = e.target.closest('.ln');
       if (ln) selectLine(ln);

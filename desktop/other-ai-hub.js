@@ -3139,6 +3139,7 @@ function createOtherAiHub(options) {
         draft_truncated: truncated,
         occupied_at: u.occupied_at || 0,
         updated_at: u.updated_at || u.committed_at || u.occupied_at || 0,
+        lease_expires_at: u.lease && u.lease.expires_at ? u.lease.expires_at : 0,
         sealed_by: u.sealed_by || '',
       });
     }

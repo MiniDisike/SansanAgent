@@ -72,6 +72,28 @@ html.dk .dr-arch { box-shadow: inset 0 1px 1px rgba(0, 0, 0, .32); }
 .seg-h.pulse, .ln.pulse { animation: segpulse 1.5s ease-out; }
 @keyframes segpulse { 0% { box-shadow: inset 0 0 0 1.5px var(--c, var(--violet)), 0 0 0 3px color-mix(in srgb, var(--violet) 18%, transparent); } 100% { box-shadow: none; } }
 
+.seg-h.live-unit { margin-top: 10px; }
+.seg-h.live-unit .stat { color: color-mix(in srgb, var(--c) 72%, var(--ink3)); }
+.seg-h.live-unit .wbar { width: 38px; }
+.seg-h.live-unit .sp svg { width: 13px; height: 13px; color: var(--c); }
+.ln.live-unit .nb { color: var(--hot); }
+.ln.live-unit.add { background: linear-gradient(90deg, color-mix(in srgb, var(--hot) 15%, transparent), color-mix(in srgb, var(--hot) 4%, transparent)); box-shadow: inset 2px 0 0 var(--hot); }
+.ln.live-unit.add .gm { color: var(--green); }
+.ln.live-unit.del { background: linear-gradient(90deg, color-mix(in srgb, var(--coral) 11%, transparent), color-mix(in srgb, var(--coral) 4%, transparent)); box-shadow: inset 2px 0 0 var(--hot); }
+.ln.live-unit.del .tx { opacity: .62; }
+.ln.live-unit.del .gm { color: var(--coral); }
+.ln-fold {
+  display: flex; align-items: center; justify-content: center;
+  height: 30px; margin: 4px 14px 4px 0; padding: 0 12px;
+  border-radius: 6px; cursor: pointer; user-select: none;
+  font: 500 11px var(--sans); color: var(--ink3);
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink4) 9%, transparent) 0 6px, transparent 6px 12px);
+  transition: color .15s, background-color .15s;
+}
+.ln-fold:hover { color: var(--ink); background-color: color-mix(in srgb, var(--ink4) 7%, transparent); }
+.ln-fold span { padding: 0 10px; background: var(--paper); border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.dk .ln-fold span { background: var(--win); }
+
 /* 用户编辑态：编辑器内文本域 + 状态条（保存 Ctrl+S / 取消 Esc） */
 #saveEditBtn[hidden], #cancelEditBtn[hidden] { display: none !important; }
 .editor.editing { padding: 0; display: flex; flex-direction: column; overflow: hidden !important; }

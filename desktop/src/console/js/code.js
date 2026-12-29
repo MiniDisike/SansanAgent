@@ -43,6 +43,8 @@
     notesLoaded: false,
     events: [],
     activity: new Map(),
+    liveUnits: new Map(),
+    expandedGaps: new Set(),
     dr: null,
     openSeq: 0,
     lastOpen: null,
@@ -127,6 +129,194 @@
     if (DEMO()) return SC.demo && SC.demo.project ? SC.demo.project.path || '' : '';
     const p = activeProject();
     return p ? p.root || '' : '';
+  }
+  function liveColorOf(u) {
+    const raw = u && u.color ? safeColor(u.color) : '';
+    if (raw) return raw;
+    const peers = (SC.store && SC.store.hub && SC.store.hub.peers) || [];
+    const id = u && u.agentId ? String(u.agentId) : '';
+    const name = u && u.agentName ? String(u.agentName) : '';
+    const p = peers.find((x) => x && ((id && x.id === id) || (name && (x.name === name || x.windowName === name))));
+    if (p && p.color) return safeColor(p.color);
+    const a = agentByName(name || '外部 AI');
+    return a && a.color ? a.color : 'var(--cobalt)';
+  }
+  function normalizeLiveUnit(raw, relFallback, now) {
+    if (!raw || !raw.unit_id) return null;
+    const rel = String(raw.rel || relFallback || '').replace(/\\/g, '/');
+    if (relFallback && rel && rel !== relFallback) return null;
+    let start = Number(raw.start_line);
+    if (!Number.isFinite(start) || start < 1) start = 0;
+    let end = Number(raw.end_line);
+    if (!Number.isFinite(end) || end < start) end = start;
+    let draft = typeof raw.draft === 'string' ? raw.draft.replace(/\r\n?/g, '\n') : '';
+    if (draft.endsWith('\n')) draft = draft.slice(0, -1);
+    return {
+      unitId: String(raw.unit_id),
+      rel,
+      status: String(raw.status || 'occupied'),
+      agentId: raw.agent_id != null ? String(raw.agent_id) : raw.agentId != null ? String(raw.agentId) : '',
+      agentName: String(raw.agent_name || raw.agentName || '外部 AI'),
+      color: raw.color || '',
+      anchor: String(raw.anchor || ''),
+      startLine: start,
+      endLine: end,
+      lines: draft ? draft.split('\n') : [],
+      draftTruncated: !!raw.draft_truncated,
+      at: now,
+    };
+  }
+  function updateLiveUnits(ev, rel) {
+    if (!ev || !rel) return;
+    const now = Date.now();
+    if (Array.isArray(ev.units)) {
+      const map = new Map();
+      ev.units.forEach((raw) => {
+        const u = normalizeLiveUnit(raw, rel, now);
+        if (u) map.set(u.unitId, u);
+      });
+      if (map.size) state.liveUnits.set(rel, map);
+      else state.liveUnits.delete(rel);
+      return;
+    }
+    const map = new Map(state.liveUnits.get(rel) || []);
+    const action = String(ev.action || '');
+    const start = Number(ev.global_start_line);
+    const end = Number(ev.global_end_line);
+    if (start >= 1 && end >= start) {
+      const id = String(ev.unit_id || ('unit-range-' + start + '-' + end));
+      const u = normalizeLiveUnit({
+        unit_id: id,
+        status: action === 'commit' || action === 'seal' ? 'committed' : 'occupied',
+        agent_id: ev.agentId,
+        agent_name: ev.agentName,
+        color: ev.agentColor,
+        anchor: ev.anchor,
+        start_line: start,
+        end_line: end,
+      }, rel, now);
+      if (u) map.set(id, u);
+      if (map.size) state.liveUnits.set(rel, map);
+      return;
+    }
+    if ((action === 'release' || action === 'abandon') && ev.unit_id) {
+      map.delete(String(ev.unit_id));
+      if (map.size) state.liveUnits.set(rel, map);
+      else state.liveUnits.delete(rel);
+    }
+  }
+  function activeLiveUnits(rel) {
+    const map = state.liveUnits.get(rel);
+    if (!map || !map.size) return [];
+    const now = Date.now();
+    const out = [];
+    map.forEach((u) => {
+      if (u.status === 'occupied' || now - u.at < 600000) out.push(u);
+      else map.delete(u.unitId);
+    });
+    if (!map.size) state.liveUnits.delete(rel);
+    return out;
+  }
+  function liveTitle(u) {
+    const src = u && Array.isArray(u.lines) ? u.lines : [];
+    for (let i = 0; i < Math.min(src.length, 6); i += 1) {
+      const m = /(?:pub\s+)?(?:async\s+)?(?:fn|function|def|class|interface|struct|enum|impl|func|type)\s+([A-Za-z_$][\w$]*)/.exec(src[i] || '');
+      if (m) return m[1];
+    }
+    const anchor = String((u && u.anchor) || '').trim().split(/\r?\n/)[0];
+    if (anchor) return anchor.length > 52 ? anchor.slice(0, 52) + '…' : anchor;
+    return u && u.unitId ? u.unitId : '';
+  }
+  function diffLiveRows(oldLines, newLines) {
+    const a = oldLines || [];
+    const b = newLines || [];
+    if (!b.length) return a.map((text) => ({ text, mark: '' }));
+    if (!a.length) return b.map((text) => ({ text, mark: '+' }));
+    if (a.length * b.length > 60000) {
+      return b.map((text, i) => ({ text, mark: i < a.length && a[i] === text ? '' : '~' }));
+    }
+    const n = a.length;
+    const m = b.length;
+    const dp = Array.from({ length: n + 1 }, () => new Int16Array(m + 1));
+    for (let i = n - 1; i >= 0; i -= 1) {
+      for (let j = m - 1; j >= 0; j -= 1) {
+        dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    const raw = [];
+    let i = 0;
+    let j = 0;
+    while (i < n && j < m) {
+      if (a[i] === b[j]) { raw.push({ text: b[j], mark: '' }); i += 1; j += 1; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { raw.push({ text: a[i], mark: '-' }); i += 1; }
+      else { raw.push({ text: b[j], mark: '+' }); j += 1; }
+    }
+    while (i < n) { raw.push({ text: a[i], mark: '-' }); i += 1; }
+    while (j < m) { raw.push({ text: b[j], mark: '+' }); j += 1; }
+    const out = [];
+    let k = 0;
+    while (k < raw.length) {
+      if (raw[k].mark === '-') {
+        let de = k;
+        while (de < raw.length && raw[de].mark === '-') de += 1;
+        let ae = de;
+        while (ae < raw.length && raw[ae].mark === '+') ae += 1;
+        const dels = raw.slice(k, de);
+        const adds = raw.slice(de, ae);
+        const paired = Math.min(dels.length, adds.length);
+        for (let x = 0; x < paired; x += 1) out.push({ text: adds[x].text, mark: '~' });
+        for (let x = paired; x < dels.length; x += 1) out.push(dels[x]);
+        for (let x = paired; x < adds.length; x += 1) out.push(adds[x]);
+        k = ae;
+      } else {
+        out.push(raw[k]);
+        k += 1;
+      }
+    }
+    return out;
+  }
+  function resolveLiveUnits(lines) {
+    const out = [];
+    const hot = activeLiveUnits(state.cur);
+    hot.forEach((u) => {
+      let start = u.startLine;
+      let end = u.endLine;
+      if ((!start || start < 1) && u.anchor) {
+        const hit = lines.findIndex((line) => String(line || '').includes(u.anchor));
+        if (hit >= 0) start = hit + 1;
+      }
+      if (!start || start < 1) return;
+      start = Math.min(lines.length, Math.max(1, start));
+      if (!end || end < start) end = start;
+      end = Math.min(lines.length, Math.max(start, end));
+      out.push(Object.assign({}, u, { start, end }));
+    });
+    out.sort((a, b) => a.start - b.start || a.unitId.localeCompare(b.unitId));
+    return out;
+  }
+  function liveSegHead(u, idx, lineCount, color) {
+    const writing = u.status === 'occupied';
+    const sealed = u.status === 'sealed';
+    const cls = writing ? 'writing' : sealed ? 'sealed' : 'done';
+    const lamp = writing ? 'warn run' : sealed ? 'done' : 'warn';
+    const stat = writing ? '改写中 · ' + lineCount + ' 行' : sealed ? '已封板 · ' + lineCount + ' 行' : '已改写 · ' + lineCount + ' 行';
+    return '<div class="seg-h live-unit ' + cls + '" data-unit="' + esc(u.unitId) + '" data-block="' + esc(u.unitId) + '" style="--c:' + esc(color) + '"><i class="bl ' + lamp + '"></i><span class="sid">S' + idx + '</span><b>' + esc(liveTitle(u)) + '</b><span class="rg">' + esc(u.agentName || '外部 AI') + ' · L' + u.start + '–' + u.end + '</span><span class="stat">' + esc(stat) + '</span><span class="sp">' + (writing ? '<span class="wbar"></span>' : sealed ? ic('lock') : '') + '</span></div>';
+  }
+  function scrollToLiveUnit(rel, unitId) {
+    if (!rel || state.cur !== rel) return;
+    const box = $('#editor');
+    if (!box) return;
+    const heads = $$('.seg-h.live-unit', box);
+    if (!heads.length) return;
+    const target = (unitId && heads.find((el) => el.dataset.unit === String(unitId))) || heads[0];
+    if (!target) return;
+    try {
+      const boxRect = box.getBoundingClientRect();
+      const r = target.getBoundingClientRect();
+      if (r.top < boxRect.top + 8 || r.top > boxRect.bottom - 120) {
+        box.scrollTop += (r.top - boxRect.top) - 18;
+      }
+    } catch (_) {}
   }
   function liveActionText(action, kind) {
     const a = String(action || '');
@@ -379,7 +569,21 @@
     const q = state.findQ.trim();
     let hits = 0;
     const out = [];
-    m.info.forEach((l, i) => {
+    const total = m.lines.length;
+    const units = resolveLiveUnits(m.lines);
+    const unitAt = new Map();
+    units.forEach((u, idx) => {
+      for (let i = u.start - 1; i < u.end; i += 1) if (!unitAt.has(i)) unitAt.set(i, { u, idx });
+    });
+    const keep = new Uint8Array(total);
+    const CONTEXT = 2;
+    units.forEach((u) => {
+      const a = Math.max(0, u.start - 1 - CONTEXT);
+      const b = Math.min(total, u.end + CONTEXT);
+      for (let i = a; i < b; i += 1) keep[i] = 1;
+    });
+    const pushNormal = (i) => {
+      const l = m.info[i];
       const mk = m.byLine.get(i);
       if (mk) out.push(segHeadReal(mk, m.segIdx.get(mk.id), m.lines));
       const marker = markerHtml(l.text, ext, m.blocks);
@@ -396,7 +600,58 @@
         '<span class="na" title="' + naTitle + '">' + fileTxt + '</span>' +
         '<span class="nb"' + (hot ? ' style="color:' + l.color + '"' : '') + '>' + innerTxt + '</span>' +
         '<span class="gm">' + gm + '</span><span class="tx">' + tx + '</span>' + (mk ? fnpReal(mk, m.fnNo.get(mk.id)) : '') + '</div>');
-    });
+    };
+    const pushUnit = (u, idx) => {
+      const oldLines = m.lines.slice(u.start - 1, u.end);
+      const rows = u.lines.length ? diffLiveRows(oldLines, u.lines) : oldLines.map((text) => ({ text, mark: '' }));
+      const color = liveColorOf(u);
+      out.push(liveSegHead(u, idx, rows.length, color));
+      rows.forEach((row, k) => {
+        const lineNo = u.start + k;
+        const srcIdx = Math.min(total - 1, u.start - 1 + Math.min(k, Math.max(0, u.end - u.start)));
+        const marker = markerHtml(row.text, ext, m.blocks);
+        const tx = marker || hl(row.text, ext);
+        const isc = !marker && isCommentLine(row.text, ext) ? ' cmt' : '';
+        const hit = q && row.text.indexOf(q) >= 0;
+        if (hit) hits += 1;
+        const markCls = row.mark === '+' ? ' add' : row.mark === '-' ? ' del' : '';
+        out.push('<div class="ln hot live-unit' + markCls + isc + (hit ? ' findhit' : '') + '" data-i="' + srcIdx + '" data-unit="' + esc(u.unitId) + '" data-file="" data-inner="' + (k + 1) + '" style="--hot:' + esc(color) + '">' +
+          '<span class="na" title="写单元内第 ' + (k + 1) + ' 行（原文件 L' + u.start + '–' + u.end + '）"></span>' +
+          '<span class="nb" title="写单元内第 ' + (k + 1) + ' 行">' + (k + 1) + '</span>' +
+          '<span class="gm">' + esc(row.mark || '') + '</span><span class="tx">' + tx + '</span></div>');
+      });
+    };
+    const FOLD_MIN = 6;
+    let i = 0;
+    while (i < total) {
+      const hit = unitAt.get(i);
+      if (hit && i === hit.u.start - 1) {
+        pushUnit(hit.u, hit.idx);
+        i = hit.u.end;
+        continue;
+      }
+      if (hit) { i += 1; continue; }
+      if (units.length && !keep[i]) {
+        let j = i;
+        while (j < total && !keep[j] && !unitAt.has(j)) j += 1;
+        const gap = j - i;
+        const key = state.cur + '|' + i + '-' + j;
+        if (gap >= FOLD_MIN) {
+          if (!state.expandedGaps.has(key)) {
+            out.push('<div class="ln-fold" data-fold="' + esc(key) + '" title="点击展开中间未改动行"><span>⋯ 中间 ' + gap + ' 行未改动 · 点击展开 ⋯</span></div>');
+            i = j;
+            continue;
+          }
+          while (i < j) {
+            pushNormal(i);
+            i += 1;
+          }
+          continue;
+        }
+      }
+      pushNormal(i);
+      i += 1;
+    }
     box.innerHTML = out.join('');
     const fn = $('#findN');
     if (fn) fn.textContent = q ? hits + ' 处' : '';
@@ -1610,6 +1865,7 @@
     if (state.cur === rel) {
       pulseBlock(ev.block);
       flashDoc();
+      scrollToLiveUnit(rel, ev.unitId || ev.unit_id || ev.block);
     }
   }
 
@@ -1667,8 +1923,9 @@
     if (!rel || isArchiveRel(rel)) return;
     const by = ev.agentName || ev.agentId || '外部 AI';
     const ok = ev.ok !== false;
+    if (ok || Array.isArray(ev.units)) updateLiveUnits(ev, rel);
     pushCollabEvent(ev, rel, by);
-    markLiveChange({ rel, by, action: ev.action || 'collab', kind: 'AI协作', block: '', ok, status: ev.status, code: ev.code, delta: ev.lineDelta });
+    markLiveChange({ rel, by, action: ev.action || 'collab', kind: 'AI协作', block: ev.unit_id || '', unitId: ev.unit_id || '', ok, status: ev.status, code: ev.code, delta: ev.lineDelta });
     if (!ok) {
       const code = ev.code || (ev.status ? 'HTTP ' + ev.status : '失败');
       SC.toast('协作写入失败：' + by + ' · ' + basename(rel) + ' · ' + code, 'x');
@@ -2139,6 +2396,8 @@
       state.line = -1;
       state.round = 0;
       state.activity.clear();
+      state.liveUnits.clear();
+      state.expandedGaps.clear();
       state.edit = null;
       state.pendingLive = null;
       state.lastChange = null;
@@ -2389,6 +2648,19 @@
     $('#filesClose')?.addEventListener('click', () => { state.drawer = ''; renderSeam(); });
 
     $('#editor')?.addEventListener('click', (e) => {
+      const fold = e.target.closest('.ln-fold');
+      if (fold) {
+        const key = fold.dataset.fold || '';
+        if (key) {
+          const ed = $('#editor');
+          const top = ed ? ed.scrollTop : 0;
+          if (state.expandedGaps.has(key)) state.expandedGaps.delete(key);
+          else state.expandedGaps.add(key);
+          renderEditor();
+          if (ed) ed.scrollTop = top;
+        }
+        return;
+      }
       const fnb = e.target.closest('.fnp');
       if (fnb) { insertCmd('修改功能 ' + fnb.dataset.fn); return; }
       const bid = e.target.closest('.bid');
@@ -2625,6 +2897,8 @@
       state.round = 0;
       state.countHint = false;
       state.activity.clear();
+      state.liveUnits.clear();
+      state.expandedGaps.clear();
       state.edit = null;
       state.pendingLive = null;
       state.lastChange = null;

@@ -678,6 +678,7 @@ export function createCollab({ stateDir, resolveRoot, occupancy, pluginRoots = [
     } catch {
       res.body.briefingRev = p.delivered(actorKey)?.rev ?? null;
     }
+    if (res && res.body && typeof res.body === "object" && res.body.root === undefined) res.body.root = root;
     return res;
   }
 
@@ -690,5 +691,21 @@ export function createCollab({ stateDir, resolveRoot, occupancy, pluginRoots = [
     profiles: (root) => ctxFor({ root }).p,
     kernel: (root) => ctxFor({ root }).k,
     rootFor: (body = {}) => resolveRootInfo(stateDir, body && typeof body === "object" ? body : {}, resolveRoot).root,
+    occupancySnapshot: (root) => {
+      if (!occupancy || typeof occupancy.snapshot !== "function") return null;
+      try {
+        const info = resolveRootInfo(stateDir, { root }, resolveRoot);
+        const snap = occupancy.snapshot({ gcRoot: info.root });
+        const units = {};
+        for (const [id, unit] of Object.entries(snap.units || {})) {
+          if (!unit || !unit.file || !isInside(unit.file, info.root)) continue;
+          if (!["occupied", "committed", "sealed"].includes(unit.status)) continue;
+          units[id] = unit;
+        }
+        return { root: info.root, units };
+      } catch {
+        return null;
+      }
+    },
   };
 }

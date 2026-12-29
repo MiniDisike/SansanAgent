@@ -3073,6 +3073,79 @@ function createOtherAiHub(options) {
     return out;
   }
 
+  function liveAgentInfo(agentKey) {
+    const raw = String(agentKey || '');
+    const id = raw.replace(/^ext:/, '');
+    const peer = findPeer(id) || findPeer(raw);
+    if (peer) return { id: peer.id, name: peer.name || peer.id, color: peer.color || '' };
+    return { id: raw, name: id || '外部 AI', color: '' };
+  }
+
+  function relFromRoot(root, abs) {
+    try {
+      const r = path.relative(root, abs);
+      if (!r || r.startsWith('..') || path.isAbsolute(r)) return '';
+      return r.split(path.sep).join('/').replace(/\\/g, '/');
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function collabLiveUnits(root, relFilter, focusUnitId) {
+    if (!collabObj || typeof collabObj.occupancySnapshot !== 'function' || !root) return null;
+    let snap = null;
+    try {
+      snap = collabObj.occupancySnapshot(root);
+    } catch (_) {
+      return null;
+    }
+    if (!snap || !snap.units) return null;
+    const targetRel = String(relFilter || '').replace(/\\/g, '/').toLowerCase();
+    const out = [];
+    for (const u of Object.values(snap.units)) {
+      if (!u || !u.file || !u.unit_id) continue;
+      const active = u.status === 'occupied';
+      const focus = focusUnitId && u.unit_id === focusUnitId;
+      if (!active && !focus) continue;
+      const rel = relFromRoot(root, u.file);
+      if (!rel || (targetRel && rel.toLowerCase() !== targetRel)) continue;
+      const start = Number.isInteger(u.global_start_line_at_occupy) ? u.global_start_line_at_occupy : null;
+      const endExclusive = u.end_exclusive === true || u.end_inclusive === false;
+      const baseText = typeof u.committed_span === 'string' ? u.committed_span : typeof u.original_span === 'string' ? u.original_span : typeof u.draft === 'string' ? u.draft : '';
+      const spanLines = baseText ? baseText.split('\n').length : null;
+      const end = start != null && spanLines != null ? start + spanLines - 1 : null;
+      let draft = typeof u.draft === 'string' ? u.draft : typeof u.committed_span === 'string' ? u.committed_span : '';
+      let truncated = false;
+      if (draft.length > 24000) {
+        draft = draft.slice(0, 24000);
+        truncated = true;
+      }
+      const who = liveAgentInfo(u.agent);
+      out.push({
+        unit_id: String(u.unit_id),
+        rel,
+        file: String(u.file),
+        status: String(u.status || 'occupied'),
+        agent_id: who.id,
+        agent_name: who.name,
+        color: who.color,
+        anchor: String(u.anchor || ''),
+        start_line: start,
+        end_line: end,
+        line_count: spanLines,
+        end_inclusive: !endExclusive,
+        end_exclusive: endExclusive,
+        draft,
+        draft_truncated: truncated,
+        occupied_at: u.occupied_at || 0,
+        updated_at: u.updated_at || u.committed_at || u.occupied_at || 0,
+        sealed_by: u.sealed_by || '',
+      });
+    }
+    out.sort((a, b) => (a.status === b.status ? 0 : a.status === 'occupied' ? -1 : 1) || (Number(a.start_line) || 0) - (Number(b.start_line) || 0));
+    return out;
+  }
+
   /** 广播一次 AI 协作实时事件（桌面 UI 监听）。任何解析/广播异常都不能影响 HTTP 响应。 */
   function emitCollabEvent({ action, httpStatus, ok, peer, reqBody, payload, collab }) {
     try {
@@ -3153,6 +3226,7 @@ function createOtherAiHub(options) {
         ok: Boolean(ok),
         agentId: peer && peer.id ? String(peer.id) : req.id != null ? String(req.id) : null,
         agentName: peer && peer.name ? String(peer.name) : '',
+        agentColor: peer && peer.color ? String(peer.color) : '',
         root: root || '',
         file: rawFile,
         rel,
@@ -3165,6 +3239,26 @@ function createOtherAiHub(options) {
         http_status: httpStatus,
       };
       if (pay.released !== undefined) ev.released = Boolean(pay.released);
+      const rangeStart = pickNum(pay.global_start_line, pay.globalStartLine, result.global_start_line, result.globalStartLine);
+      const rangeEnd = pickNum(pay.global_end_line, pay.globalEndLine, result.global_end_line, result.globalEndLine);
+      if (rangeStart != null) ev.global_start_line = rangeStart;
+      if (rangeEnd != null) ev.global_end_line = rangeEnd;
+      const anchor = pay.anchor != null ? String(pay.anchor) : result.anchor != null ? String(result.anchor) : req.start_anchor != null ? String(req.start_anchor) : '';
+      if (anchor) ev.anchor = anchor;
+      if (rel && collabObj && typeof collabObj.occupancySnapshot === 'function') {
+        const units = collabLiveUnits(root, rel, unitId);
+        if (units && units.length) {
+          ev.units = units;
+          const focus = unitId ? units.find((u) => u.unit_id === unitId) : null;
+          if (focus) {
+            if (ev.global_start_line == null && focus.start_line != null) ev.global_start_line = focus.start_line;
+            if (ev.global_end_line == null && focus.end_line != null) ev.global_end_line = focus.end_line;
+            if (focus.line_count != null) ev.unit_line_count = focus.line_count;
+            if (!ev.agentName && focus.agent_name) ev.agentName = focus.agent_name;
+            if (!ev.agentColor && focus.color) ev.agentColor = focus.color;
+          }
+        }
+      }
       broadcast(ev);
     } catch (_) {
       /* 事件广播失败不影响主流程 */

@@ -1,11 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 
-/*
- * sansan CLI：通过 %APPDATA%\Sansan\runtime.json 发现本地 Sansan 后台服务。
- * 纯 Node 实现，不依赖 Electron，也不 require 应用内的任何模块，
- * 因此既能由安装目录的 resources\node\node.exe 运行，也能在开发目录用系统 node 运行。
- */
+
+
 
 const fs = require('fs');
 const os = require('os');

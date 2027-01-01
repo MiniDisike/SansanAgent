@@ -1,9 +1,7 @@
 'use strict';
 
-/*
- * Other-AI Hub 方法分发：daemon 控制接口与 UI 内嵌模式共用。
- * 输入是 Hub 实例、方法名与参数；输出是 Hub 原函数的返回值（可能为 Promise）。
- */
+
+
 
 async function dispatchOtherAi(hub, method, args) {
   if (!hub) throw new Error('其它 AI Hub 未就绪');

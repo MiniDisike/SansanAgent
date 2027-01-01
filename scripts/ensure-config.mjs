@@ -146,11 +146,8 @@ function isObject(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-/*
- * 启动脚本每次都会重写 openclaw.json 来刷新产品插件的绝对路径。
- * 不能把用户配置一起冲掉：模型与 API Key、默认模型、权限开关、插件启用状态、
- * 技能目录以及其它 OpenClaw 顶层配置都必须从上一份配置继承。
- */
+
+
 if (isObject(prev)) {
   if (isObject(prev.models)) cfg.models = prev.models;
   if (isObject(prev.auth)) cfg.auth = prev.auth;

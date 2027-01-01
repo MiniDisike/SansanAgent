@@ -1,14 +1,7 @@
 'use strict';
 
-/*
- * Sansan 后台调度守护进程（纯 Node，无窗口）。
- *
- * 持有：其它 AI Hub（协作内核 / MCP 桥 / 埋点）、OpenClaw Gateway 子进程、runtime.json。
- * 生命周期独立于桌面 UI：关闭、升级或崩溃 UI 都不影响本进程。
- *
- * 运行：<node> daemon/sansan-daemon.js
- * 单实例锁：<userData>/daemon.lock
- */
+
+
 
 const fs = require('fs');
 const path = require('path');

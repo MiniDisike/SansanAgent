@@ -1,21 +1,7 @@
 'use strict';
 
-/*
- * 本地其它 AI 消息中心（Other-AI Hub）
- *
- * 定位：
- * - 桌面主进程里的本机消息与接入桥：其它本地 AI 智能体用极简 HTTP JSON 加入（默认 127.0.0.1:18790），
- *   与人类在各自窗口里收发消息；界面显示在线 / 不在线、上次发消息时间、可折叠的文字记录与有界日志。
- * - 窗口文字记录单独保存在缓存（<userData>/cache/other-ai/threads/<id>.json），绝不写入 OpenClaw 会话，
- *   也不会自动进入 Agent 上下文；只有显式开启「仅窗口上下文」并发送时，才把本窗口消息、已核验摘要与具体任务
- *   组成请求交给该窗口的 AI。
- * - 其它 AI 默认不可读：每个窗口默认锁定（locked=true），锁定状态下连窗口自己的 AI 也不能读取完整记录，
- *   只能通过收件箱取发给自己的消息；跨窗口读取永远 403。人类可以在界面解锁（仅允许该窗口自己的 AI 读取），
- *   其它 peer 的令牌仍然不能读取。
- * - 所有消息、日志、摘要都有硬上限（条数 + 字节数），超出自动裁剪最早记录，避免缓存无限增大。
- *
- * 本模块不依赖 Electron，可被 Node 单元测试直接加载。
- */
+
+
 
 const http = require('http');
 const fs = require('fs');
@@ -127,14 +113,8 @@ function cleanName(raw, fallback, max) {
 // 正常名称偶尔出现一个 ? 远达不到 60%，不会误伤。
 const UNREADABLE_NAME_RATIO = 0.6;
 
-/*
- * 窗口默认命名与序号（多 AI 协同的代号约定）：
- *  - 默认名形如「Sansan雇员N」，窗口**仍显示默认名**时占用 N；
- *  - 一旦改名、或分派角色（名字跟着角色走），N 立即释放给后续新建复用；删除同样释放；
- *  - 改回默认名会重新占用该号，因此不会出现两个窗口抢同一个默认名；
- *  - 每个窗口另有**永不复用**的私有序列码 seqCode（W-0001…）：改名、派角色都不变，
- *    给 AI 之间做稳定识别用（显示用窗口名，内部认序列码）。
- */
+
+
 const DEFAULT_WINDOW_PREFIX = 'Sansan雇员';
 const DEFAULT_WINDOW_RE = /^Sansan雇员(\d+)$/;
 
@@ -166,10 +146,8 @@ function summaryMessages(messages) {
   );
 }
 
-/**
- * 生成仅基于本窗口消息的抽取式摘要（不调用模型、不引用窗口外内容）。
- * 返回对象带 evidence 列表，供 verifySummary 逐条核对。
- */
+
+
 function generateSummary(messages, nowTs, limits) {
   const L = Object.assign({}, DEFAULT_LIMITS, limits || {});
   const valid = summaryMessages(messages);
@@ -1206,12 +1184,8 @@ function createOtherAiHub(options) {
     return Boolean(s && now() - s.lastSeenAt <= limits.onlineTtlMs);
   }
 
-  /**
-   * 容量口径：只统计「活跃或最近接入」的 peer，历史记录不永久占名额。
-   * - 在线（心跳未超时）一定算；
-   * - 离线但 peerActiveWindowMs 内还见过也算，避免刚断线的席位马上被挤掉；
-   * - 已 close 的（closedAt）与更早的历史不算；真正删除走 prunePeers（归档到历史表）。
-   */
+  
+
   function countsTowardCapacity(peer) {
     if (!peer || peer.closedAt) return false;
     if (isOnline(peer)) return true;
@@ -1461,10 +1435,8 @@ function createOtherAiHub(options) {
     return 'W-' + String(seqSerial).padStart(4, '0');
   }
 
-  /**
-   * 申请下一个默认窗口序号：只统计**当前仍显示默认名**的窗口（改名 / 派角色 / 删除都会让号空出来），
-   * 因此返回的是最小可用号，不会撞名。
-   */
+  
+
   function claimWindowNumber() {
     const taken = new Set();
     for (const p of peers) {
@@ -1552,10 +1524,8 @@ function createOtherAiHub(options) {
     return `${tool} · 窗口 #${windowIndexOf(peer)}`;
   }
 
-  /**
-   * 幂等清洗工具身份：只处理不可读字段，原始串写进 rawKind/rawToolName/rawGroup 供诊断。
-   * 先修工具身份，名称回退才能用到可读的工具名。
-   */
+  
+
   function sanitizePeerTool(peer) {
     if (!peer || typeof peer !== 'object') return false;
     let changed = false;
@@ -1616,11 +1586,8 @@ function createOtherAiHub(options) {
     if (peerHistory.length > limits.maxPeerHistory) peerHistory = peerHistory.slice(-limits.maxPeerHistory);
   }
 
-  /**
-   * 清理离线接入记录：从 peers 移到独立的 peer-history.json（有界，不占 maxPeers 名额）。
-   * 默认保留对话记录 threads/<id>.json：对话是证据，接入记录只是座位，历史表里记了 threadFile；
-   * 要彻底回收空间时显式传 deleteThreads:true（调用方必须先提示用户）。
-   */
+  
+
   function prunePeers(options) {
     const o = options && typeof options === 'object' ? options : {};
     const ageRaw = Number(o.olderThanMs);
@@ -1685,10 +1652,8 @@ function createOtherAiHub(options) {
     return { ok: true, pruned: removed.length, kept: peers.length, historyCount: peerHistory.length, deleteThreads };
   }
 
-  /**
-   * 归档窗口（右键菜单）：从 peers 移到 peer-history.json，对话记录保留、仍可只读回看。
-   * 与 prunePeers 同一套账，只是单条、由用户显式触发。
-   */
+  
+
   function archivePeer(peerId) {
     const peer = findPeer(String(peerId || ''));
     if (!peer) {
@@ -1720,10 +1685,8 @@ function createOtherAiHub(options) {
     return { ok: true, archived: peer.id, historyCount: peerHistory.length };
   }
 
-  /**
-   * 删除窗口（右键菜单）：记录、历史、对话、评价一并删除，不可恢复。
-   * 已归档的窗口也支持删除（只在历史表里，没有活动记录）。
-   */
+  
+
   function deletePeer(peerId) {
     const id = String(peerId || '');
     const peer = findPeer(id);
@@ -1770,11 +1733,8 @@ function createOtherAiHub(options) {
     return { ok: true, deleted: id };
   }
 
-  /**
-   * 新建窗口（面板「新建窗口」一键直达，不弹表单）：
-   * 取最小可用序号 → 默认名「Sansan雇员N」，同时写 defaultName（用于判断它是否仍占着号）
-   * 与永不复用的私有序列码 seqCode。forceNew 保证不会认领到改过名的同名旧窗口。
-   */
+  
+
   function createWindow(input) {
     const o = input && typeof input === 'object' ? input : {};
     // 新建窗口默认顶级（parentId=''）；右键「新建 Sansan 雇员（附属）」才带上级 id。
@@ -2337,11 +2297,8 @@ function createOtherAiHub(options) {
     return { ok: true, peer: { id: target.id, name: target.name, locked: false }, messages };
   }
 
-  /**
-   * 人类界面只读查看某个窗口（含离线与已归档）的历史对话。
-   * 只接受 peers.json / peer-history.json 里真实存在的合法 peer id（p-xxxx），
-   * 读取路径永远是 threads/<id>.json，不接受任意路径，也不因为猜 id 就暴露磁盘上的孤儿文件。
-   */
+  
+
   function readThread(peerId) {
     const id = String(peerId || '');
     if (!safeId(id)) {
@@ -2523,12 +2480,8 @@ function createOtherAiHub(options) {
     return { ok: true, peer: publicPeer(peer) };
   }
 
-  /* ── 窗口从属树 / 工作区继承 / 权限模式 ────────────────────────────
-   * 所有窗口默认顶级；parentId 表示从属（雇员层级），只换关系不丢线程/记忆/seqCode/角色。
-   * 工作区：自己的 project；inheritWorkspace 时沿 parentId 向上取最近有 project 的祖先作为
-   * 有效工作区；改挂/切换继承/改项目时把旧有效工作区记入 previousWorkspaces（去重、最多 8 个）；
-   * keepPreviousWorkspace 为 true 时旧工作区仍在允许访问的 roots 里，否则不可访问旧区域。
-   * permissionMode：restricted（默认，沿用 per-AI 权限轨）| full（全部权限、免除询问）。 */
+  
+
 
   function peerRef(p) {
     if (!p) return null;
@@ -2692,11 +2645,8 @@ function createOtherAiHub(options) {
     return rememberPreviousWorkspace(peer, before);
   }
 
-  /**
-   * 路径是否在该 peer 允许的工作区 roots 内。
-   * - roots 为空（未绑定项目且未继承/保留任何工作区）时不限制，返回 true；
-   * - 否则候选路径必须位于其中某个 root（含 root 自身）内。
-   */
+  
+
   /** HTTP 协作入口的工作区边界：窗口绑定了工作区时，显式 root 必须落在允许 roots 内；未传 root 默认注入有效工作区。 */
   function collabRootGuard(peer, body) {
     const ws = workspaceInfoOf(peer);
@@ -2768,9 +2718,8 @@ function createOtherAiHub(options) {
     return moved;
   }
 
-  /* ── 窗口元数据：工作组（旧）/ 角色身份 / 模型 / 隶属与工作区 / 权限模式 ──
-   * 由界面设置（拖拽改挂、窗口菜单），存进 peer 记录随 peers.json 落盘；
-   * AI 侧通过 /other-ai/collab/context 的 window 段读到「我的上级/下级、工作区、权限模式」。 */
+  
+
 
   function windowMates(peer) {
     const name = peer && peer.windowGroup;
@@ -3266,10 +3215,8 @@ function createOtherAiHub(options) {
     }
   }
 
-  /**
-   * 供 MCP bridge 等进程内调用方上报一次协作动作：
-   * 与 HTTP /other-ai/collab/* 使用同一套统计与实时事件广播（占位/写入/提交/Δ行提示）。
-   */
+  
+
   function noteCollab(peerId, action, reqBody, httpStatus, payload) {
     try {
       const peer = findPeer(String(peerId || ''));

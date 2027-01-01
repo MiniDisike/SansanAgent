@@ -1,9 +1,7 @@
 'use strict';
 
-/*
- * UI ↔ daemon 客户端：读 runtime.json、必要时拉起 daemon、经回环控制接口调用。
- * UI 关闭不影响 daemon；本模块从不主动停止 daemon（除非用户显式请求）。
- */
+
+
 
 const fs = require('fs');
 const path = require('path');
@@ -113,11 +111,8 @@ async function restartGateway(info) {
   return call(info, 'restart-gateway', {});
 }
 
-/**
- * 拉取 daemon 事件流（Hub / 工作台事件，长轮询）。
- * after：只取 seq 大于该值的事件；waitMs：无事件时最长等待（≤25s）。
- * 返回 { ok, seq, events:[{seq, at, ev}] }。
- */
+
+
 async function events(info, after, waitMs) {
   const cur = info || readRuntime();
   if (!isRunning(cur)) throw new Error('Sansan 后台服务未运行');

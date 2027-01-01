@@ -1,7 +1,7 @@
 'use strict';
 
-/* 演示数据：只在没有桌面桥（静态打开）或显式 ?demo 时使用。
-   正式运行时不加载任何演示内容。 */
+
+
 (function () {
   const SC = window.SansanConsole;
   const hasDesk = !!window.sansanDesktop;
@@ -132,7 +132,7 @@
       { n: 'como', p: '%USERPROFILE%\\Work\\como', c: '#3768c8', meta: '3 窗口 · 4 写入', chip: 'g', st: '运行' },
       { n: '示例工程', p: '%USERPROFILE%\\SampleProject', c: '#2c8a68', meta: '4 窗口', chip: 'n', st: '挂起' },
       { n: '墨刻文档', p: '%USERPROFILE%\\MD墨刻', c: '#b5832c', meta: '2 窗口', chip: 'n', st: '挂起' },
-      { n: 'SansanVAgent', p: '%USERPROFILE%\\SansanVAgent', c: '#7a5fc4', meta: '开发模式', chip: 'r', st: '开发' },
+      { n: 'SansanDemo', p: '%USERPROFILE%\\SansanDemo', c: '#7a5fc4', meta: '开发模式', chip: 'r', st: '开发' },
     ],
   };
 

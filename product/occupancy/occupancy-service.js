@@ -605,9 +605,8 @@ function diskWriteError(file, failed, attempts) {
   return err;
 }
 
-/** tmp+rename 原子写；Windows 下 rename 可能因编译器/编辑器/索引进程短暂共享读句柄报
- * EPERM/EBUSY/EACCES/ETXTBSY。对这类错误做有限退避重试，每次失败都清理临时文件；
- * 最终失败抛结构化 disk.write_failed（瞬时占用 retryable=true，503）。 */
+
+
 function writeBufferAtomic(file, buf, suffix = ".tmp") {
   const tmp = `${file}.${process.pid}.${crypto.randomBytes(3).toString("hex")}${suffix}`;
   const delays = writeRetryDelays();
@@ -1016,8 +1015,8 @@ const NEXT_DECL_RE =
 
 const CHAIN_KEYWORDS = new Set(["else", "catch", "finally"]);
 
-/** 从 fromLine 起识别连续的装饰行（注释 / Rust 属性 / JS 装饰器 / 空行），锚点落在这些行上时
- * 不能被下一行的声明边界提前中止，而应继续扫描其后的声明/代码块。 */
+
+
 function decorationLineFlags(lines, fromLine) {
   const flags = {};
   let attrSquare = 0;

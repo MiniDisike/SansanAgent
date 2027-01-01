@@ -1,17 +1,5 @@
-/*
- * 打包后翻转 Electron Fuses（只在 pack 末尾或手动 --check 时运行）。
- * 用法：
- *   node scripts/apply-fuses.mjs <exe 或应用目录>
- *   node scripts/apply-fuses.mjs --check <exe>
- *
- * 与墨刻一致的安全加固：
- * - RunAsNode = false
- * - EnableNodeOptionsEnvironmentVariable = false
- * - EnableNodeCliInspectArguments = false
- * - EnableCookieEncryption = true
- * - EnableEmbeddedAsarIntegrityValidation = true
- * - OnlyLoadAppFromAsar = true
- */
+
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';

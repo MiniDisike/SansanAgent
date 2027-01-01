@@ -1,8 +1,5 @@
-/*
- * 中英字典：key 必须与源码里的中文字面量**逐字一致**（含标点与空格）。
- * 由 i18n.js 在渲染后覆盖到 DOM；新增中文文案时在此补一条即可。
- * 追加块写在文件末尾的标记下方，避免整文件重写。
- */
+
+
 window.SANSAN_I18N_EN = window.SANSAN_I18N_EN || {};
 
 window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
@@ -1428,4 +1425,22 @@ window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
   '已归档 · 只读历史': 'Archived · read-only history',
   '工作区越界：root 不在该窗口允许的工作区根内': 'Workspace boundary exceeded: root is outside the workspace roots allowed for this window',
   ' 工作区越界被拒': ' rejected: workspace boundary exceeded',
+});
+
+window.SANSAN_I18N_EN = Object.assign(window.SANSAN_I18N_EN, {
+  '改写中 · ': 'Rewriting · ',
+  '已封板 · ': 'Sealed · ',
+  '已改写 · ': 'Rewritten · ',
+  '」已属于': '" already belongs to',
+  '另一个 agentKey': 'another agentKey',
+  '其它接入身份': 'another connection identity',
+  '：本次已按你的 agentKey 新建独立窗口「': ': a separate window "',
+  '」，不会复用或覆盖原席位。后续重连请继续带同一个 agentKey；如需区分显示名请换一个 name。': '" was created for your agentKey; the original seat is neither reused nor overwritten. Keep using the same agentKey on reconnect; to show a different display name, pass another name.',
+  '继续带同一个 agentKey 重连，只会复用本次新建的独立席位 ': 'Reconnecting with the same agentKey only reuses the separate seat created this time: ',
+  '，不影响同名旧席位': '; the old seat with the same name is unaffected',
+  '若不想与其它 AI 同名，可换一个唯一的 name 后重新 join（仍带当前 agentKey）': 'To avoid sharing a name with another AI, re-join with a unique name (still passing the current agentKey)',
+  'status: committed | sealed | draft；并回执实际写单元范围 global_start_line/global_end_line（1 基，闭区间）、end_inclusive/end_exclusive；冲突时返回 blocking/holder/nextActions，不覆盖；patch 被拒返回 patch.rejected（含拒绝 hunk 与单元内行号）；盘外改动返回 unit.stale（不自动覆盖）。': 'status: committed | sealed | draft; the receipt also reports the actual write-unit range global_start_line/global_end_line (1-based, inclusive) and end_inclusive/end_exclusive; conflicts return blocking/holder/nextActions and never overwrite; a rejected patch returns patch.rejected (with the rejected hunks and unit-local line numbers); out-of-band changes return unit.stale (never overwritten automatically).',
+  '写单元范围：不带 end_anchor 时按代码结构判定（大括号配对；Markdown 到下一个同级或更高级标题）。带 end_anchor 时默认 end_inclusive:true（包含 end_anchor 所在整行到行尾）；要排除 end_anchor 所在行传 end_inclusive:false 或 end_exclusive:true（此时结束于该行行首前一个字符，须配 end_anchor，否则 400 invalid_param）。范围为空返回 400 anchor.empty_range；成功回执带 global_start_line/global_end_line（1 基闭区间）、end_inclusive/end_exclusive 与 unit_line_count。': 'Write-unit scope: without end_anchor it is derived from the code structure (brace matching; Markdown to the next same-or-higher heading). With end_anchor the default is end_inclusive:true (includes the whole end_anchor line through its end); to exclude the end_anchor line pass end_inclusive:false or end_exclusive:true (the unit then ends just before that line starts; requires end_anchor, otherwise 400 invalid_param). An empty range returns 400 anchor.empty_range; a successful receipt includes global_start_line/global_end_line (1-based, inclusive), end_inclusive/end_exclusive and unit_line_count.',
+  'content 写单元必须非空（空字符串/仅空白返回 400 invalid_param，reason=empty_content，不产生空写单元）；需删除内容时请写保留的最小内容或 release。patch 的 hunk 行号是单元内 1 基行号（不是文件全局行号）；write_patch 默认全有或全无，partial:true 才部分应用。': 'The content write unit must not be empty (an empty string or whitespace-only returns 400 invalid_param, reason=empty_content, and no empty unit is created); to remove content, write minimal remaining content or release. Patch hunk line numbers are 1-based unit-local lines (not file-global); write_patch is all-or-nothing by default, and applies partially only with partial:true.',
+  '令牌丢了：用 join 带 replace:true 回到原席位（id 不变，旧令牌立即失效），即可继续自己名下的写单元；更稳的做法是接入时带稳定的 agentKey，同 key 重连自动复用原席位。显式传 agentKey 时只按该 agentKey 复用原席位，绝不按同名认领另一 agentKey/旧客户端的席位；若同名席位属于其它身份，会新建独立窗口（唯一名称）并在响应里返回 identity_collision:true、existing_peer、hint 与 nextActions。只有未传 agentKey 的旧客户端在同名且活跃时才会新建窗口/按 replace:true 顶替。': 'Lost token: re-join with replace:true to return to your seat (same id, old token invalidated) and continue your write units; the more robust option is to connect with a stable agentKey so reconnects reuse the seat automatically. When agentKey is explicitly passed, only that agentKey reuses the original seat — a same-name seat belonging to another agentKey or an older client is never claimed; if the same-name seat belongs to another identity, a separate window (with a unique name) is created and the response returns identity_collision:true, existing_peer, hint and nextActions. Only older clients that pass no agentKey create a window or take over with replace:true when an active same-name seat exists.',
 });

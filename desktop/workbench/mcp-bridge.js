@@ -173,10 +173,8 @@ function createMcpBridge(options) {
     throw toolError(401, { code: 'session.expired', message: '连接已关闭或过期，当前接入已阻断；请在客户端重新连接 Sansan MCP' });
   }
 
-  /**
-   * permissionMode==='full'：自动给该 peer 在 workbench 的全部权限（read/notes/write/software），
-   * 免除逐项询问；切回 restricted 时恢复进入 full 之前的权限轨（工作台的 software 仍遵守 devMode）。
-   */
+  
+
   function syncPeerPermissions(s) {
     const win = peerWindow(s);
     const full = !!(win && win.permissionMode === 'full');

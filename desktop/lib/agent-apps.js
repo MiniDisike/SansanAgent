@@ -1,10 +1,7 @@
 'use strict';
 
-/*
- * 右侧「已连接 Agent」小屏幕：把在线 Agent 匹配到本机安装/运行的软件，
- * 取它的本地图标；点击时激活（或启动）该软件自己的窗口。
- * 只按 renderer 传来的名称提示匹配，绝不接受任意可执行文件路径。
- */
+
+
 
 const fs = require('fs');
 const path = require('path');

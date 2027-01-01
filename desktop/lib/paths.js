@@ -1,11 +1,7 @@
 'use strict';
 
-/*
- * 统一路径模块：产品运行期所有路径的唯一来源。
- *
- * 解析顺序固定为「环境变量 → 打包资源（process.resourcesPath）→ 相对开发目录（__dirname）」。
- * 本文件不得出现任何盘符或个人目录；开发机路径只能以相对方式探测。
- */
+
+
 
 const fs = require('fs');
 const os = require('os');

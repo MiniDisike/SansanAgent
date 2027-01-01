@@ -1,15 +1,5 @@
-/*
- * 打包 Sansan 桌面应用（Windows x64）：
- *   1. @electron/packager 生成 release\stage\Sansan-win32-x64\Sansan.exe（app.asar 内含 main.js / preload.js / src/console）
- *   2. 把 Agent 目录（内嵌 OpenClaw Gateway 运行时 + 九月项目团插件，原样不改）复制到 resources/agent
- *   3. 复制 Node.js 24.16+ / 26.1+ 运行时到 resources/node/node.exe（内嵌 Gateway 运行时要求）并翻转 Electron Fuses
- *
- * 可用环境变量覆盖来源：
- *   SANSAN_AGENT_HOME   默认相对探测 ../SansanAgent（开发）或 resources\agent
- *   SANSAN_NODE_SOURCE  默认 process.execPath / PATH 中的 node
- *   SANSAN_PACK_NODE    Node 24/26 下自动改用这里的 Node 22 重新执行打包
- *   ELECTRON_ZIP_DIR    默认 cache\electron（放 electron-v40.10.2-win32-x64.zip，npx/electron 已下载时可复用）
- */
+
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';

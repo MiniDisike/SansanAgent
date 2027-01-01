@@ -698,18 +698,10 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       }
     },
 
-    /**
-     * 窗口右键菜单：窗口设置 / 关闭 / 归档 / 删除。
-     * 归档 = 记录移到历史表、对话保留可只读回看；删除 = 记录+对话+评价一并删除（需二次确认）。
-     */
-    /**
-     * 窗口右键菜单（侧栏窗口行与「其它 AI」抽屉共用）。
-     * @param {string} pid 窗口（peer）id
-     * @param {number} x 触发位置 X
-     * @param {number} y 触发位置 Y
-     * @param {HTMLElement} [row] 触发行；抽屉里右键时传 null（用鼠标位置造虚拟锚点）
-     * @param {number} [z] SC.overlay 层级：抽屉是 60，菜单必须更高 Esc 才先关菜单
-     */
+    
+
+    
+
     openWndCtx(pid, x, y, row, z, fallbackName) {
       const id = String(pid || (row && row.dataset && row.dataset.peer) || '');
       const nm = row && row.querySelector ? row.querySelector('.wnm') : null;
@@ -919,11 +911,8 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       if (res) SC.toast(root ? '已绑定项目文件夹「' + this.projectLabel(root) + '」' : '已清除项目文件夹', 'check');
     },
 
-    /**
-     * 新建窗口：**一键直达，不弹表单**。
-     * 编号与默认名（Sansan雇员N）由 Hub 统一分配——只有仍显示默认名的窗口才占号，
-     * 改名 / 派角色 / 删除都会把号让出来，所以拿到的永远是最小可用号。
-     */
+    
+
     async createWindowNow(parentId) {
       if (this.demo) {
         SC.toast('演示模式下不能新建窗口', 'x');
@@ -1014,13 +1003,8 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       return Array.from(document.querySelectorAll('#groups .grp')).find((e) => e.dataset.g === name) || null;
     },
 
-    /**
-     * 「⋯」菜单 / 项目团标题右键：分组相关操作全部收在这里（标题栏不再单放 + 按钮）。
-     * @param {HTMLElement} [anchor] 定位锚点（标题栏 ⋯ 按钮）
-     * @param {number} [x] 右键时的鼠标位置
-     * @param {number} [y]
-     * @param {string} [targetGroup] 右键的是哪个项目团（不传则用当前项）
-     */
+    
+
     openGroupMore(anchor, x, y, targetGroup) {
       let pop = $('#groupMorePop');
       if (!pop) {
@@ -1644,11 +1628,8 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       return res;
     },
 
-    /**
-     * 改挂窗口（拖拽 / 设置里的上级选择 / 右键脱离上级）：
-     * 只改 parentId（记忆、线程、seqCode、角色均由 Hub 原样保留）；
-     * 成功后自动展开新上级并选中该窗口。
-     */
+    
+
     async reparentPeer(peerId, parentId) {
       const id = String(peerId || '');
       const pid = String(parentId || '');
@@ -1894,11 +1875,8 @@ function recentLamp(c) { return c && c.recent ? 'done' : 'off'; }
       SC.overlay.add({ id: 'wnd-menu', z: Number(z) > 0 ? Number(z) : 82, isOpen: () => pop.classList.contains('show'), close });
     },
 
-    /**
-     * 窗口从属树拖拽（HTML5 DnD）：
-     * - 拖到另一个 .wnd 上 → 改挂为其下级（不能拖到自己/自己的后代，后端拒绝并 toast）；
-     * - 拖到顶级根区域（.wt-root）或 #groups 空白处 → 脱离上级，回到顶级。
-     */
+    
+
     bindWndDrag() {
       const box = $('#groups');
       if (!box || box._wndDrag) return;

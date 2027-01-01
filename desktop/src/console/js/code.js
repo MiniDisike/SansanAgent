@@ -1269,10 +1269,8 @@
     if (kind === 'doc' && state.drawer === 'doc') refreshDocData().catch(() => {});
   }
 
-  /**
-   * 有文件写入/改写时，默认展开右侧「文档」页显示并行改动。
-   * opts.live=true（其它 Agent / 盘外写入）时，若当前停在某个代码块的版本面板，则切回默认的「并行改动」列表。
-   */
+  
+
   function autoOpenDocDrawer(opts) {
     const live = !!(opts && opts.live);
     const view = $('#v-dispatch');

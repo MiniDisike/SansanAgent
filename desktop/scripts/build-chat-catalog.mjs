@@ -1,14 +1,5 @@
-/*
- * 生成「模型与 API」的离线厂商目录（基于 models.dev 的厂商与模型资料）。
- *
- * 目录包含：OpenCode Go 套餐、国际云厂商与聚合平台、国产厂商（DeepSeek、小米 MiMo、Kimi、
- * 通义千问、智谱 GLM、MiniMax、硅基流动、火山方舟、阶跃星辰、Groq、Mistral）以及本地模型
- * （Ollama、LM Studio、vLLM、llama.cpp）与自定义 OpenAI 兼容接口。
- *
- * 用法：
- *   node scripts/build-chat-catalog.mjs [models.dev api.json 路径]
- * 不传路径时从 https://models.dev/api.json 拉取最新目录；结果写入 ../src/index.html 的 OW_CATALOG 区块。
- */
+
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

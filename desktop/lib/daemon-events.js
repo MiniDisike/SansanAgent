@@ -1,16 +1,7 @@
 'use strict';
 
-/*
- * 分离模式事件泵：daemon 的事件流（Hub / 工作台）→ 前台窗口。
- *
- * 之前 daemon 侧 emit 是空函数，外部 Agent 的接入、写文件、占位、封板只留在后台，
- * 窗口永远看不到；本模块负责把它们送到 sansan:other-ai-event / sansan:wb-event。
- *
- * 语义：
- *  - 首次连接只取当前位点，不回放窗口打开之前的历史；
- *  - 之后长轮询增量（wait ≤ 25s），断线或超时按 2 秒退避重试；
- *  - forward(channel, event) 由调用方决定如何投递到窗口。
- */
+
+
 
 const WORKBENCH_EVENT_TYPES = new Set(['activity', 'blocks', 'state', 'agents', 'ext']);
 const RETRY_MS = 2000;

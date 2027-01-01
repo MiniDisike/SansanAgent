@@ -1,15 +1,7 @@
 'use strict';
 
-/*
- * 托盘常驻与界面设置。
- *
- * - 关闭主窗口默认隐藏到托盘（设置可关）；真正退出走托盘菜单。
- * - 托盘菜单：打开总调度台 / 后台服务状态 / 退出界面 / 停止后台服务并退出。
- * - 后台服务由 daemon 独立运行：runtime.json 发现地址，停止走 POST /sansan/daemon/call
- *   （x-sansan-control: runtime.controlToken），失败再按 pid 结束进程树。
- *   --autostart / --tray 启动时窗口不显示，只有托盘。
- * - 开机自启写 HKCU\...\Run 值 Sansan，安装器写同一个值，UI 设置开关读写它。
- */
+
+
 
 const { app, Tray, Menu, nativeImage, ipcMain, BrowserWindow, dialog } = require('electron');
 const fs = require('fs');

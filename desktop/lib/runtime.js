@@ -1,9 +1,7 @@
 'use strict';
 
-/*
- * runtime.json：daemon 发布、其它进程发现 Sansan 后台服务的唯一入口。
- * 只有 daemon 写；UI / CLI / 外部 AI 只读。原子写，失效可判定。
- */
+
+
 
 const fs = require('fs');
 const path = require('path');

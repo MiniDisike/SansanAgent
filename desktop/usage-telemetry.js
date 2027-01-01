@@ -142,10 +142,8 @@ function attach(req, res, pathname, method) {
   }
 }
 
-/**
- * 记录 AI 收尾评价（leave 顺手评价或 POST /other-ai/feedback 单独提交）。
- * 目录与 record() 相同：SANSAN_TELEMETRY_DIR 优先，默认用户数据目录，因此测试隔离自动生效。
- */
+
+
 function recordFeedback(input) {
   try {
     const i = input || {};
